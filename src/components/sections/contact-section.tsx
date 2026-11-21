@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { FadeUp } from "@/components/ui/fade-up";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { measureOpenAICustomerAction } from "@/lib/openai-pixel";
 import { sendGTMEvent } from "@next/third-parties/google";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 const applianceOptions = [
   "",
@@ -59,6 +61,13 @@ export function ContactSection({
   const [errorMessage, setErrorMessage] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
   const [stepError, setStepError] = useState("");
+  const [zipCode, setZipCode] = useState("");
+  const [addressResetKey, setAddressResetKey] = useState(0);
+  const handleAddressSelect = useCallback(({ zipCode: selectedZipCode }: { zipCode: string }) => {
+    if (selectedZipCode) {
+      setZipCode(selectedZipCode);
+    }
+  }, []);
 
   const minDate = useMemo(() => {
     const d = new Date();
@@ -156,6 +165,8 @@ export function ContactSection({
       measureOpenAICustomerAction("lead_created");
       setStatus("success");
       form.reset();
+      setZipCode("");
+      setAddressResetKey((current) => current + 1);
       setStep(1);
     } catch {
       setErrorMessage("Network error. Please call us instead.");
@@ -270,6 +281,8 @@ export function ContactSection({
                   inputMode="numeric"
                   autoComplete="postal-code"
                   placeholder="28227"
+                  value={zipCode}
+                  onChange={(event) => setZipCode(event.target.value)}
                   className={fieldClass}
                 />
               </div>
@@ -339,13 +352,12 @@ export function ContactSection({
                 <label htmlFor="contact-address" className="text-sm font-semibold text-foreground">
                   Service address <span className="text-accent">*</span>
                 </label>
-                <input
-                  id="contact-address"
+                <AddressAutocomplete
+                  key={addressResetKey}
                   name="address"
-                  type="text"
-                  autoComplete="street-address"
-                  placeholder="Street address, city, ZIP"
+                  placeholder="Start typing your service address"
                   className={fieldClass}
+                  onSelect={handleAddressSelect}
                 />
               </div>
               <div>
@@ -489,13 +501,13 @@ export function ContactSection({
             <p className="mt-4 text-xs leading-5 text-muted">
               By submitting this form, you agree we may contact you about your request. We do not
               sell your information. See our{" "}
-              <a href="/privacy-policy" className="font-semibold text-primary hover:underline">
+              <Link href="/privacy-policy" className="font-semibold text-primary hover:underline">
                 Privacy Policy
-              </a>{" "}
+              </Link>{" "}
               and{" "}
-              <a href="/terms-and-conditions" className="font-semibold text-primary hover:underline">
+              <Link href="/terms-and-conditions" className="font-semibold text-primary hover:underline">
                 Terms
-              </a>
+              </Link>
               .
             </p>
           </form>
