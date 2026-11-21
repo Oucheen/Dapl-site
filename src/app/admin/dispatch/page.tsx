@@ -93,6 +93,20 @@ function getTechName(lead: LeadRecord) {
   return lead.assigned_technician?.trim() || "Unassigned";
 }
 
+function isInactiveDispatchLead(lead: LeadRecord) {
+  const pipelineStage = lead.pipeline_stage?.toLowerCase().trim();
+  const status = lead.status?.toLowerCase().trim();
+
+  return (
+    lead.pipeline_archived === true ||
+    pipelineStage === "completed" ||
+    pipelineStage === "closed_no_repair" ||
+    status === "completed" ||
+    status === "cancelled" ||
+    status === "canceled"
+  );
+}
+
 function getScheduleTimestamp(value: string | null | undefined) {
   if (!value) {
     return Number.MAX_SAFE_INTEGER;
@@ -136,6 +150,7 @@ export default async function DispatchPage({
       lead.lead_source?.toLowerCase().includes("housecall pro") ||
       lead.pipeline_stage === "scheduled",
     )
+    .filter((lead) => !isInactiveDispatchLead(lead))
     .filter((lead) => !selectedTechnicians.length || selectedTechnicians.includes(getTechName(lead)));
   const scheduledLeads = hcpLeads
     .filter((lead) => (lead.scheduled_date || lead.scheduled_start?.slice(0, 10)) === selectedDate)
