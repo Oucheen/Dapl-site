@@ -315,7 +315,7 @@ export default async function DispatchPage({
                   </div>
                   {routeUrl ? <a href={routeUrl} target="_blank" rel="noreferrer" className="rounded-full bg-primary px-3 py-1.5 text-[11px] font-black text-primary-foreground">Open route</a> : null}
                 </div>
-                <div className="mt-3 grid gap-2">
+                <div className="mt-3 grid max-h-[712px] gap-2 overflow-y-auto pr-1">
                   {technicianStops.map((stop, index) => (
                     <article key={stop.id} className={`h-[136px] overflow-hidden rounded-xl border p-3 ${stop.source === "manual" ? "border-violet-300 bg-violet-50" : color.card}`}>
                       <div className="flex items-start justify-between gap-2">
