@@ -293,16 +293,15 @@ export default async function DispatchPage({
 
         {error ? <div className="mt-5 rounded-2xl border border-accent/25 bg-accent/5 p-5 text-sm font-bold text-accent">{error}</div> : null}
 
-        <div className="mt-6">
-          <DispatchMap
-            apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim()}
-            maxMarkers={2}
-            maxMarkersPerTechnician={selectedTechnicians.length ? 10 : undefined}
-            jobs={mapJobs}
-          />
-        </div>
-
-        <div className="mt-6 flex items-start gap-4 overflow-x-auto pb-3">
+        <section className="mt-6 rounded-2xl border border-border bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border pb-3">
+            <div>
+              <h2 className="text-xl font-black text-primary">Daily schedule</h2>
+              <p className="mt-1 text-xs font-bold text-muted">Only technicians selected above are shown as columns. Jobs are ordered by appointment time.</p>
+            </div>
+            <span className="text-xs font-black uppercase tracking-wide text-muted">{grouped.length} technician columns</span>
+          </div>
+          <div className="mt-4 flex items-start gap-4 overflow-x-auto pb-2">
           {grouped.map(([technician, technicianStops]) => {
             const routeUrl = getRouteUrl(technicianStops.map((stop) => stop.address));
             const color = getDispatchTechnicianColor(technician, technicians);
@@ -347,6 +346,16 @@ export default async function DispatchPage({
               </section>
             );
           })}
+          </div>
+        </section>
+
+        <div className="mt-6">
+          <DispatchMap
+            apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim()}
+            maxMarkers={2}
+            maxMarkersPerTechnician={selectedTechnicians.length ? 10 : undefined}
+            jobs={mapJobs}
+          />
         </div>
 
         {unscheduledLeads.length ? (
