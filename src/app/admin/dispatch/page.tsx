@@ -317,19 +317,19 @@ export default async function DispatchPage({
                 </div>
                 <div className="mt-3 grid gap-2">
                   {technicianStops.map((stop, index) => (
-                    <article key={stop.id} className={`rounded-xl border p-3 ${stop.source === "manual" ? "border-violet-300 bg-violet-50" : color.card}`}>
+                    <article key={stop.id} className={`h-[136px] overflow-hidden rounded-xl border p-3 ${stop.source === "manual" ? "border-violet-300 bg-violet-50" : color.card}`}>
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <p className={`text-sm font-black ${stop.source === "manual" ? "text-violet-950" : color.heading}`}>{stopNumbers.get(stop.id) || index + 1}. {stop.name}</p>
+                        <div className="min-w-0">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <p className={`min-w-0 truncate text-sm font-black ${stop.source === "manual" ? "text-violet-950" : color.heading}`}>{stopNumbers.get(stop.id) || index + 1}. {stop.name}</p>
                             {stop.source === "manual" ? <span className="shrink-0 rounded-full bg-violet-200 px-1.5 py-0.5 text-[0.55rem] font-black uppercase text-violet-900">Bozman Fix</span> : null}
                           </div>
                           <p className={`mt-0.5 text-[11px] font-bold ${stop.source === "manual" ? "text-violet-800" : "text-muted"}`}>{formatTime(stop.start)}{stop.end ? ` – ${formatTime(stop.end)}` : ""}</p>
                         </div>
                         {stop.lead ? <Link href={`/admin/leads/${stop.lead.id}`} className="text-[11px] font-black text-primary underline-offset-4 hover:underline">Open</Link> : null}
                       </div>
-                      <p className="mt-2 text-xs font-bold text-foreground">{stop.address}</p>
-                      <a href={getMapsSearchUrl(stop.address)} target="_blank" rel="noreferrer" className={`mt-1 inline-block text-[11px] font-black underline-offset-4 hover:underline ${stop.source === "manual" ? "text-violet-800" : "text-primary"}`}>Open address in Google Maps</a>
+                      <p className="mt-2 truncate text-xs font-bold text-foreground">{stop.address}</p>
+                      <a href={getMapsSearchUrl(stop.address)} target="_blank" rel="noreferrer" className={`mt-1 inline-block whitespace-nowrap text-[11px] font-black underline-offset-4 hover:underline ${stop.source === "manual" ? "text-violet-800" : "text-primary"}`}>Open address in Google Maps</a>
                       {stop.manualJob ? (
                         <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-violet-200 pt-2">
                           <ManualDispatchJobDialog
