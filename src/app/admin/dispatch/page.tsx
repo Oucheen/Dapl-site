@@ -9,6 +9,7 @@ import { getCrmTechnicianNames } from "@/lib/crm-technicians";
 import { getDispatchTechnicianColor } from "@/lib/dispatch-technician-colors";
 import { listSupabaseLeads, type LeadRecord } from "@/lib/supabase-leads";
 import { listManualDispatchJobs, type ManualDispatchJobRecord } from "@/lib/supabase-dispatch-jobs";
+import { listDispatchTechnicians } from "@/lib/supabase-dispatch-technicians";
 import { listServiceZipCodes } from "@/lib/supabase-service-zip-codes";
 
 export const dynamic = "force-dynamic";
@@ -175,10 +176,26 @@ export default async function DispatchPage({
     .filter((job) => job.service_date === selectedDate)
     .filter((job) => !selectedTechnicians.length || selectedTechnicians.includes(job.assigned_technician))
     .sort((left, right) => left.scheduled_start.localeCompare(right.scheduled_start));
-  const technicians = await getCrmTechnicianNames([
+  const discoveredTechnicians = await getCrmTechnicianNames([
     ...leads.map((lead) => lead.assigned_technician),
     ...manualJobs.map((job) => job.assigned_technician),
   ]);
+  let configuredTechnicians: Awaited<ReturnType<typeof listDispatchTechnicians>> = {
+    technicians: [],
+    ready: false,
+    error: "",
+  };
+
+  try {
+    configuredTechnicians = await listDispatchTechnicians();
+  } catch {
+    // Keep the dispatch page usable before the owner list is configured.
+  }
+
+  const hasOwnerDispatchList = configuredTechnicians.ready && configuredTechnicians.technicians.length > 0;
+  const technicians = hasOwnerDispatchList
+    ? configuredTechnicians.technicians.filter((technician) => technician.is_active).map((technician) => technician.name)
+    : discoveredTechnicians;
   const scheduledStops = [
     ...scheduledLeads.map<DispatchScheduleStop>((lead) => ({
       id: lead.id,
@@ -254,6 +271,11 @@ export default async function DispatchPage({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <AdminGlobalSearch compact />
+            {permissions.user.role === "owner" ? (
+              <Link href="/admin/dispatch/technicians" className="rounded-full border border-primary/20 bg-white px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5">
+                Manage technicians
+              </Link>
+            ) : null}
             <ManualDispatchJobDialog
               selectedDate={selectedDate}
               selectedTechnician={selectedTechnician}
