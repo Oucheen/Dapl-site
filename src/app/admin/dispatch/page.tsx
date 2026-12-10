@@ -9,6 +9,7 @@ import { getCrmTechnicianNames } from "@/lib/crm-technicians";
 import { getDispatchTechnicianColor } from "@/lib/dispatch-technician-colors";
 import { listSupabaseLeads, type LeadRecord } from "@/lib/supabase-leads";
 import { listManualDispatchJobs, type ManualDispatchJobRecord } from "@/lib/supabase-dispatch-jobs";
+import { listServiceZipCodes } from "@/lib/supabase-service-zip-codes";
 
 export const dynamic = "force-dynamic";
 
@@ -133,6 +134,8 @@ export default async function DispatchPage({
   const selectedTechnician = selectedTechnicians.length === 1 ? selectedTechnicians[0] : "";
   let leads: LeadRecord[] = [];
   let manualJobs: ManualDispatchJobRecord[] = [];
+  let allowedZipCodes: string[] = [];
+  let zipCodesReady = false;
   let error = "";
 
   try {
@@ -142,6 +145,16 @@ export default async function DispatchPage({
     ]);
   } catch (caught) {
     error = caught instanceof Error ? caught.message : "Could not load dispatch data.";
+  }
+
+  try {
+    const zipData = await listServiceZipCodes(500);
+    zipCodesReady = zipData.ready;
+    allowedZipCodes = zipData.zipCodes
+      .filter((zipCode) => zipCode.is_active)
+      .map((zipCode) => zipCode.zip_code);
+  } catch {
+    zipCodesReady = false;
   }
 
   const hcpLeads = leads
@@ -354,6 +367,8 @@ export default async function DispatchPage({
             apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim()}
             maxMarkers={2}
             maxMarkersPerTechnician={selectedTechnicians.length ? 10 : undefined}
+            allowedZipCodes={allowedZipCodes}
+            zipCodesReady={zipCodesReady}
             jobs={mapJobs}
           />
         </div>

@@ -88,7 +88,7 @@ function loadGoogleMaps(apiKey: string) {
   });
 }
 
-export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, maxMarkersPerTechnician }: { jobs: DispatchMapJob[]; apiKey?: string; maxMarkers?: number; maxMarkersPerTechnician?: number }) {
+export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, maxMarkersPerTechnician, allowedZipCodes, zipCodesReady }: { jobs: DispatchMapJob[]; apiKey?: string; maxMarkers?: number; maxMarkersPerTechnician?: number; allowedZipCodes: string[]; zipCodesReady: boolean }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<GoogleMapInstance | null>(null);
   const geocoderRef = useRef<GoogleGeocoder | null>(null);
@@ -236,6 +236,12 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
       return;
     }
 
+    if (!zipCodesReady) {
+      setZipState("invalid");
+      setZipMessage("Configure ZIP codes in CRM settings");
+      return;
+    }
+
     if (zipResetTimerRef.current !== null) {
       window.clearTimeout(zipResetTimerRef.current);
     }
@@ -254,19 +260,21 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
         return;
       }
 
+      const zipIsAllowed = allowedZipCodes.includes(normalizedZip.slice(0, 5));
+      const zoneColor = zipIsAllowed ? "#16a34a" : "#dc2626";
       const rectangle = new googleMaps.Rectangle({
         bounds: zipBounds,
-        fillColor: "#16a34a",
+        fillColor: zoneColor,
         fillOpacity: 0.2,
-        strokeColor: "#15803d",
+        strokeColor: zoneColor,
         strokeOpacity: 0.95,
         strokeWeight: 3,
         map,
       });
       zipRectangleRef.current = rectangle;
       map.fitBounds(zipBounds, 48);
-      setZipState("valid");
-      setZipMessage(`${normalizedZip} found`);
+      setZipState(zipIsAllowed ? "valid" : "invalid");
+      setZipMessage(zipIsAllowed ? `${normalizedZip.slice(0, 5)} · service area` : `${normalizedZip.slice(0, 5)} · outside service area`);
       zipResetTimerRef.current = window.setTimeout(() => {
         zipRectangleRef.current?.setMap(null);
         zipRectangleRef.current = null;
@@ -307,6 +315,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          <a href="/admin/service-zip-codes" className="rounded-full border border-primary/15 bg-white px-3 py-2 text-xs font-black text-primary transition hover:bg-primary/5">Manage ZIP codes</a>
           <form onSubmit={handleZipSubmit} className="flex items-center gap-2">
             <label htmlFor="dispatch-zip-check" className="sr-only">Check ZIP code</label>
             <input
@@ -319,7 +328,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
             />
             <button type="submit" className="rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground">Check ZIP</button>
           </form>
-          {zipMessage ? <span className={`text-xs font-black ${zipState === "valid" ? "text-green-700" : zipState === "invalid" ? "text-red-600" : "text-muted"}`}>{zipMessage}</span> : null}
+          {!zipCodesReady ? <span className="text-xs font-black text-red-600">Configure ZIP codes first</span> : zipMessage ? <span className={`text-xs font-black ${zipState === "valid" ? "text-green-700" : zipState === "invalid" ? "text-red-600" : "text-muted"}`}>{zipMessage}</span> : null}
           {error ? <span className="text-xs font-bold text-accent">{error}</span> : null}
         </div>
       </div>

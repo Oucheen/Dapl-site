@@ -114,6 +114,13 @@ const adminLinks = [
     cta: "Open CRM users",
     group: "Settings",
   },
+  {
+    href: "/admin/service-zip-codes",
+    title: "Service ZIP codes",
+    description: "Choose which ZIP codes count as active service areas on the Dispatch map.",
+    cta: "Manage ZIP codes",
+    group: "Settings",
+  },
 ];
 
 const adminLinkGroups = ["Operations", "Money", "Settings"];
