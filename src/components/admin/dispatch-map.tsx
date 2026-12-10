@@ -22,7 +22,7 @@ type GoogleMapApi = {
     InfoWindow: new (options?: Record<string, unknown>) => GoogleInfoWindow;
     Geocoder: new () => GoogleGeocoder;
     LatLngBounds: new () => GoogleBounds;
-    Rectangle: new (options: Record<string, unknown>) => GoogleRectangle;
+    Polygon: new (options: Record<string, unknown>) => GooglePolygon;
     Size: new (width: number, height: number) => unknown;
     Point: new (x: number, y: number) => unknown;
   };
@@ -45,7 +45,16 @@ type GoogleGeocoder = {
   ) => void;
 };
 type GoogleBounds = { extend: (location: unknown) => void; isEmpty?: () => boolean };
-type GoogleRectangle = { setMap: (map: GoogleMapInstance | null) => void };
+type GooglePolygon = { setMap: (map: GoogleMapInstance | null) => void };
+
+type ZipBoundaryResponse = {
+  features?: Array<{
+    geometry?: {
+      type?: "Polygon" | "MultiPolygon";
+      coordinates?: number[][][] | number[][][][];
+    };
+  }>;
+};
 
 declare global {
   interface Window {
@@ -93,7 +102,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
   const mapInstanceRef = useRef<GoogleMapInstance | null>(null);
   const geocoderRef = useRef<GoogleGeocoder | null>(null);
   const baseBoundsRef = useRef<GoogleBounds | null>(null);
-  const zipRectangleRef = useRef<GoogleRectangle | null>(null);
+  const zipPolygonsRef = useRef<GooglePolygon[]>([]);
   const zipResetTimerRef = useRef<number | null>(null);
   const [error, setError] = useState("");
   const [zipCode, setZipCode] = useState("");
@@ -126,7 +135,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
   );
 
   useEffect(() => {
-    if (!apiKey || !mapRef.current || !visibleJobs.length) {
+    if (!apiKey || !mapRef.current) {
       return;
     }
 
@@ -208,8 +217,8 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
         window.clearTimeout(zipResetTimerRef.current);
         zipResetTimerRef.current = null;
       }
-      zipRectangleRef.current?.setMap(null);
-      zipRectangleRef.current = null;
+      zipPolygonsRef.current.forEach((polygon) => polygon.setMap(null));
+      zipPolygonsRef.current = [];
       mapInstanceRef.current = null;
       geocoderRef.current = null;
       baseBoundsRef.current = null;
@@ -227,10 +236,9 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
     }
 
     const map = mapInstanceRef.current;
-    const geocoder = geocoderRef.current;
     const googleMaps = window.google?.maps;
 
-    if (!map || !geocoder || !googleMaps) {
+    if (!map || !googleMaps) {
       setZipState("invalid");
       setZipMessage("Map is still loading.");
       return;
@@ -245,50 +253,77 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
     if (zipResetTimerRef.current !== null) {
       window.clearTimeout(zipResetTimerRef.current);
     }
-    zipRectangleRef.current?.setMap(null);
-    zipRectangleRef.current = null;
+    zipPolygonsRef.current.forEach((polygon) => polygon.setMap(null));
+    zipPolygonsRef.current = [];
     setZipState("idle");
     setZipMessage("Checking ZIP...");
 
-    geocoder.geocode({ address: `${normalizedZip}, USA` }, (results, status) => {
-      const geometry = results?.[0]?.geometry;
-      const zipBounds = geometry?.bounds || geometry?.viewport;
-
-      if (status !== "OK" || !zipBounds) {
-        setZipState("invalid");
-        setZipMessage("ZIP zone not found");
-        return;
-      }
-
-      const zipIsAllowed = allowedZipCodes.includes(normalizedZip.slice(0, 5));
-      const zoneColor = zipIsAllowed ? "#16a34a" : "#dc2626";
-      const rectangle = new googleMaps.Rectangle({
-        bounds: zipBounds,
-        fillColor: zoneColor,
-        fillOpacity: 0.2,
-        strokeColor: zoneColor,
-        strokeOpacity: 0.95,
-        strokeWeight: 3,
-        map,
-      });
-      zipRectangleRef.current = rectangle;
-      map.fitBounds(zipBounds, 48);
-      setZipState(zipIsAllowed ? "valid" : "invalid");
-      setZipMessage(zipIsAllowed ? `${normalizedZip.slice(0, 5)} · service area` : `${normalizedZip.slice(0, 5)} · outside service area`);
-      zipResetTimerRef.current = window.setTimeout(() => {
-        zipRectangleRef.current?.setMap(null);
-        zipRectangleRef.current = null;
-        if (baseBoundsRef.current) {
-          map.fitBounds(baseBoundsRef.current, 48);
-        } else {
-          map.setCenter(DEFAULT_MAP_CENTER);
-          map.setZoom(10);
+    fetch(`/api/service-zip-boundary?zip=${encodeURIComponent(normalizedZip.slice(0, 5))}`)
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("ZIP zone not found");
         }
-        setZipMessage("");
-        setZipState("idle");
-        zipResetTimerRef.current = null;
-      }, ZIP_HIGHLIGHT_DURATION);
-    });
+
+        return (await response.json()) as ZipBoundaryResponse;
+      })
+      .then((boundary) => {
+        const paths: number[][][] = [];
+
+        for (const feature of boundary.features ?? []) {
+          if (feature.geometry?.type === "MultiPolygon") {
+            const polygons = feature.geometry.coordinates as number[][][][] | undefined;
+            polygons?.forEach((polygon) => paths.push(...polygon));
+          } else {
+            const polygon = feature.geometry?.coordinates as number[][][] | undefined;
+            paths.push(...(polygon ?? []));
+          }
+        }
+
+        if (!paths.length) {
+          throw new Error("ZIP zone not found");
+        }
+
+        const zipIsAllowed = allowedZipCodes.includes(normalizedZip.slice(0, 5));
+        const zoneColor = zipIsAllowed ? "#16a34a" : "#dc2626";
+        const bounds = new googleMaps.LatLngBounds();
+        const polygons = paths.map((path) => {
+          const points = path.map(([lng, lat]) => ({ lat, lng }));
+
+          points.forEach((point) => bounds.extend(point));
+
+          return new googleMaps.Polygon({
+            paths: points,
+            fillColor: zoneColor,
+            fillOpacity: 0.24,
+            strokeColor: zoneColor,
+            strokeOpacity: 0.95,
+            strokeWeight: 3,
+            map,
+          });
+        });
+
+        zipPolygonsRef.current = polygons;
+        map.fitBounds(bounds, 48);
+        setZipState(zipIsAllowed ? "valid" : "invalid");
+        setZipMessage(zipIsAllowed ? `${normalizedZip.slice(0, 5)} · service area` : `${normalizedZip.slice(0, 5)} · outside service area`);
+        zipResetTimerRef.current = window.setTimeout(() => {
+          zipPolygonsRef.current.forEach((polygon) => polygon.setMap(null));
+          zipPolygonsRef.current = [];
+          if (baseBoundsRef.current) {
+            map.fitBounds(baseBoundsRef.current, 48);
+          } else {
+            map.setCenter(DEFAULT_MAP_CENTER);
+            map.setZoom(10);
+          }
+          setZipMessage("");
+          setZipState("idle");
+          zipResetTimerRef.current = null;
+        }, ZIP_HIGHLIGHT_DURATION);
+      })
+      .catch((caught) => {
+        setZipState("invalid");
+        setZipMessage(caught instanceof Error ? caught.message : "ZIP zone not found");
+      });
   }
 
   if (!apiKey) {
@@ -297,10 +332,6 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
         To show all jobs directly on this page, add the restricted public environment variable <code className="rounded bg-white px-1.5 py-0.5 text-primary">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> in Vercel. The address list and Google Maps links remain available without it.
       </div>
     );
-  }
-
-  if (!visibleJobs.length) {
-    return <div className="rounded-2xl border border-dashed border-border bg-white p-6 text-sm font-bold text-muted">There are no jobs with a usable address for this filter.</div>;
   }
 
   return (
@@ -332,21 +363,23 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
           {error ? <span className="text-xs font-bold text-accent">{error}</span> : null}
         </div>
       </div>
-      <div className="grid gap-1.5 border-b border-border bg-slate-50 p-2.5 md:grid-cols-2">
-        {visibleJobs.map((job, index) => (
-          <div key={job.id} style={job.markerColor ? { borderColor: job.markerColor } : undefined} className={`flex min-w-0 items-start gap-2 rounded-lg border px-2.5 py-2 ${job.source === "manual" ? "bg-violet-50" : "bg-white"}`}>
-            <span style={job.markerColor ? { backgroundColor: job.markerColor } : undefined} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black text-primary-foreground">{job.sequence ?? index + 1}</span>
-            <div className="min-w-0">
-              <p className="flex items-center gap-1.5 truncate text-sm font-black text-primary">
-                <span className="truncate">{job.name}</span>
-                {job.source === "manual" ? <span className="shrink-0 rounded-full bg-violet-200 px-1 py-0.5 text-[0.55rem] font-black uppercase text-violet-900">Bozman Fix</span> : null}
-              </p>
-              <p className="mt-0.5 text-xs font-black text-foreground">{job.time} · {job.technician}</p>
-              <p className="mt-0.5 truncate text-xs font-semibold text-muted">{job.address}</p>
+      {visibleJobs.length ? (
+        <div className="grid gap-1.5 border-b border-border bg-slate-50 p-2.5 md:grid-cols-2">
+          {visibleJobs.map((job, index) => (
+            <div key={job.id} style={job.markerColor ? { borderColor: job.markerColor } : undefined} className={`flex min-w-0 items-start gap-2 rounded-lg border px-2.5 py-2 ${job.source === "manual" ? "bg-violet-50" : "bg-white"}`}>
+              <span style={job.markerColor ? { backgroundColor: job.markerColor } : undefined} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black text-primary-foreground">{job.sequence ?? index + 1}</span>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 truncate text-sm font-black text-primary">
+                  <span className="truncate">{job.name}</span>
+                  {job.source === "manual" ? <span className="shrink-0 rounded-full bg-violet-200 px-1 py-0.5 text-[0.55rem] font-black uppercase text-violet-900">Bozman Fix</span> : null}
+                </p>
+                <p className="mt-0.5 text-xs font-black text-foreground">{job.time} · {job.technician}</p>
+                <p className="mt-0.5 truncate text-xs font-semibold text-muted">{job.address}</p>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : <div className="border-b border-border bg-slate-50 p-4 text-sm font-bold text-muted">There are no scheduled jobs for this view, but ZIP checking is still available.</div>}
       <div ref={mapRef} className="h-[26rem] w-full bg-slate-100" aria-label="Dispatch jobs map" />
     </div>
   );
