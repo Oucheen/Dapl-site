@@ -413,27 +413,14 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
         </div>
       </div>
       {visibleJobs.length ? (
-        <div className="grid gap-2.5 border-b border-border bg-slate-50 p-2.5">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-slate-50 px-3 py-2.5">
           {technicianGroups.map((group) => (
-            <section key={group.technician} style={group.color ? { borderColor: group.color } : undefined} className="rounded-xl border-2 bg-white p-2.5">
-              <div className="flex items-center justify-between gap-2 px-1 pb-2">
-                <h3 style={group.color ? { color: group.color } : undefined} className="text-lg font-black text-primary">{group.technician}</h3>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-black text-muted">{group.jobs.length} {group.jobs.length === 1 ? "job" : "jobs"}</span>
-              </div>
-              <div className="grid gap-1.5 md:grid-cols-2">
-                {group.jobs.map((job, index) => (
-                  <div key={job.id} style={job.markerColor ? { borderColor: job.markerColor } : undefined} className={`flex min-w-0 items-start gap-2 rounded-lg border px-3 py-2.5 ${job.source === "manual" ? "bg-violet-50" : "bg-white"}`}>
-                    <span style={job.markerColor ? { backgroundColor: job.markerColor } : undefined} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black text-primary-foreground">{job.sequence ?? index + 1}</span>
-                    <div className="min-w-0">
-                      <p className="truncate text-base font-black text-primary">{job.time} · {job.technician}</p>
-                      <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm font-black text-foreground"><span className="truncate">{job.name}</span>{job.source === "manual" ? <span className="shrink-0 rounded-full bg-violet-200 px-1.5 py-0.5 text-[0.6rem] font-black uppercase text-violet-900">Bozman Fix</span> : null}</p>
-                      <p className="mt-0.5 truncate text-sm font-semibold text-muted">{job.address}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+            <span key={group.technician} style={group.color ? { borderColor: group.color, color: group.color } : undefined} className="inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs font-black text-primary">
+              <span style={group.color ? { backgroundColor: group.color } : undefined} className="h-2.5 w-2.5 rounded-full bg-primary" />
+              {group.technician} · {group.jobs.length} {group.jobs.length === 1 ? "job" : "jobs"}
+            </span>
           ))}
+          <span className="text-xs font-bold text-muted">Markers show time and technician.</span>
         </div>
       ) : <div className="border-b border-border bg-slate-50 p-4 text-sm font-bold text-muted">There are no scheduled jobs for this view, but ZIP checking is still available.</div>}
       <div ref={mapRef} className="h-[26rem] w-full bg-slate-100" aria-label="Dispatch jobs map" />
