@@ -8,6 +8,7 @@ import {
 } from "@/lib/supabase-service-zip-codes";
 import {
   addServiceZipCodeAction,
+  addServiceZipCodesBulkAction,
   deleteServiceZipCodeAction,
   updateServiceZipCodeAction,
 } from "./actions";
@@ -27,11 +28,19 @@ function getNotice(value: string | string[] | undefined) {
   return "";
 }
 
+function getBulkNotice(searchParams: { added?: string | string[]; skipped?: string | string[] }) {
+  const added = getQueryValue(searchParams.added) || "0";
+  const skipped = getQueryValue(searchParams.skipped) || "0";
+  return `Imported ${added} ZIP code${added === "1" ? "" : "s"}. Skipped ${skipped}.`;
+}
+
 function getError(value: string | string[] | undefined) {
   const error = getQueryValue(value);
 
   if (error === "zip_invalid") return "ZIP code must contain 5 digits.";
   if (error === "zip_duplicate") return "This ZIP code is already in the list.";
+  if (error === "bulk_empty") return "Paste at least one valid 5-digit ZIP code.";
+  if (error === "table_not_ready") return "Create the service ZIP codes table in Supabase first.";
   if (error === "delete_failed") return "Could not delete this ZIP code.";
   if (error === "save_failed") return "Could not save this ZIP code.";
   return "";
@@ -87,7 +96,7 @@ function ZipCodeRow({ zipCode }: { zipCode: ServiceZipCodeRecord }) {
 export default async function ServiceZipCodesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ notice?: string | string[]; error?: string | string[] }>;
+  searchParams?: Promise<{ notice?: string | string[]; error?: string | string[]; added?: string | string[]; skipped?: string | string[] }>;
 }) {
   const permissions = await getCurrentAdminPermissions();
 
@@ -101,6 +110,7 @@ export default async function ServiceZipCodesPage({
 
   const params = await searchParams;
   const notice = getNotice(params?.notice);
+  const bulkNotice = getQueryValue(params?.notice) === "bulk_added" ? getBulkNotice({ added: params?.added, skipped: params?.skipped }) : "";
   const formError = getError(params?.error);
   let zipData: Awaited<ReturnType<typeof listServiceZipCodes>> = { zipCodes: [], ready: true, error: "" };
   let loadError = "";
@@ -128,7 +138,7 @@ export default async function ServiceZipCodesPage({
       </header>
 
       <section className="container-shell py-8">
-        {notice ? <div className="mb-5 rounded-2xl border border-emerald-500/25 bg-emerald-50 p-5 text-sm font-bold text-emerald-800">{notice}</div> : null}
+        {notice || bulkNotice ? <div className="mb-5 rounded-2xl border border-emerald-500/25 bg-emerald-50 p-5 text-sm font-bold text-emerald-800">{notice || bulkNotice}</div> : null}
         {formError ? <div className="mb-5 rounded-2xl border border-red-500/25 bg-red-50 p-5 text-sm font-bold text-red-700">{formError}</div> : null}
         {loadError ? <div className="mb-5 rounded-2xl border border-red-500/25 bg-red-50 p-5 text-sm text-red-700"><p className="font-black">Could not load service ZIP codes.</p><p className="mt-2 break-words">{loadError}</p></div> : null}
 
@@ -156,6 +166,21 @@ export default async function ServiceZipCodesPage({
               <input name="label" placeholder="Charlotte area" className="rounded-lg border border-border bg-white px-3 py-3 text-sm font-semibold normal-case tracking-normal text-foreground outline-none ring-primary/30 placeholder:text-muted focus:border-primary focus:ring-2" />
             </label>
             <button type="submit" className="rounded-lg bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">Add ZIP</button>
+          </form>
+        </section>
+
+        <section className="mt-6 rounded-2xl border border-border bg-white p-5 shadow-sm">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Bulk import</p>
+            <h2 className="mt-1 text-2xl font-black text-primary">Add several ZIP codes at once</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">Paste one ZIP per line, or separate them with commas. City and state labels will be detected automatically.</p>
+          </div>
+          <form action={addServiceZipCodesBulkAction} className="mt-5 grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
+            <label className="grid gap-2 text-xs font-bold uppercase tracking-[0.14em] text-muted">
+              ZIP codes
+              <textarea name="zipCodes" rows={5} placeholder={"28027\n28031\n27407"} className="rounded-lg border border-border bg-white px-3 py-3 text-sm font-bold leading-6 text-foreground outline-none ring-primary/30 placeholder:text-muted focus:border-primary focus:ring-2" />
+            </label>
+            <button type="submit" className="rounded-lg bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">Import ZIP codes</button>
           </form>
         </section>
 
