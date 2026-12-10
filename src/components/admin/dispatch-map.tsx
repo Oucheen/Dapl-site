@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 type DispatchMapJob = {
   id: string;
@@ -22,16 +22,30 @@ type GoogleMapApi = {
     InfoWindow: new (options?: Record<string, unknown>) => GoogleInfoWindow;
     Geocoder: new () => GoogleGeocoder;
     LatLngBounds: new () => GoogleBounds;
+    Rectangle: new (options: Record<string, unknown>) => GoogleRectangle;
     Size: new (width: number, height: number) => unknown;
     Point: new (x: number, y: number) => unknown;
   };
 };
 
-type GoogleMapInstance = { fitBounds: (bounds: GoogleBounds, padding?: number) => void };
+type GoogleMapInstance = {
+  fitBounds: (bounds: GoogleBounds, padding?: number) => void;
+  setCenter: (center: { lat: number; lng: number }) => void;
+  setZoom: (zoom: number) => void;
+};
 type GoogleMarker = { addListener: (event: string, callback: () => void) => void };
 type GoogleInfoWindow = { open: (options: { map: GoogleMapInstance; anchor: GoogleMarker }) => void; setContent: (content: string) => void };
-type GoogleGeocoder = { geocode: (request: { address: string }, callback: (results: Array<{ geometry: { location: unknown } }> | null, status: string) => void) => void };
+type GoogleGeocoder = {
+  geocode: (
+    request: { address: string },
+    callback: (
+      results: Array<{ geometry: { location: unknown; bounds?: GoogleBounds; viewport?: GoogleBounds } }> | null,
+      status: string,
+    ) => void,
+  ) => void;
+};
 type GoogleBounds = { extend: (location: unknown) => void; isEmpty?: () => boolean };
+type GoogleRectangle = { setMap: (map: GoogleMapInstance | null) => void };
 
 declare global {
   interface Window {
@@ -40,6 +54,8 @@ declare global {
 }
 
 const DEFAULT_MAX_MARKERS = 2;
+const DEFAULT_MAP_CENTER = { lat: 35.2271, lng: -80.8431 };
+const ZIP_HIGHLIGHT_DURATION = 5000;
 
 function getMarkerLabel(job: DispatchMapJob, index: number) {
   const name = job.name.length > 28 ? `${job.name.slice(0, 27)}…` : job.name;
@@ -74,7 +90,15 @@ function loadGoogleMaps(apiKey: string) {
 
 export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, maxMarkersPerTechnician }: { jobs: DispatchMapJob[]; apiKey?: string; maxMarkers?: number; maxMarkersPerTechnician?: number }) {
   const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<GoogleMapInstance | null>(null);
+  const geocoderRef = useRef<GoogleGeocoder | null>(null);
+  const baseBoundsRef = useRef<GoogleBounds | null>(null);
+  const zipRectangleRef = useRef<GoogleRectangle | null>(null);
+  const zipResetTimerRef = useRef<number | null>(null);
   const [error, setError] = useState("");
+  const [zipCode, setZipCode] = useState("");
+  const [zipState, setZipState] = useState<"idle" | "valid" | "invalid">("idle");
+  const [zipMessage, setZipMessage] = useState("");
   const visibleJobs = useMemo(
     () => {
       const usableJobs = jobs
@@ -116,7 +140,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
 
         const googleMaps = window.google.maps;
         const map = new googleMaps.Map(mapRef.current, {
-          center: { lat: 35.2271, lng: -80.8431 },
+          center: DEFAULT_MAP_CENTER,
           zoom: 10,
           mapTypeControl: false,
           streetViewControl: false,
@@ -124,6 +148,8 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
         });
         const bounds = new googleMaps.LatLngBounds();
         const geocoder = new googleMaps.Geocoder();
+        mapInstanceRef.current = map;
+        geocoderRef.current = geocoder;
         let remaining = visibleJobs.length;
         let found = 0;
 
@@ -164,6 +190,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
             remaining -= 1;
 
             if (!remaining && found) {
+              baseBoundsRef.current = bounds;
               map.fitBounds(bounds, 48);
             }
           });
@@ -177,8 +204,84 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
 
     return () => {
       cancelled = true;
+      if (zipResetTimerRef.current !== null) {
+        window.clearTimeout(zipResetTimerRef.current);
+        zipResetTimerRef.current = null;
+      }
+      zipRectangleRef.current?.setMap(null);
+      zipRectangleRef.current = null;
+      mapInstanceRef.current = null;
+      geocoderRef.current = null;
+      baseBoundsRef.current = null;
     };
   }, [apiKey, visibleJobs]);
+
+  function handleZipSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const normalizedZip = zipCode.trim();
+
+    if (!/^\d{5}(?:-\d{4})?$/.test(normalizedZip)) {
+      setZipState("invalid");
+      setZipMessage("Enter a valid ZIP code.");
+      return;
+    }
+
+    const map = mapInstanceRef.current;
+    const geocoder = geocoderRef.current;
+    const googleMaps = window.google?.maps;
+
+    if (!map || !geocoder || !googleMaps) {
+      setZipState("invalid");
+      setZipMessage("Map is still loading.");
+      return;
+    }
+
+    if (zipResetTimerRef.current !== null) {
+      window.clearTimeout(zipResetTimerRef.current);
+    }
+    zipRectangleRef.current?.setMap(null);
+    zipRectangleRef.current = null;
+    setZipState("idle");
+    setZipMessage("Checking ZIP...");
+
+    geocoder.geocode({ address: `${normalizedZip}, USA` }, (results, status) => {
+      const geometry = results?.[0]?.geometry;
+      const zipBounds = geometry?.bounds || geometry?.viewport;
+
+      if (status !== "OK" || !zipBounds) {
+        setZipState("invalid");
+        setZipMessage("ZIP zone not found");
+        return;
+      }
+
+      const rectangle = new googleMaps.Rectangle({
+        bounds: zipBounds,
+        fillColor: "#16a34a",
+        fillOpacity: 0.2,
+        strokeColor: "#15803d",
+        strokeOpacity: 0.95,
+        strokeWeight: 3,
+        map,
+      });
+      zipRectangleRef.current = rectangle;
+      map.fitBounds(zipBounds, 48);
+      setZipState("valid");
+      setZipMessage(`${normalizedZip} found`);
+      zipResetTimerRef.current = window.setTimeout(() => {
+        zipRectangleRef.current?.setMap(null);
+        zipRectangleRef.current = null;
+        if (baseBoundsRef.current) {
+          map.fitBounds(baseBoundsRef.current, 48);
+        } else {
+          map.setCenter(DEFAULT_MAP_CENTER);
+          map.setZoom(10);
+        }
+        setZipMessage("");
+        setZipState("idle");
+        zipResetTimerRef.current = null;
+      }, ZIP_HIGHLIGHT_DURATION);
+    });
+  }
 
   if (!apiKey) {
     return (
@@ -203,7 +306,22 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
               : `Showing up to ${maxMarkers} addresses on the current Dispatch view.`}
           </p>
         </div>
-        {error ? <span className="text-xs font-bold text-accent">{error}</span> : null}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <form onSubmit={handleZipSubmit} className="flex items-center gap-2">
+            <label htmlFor="dispatch-zip-check" className="sr-only">Check ZIP code</label>
+            <input
+              id="dispatch-zip-check"
+              value={zipCode}
+              onChange={(event) => setZipCode(event.target.value.replace(/[^\d-]/g, "").slice(0, 10))}
+              placeholder="ZIP code"
+              inputMode="numeric"
+              className={`w-28 rounded-full border px-3 py-2 text-xs font-bold outline-none transition focus:ring-2 focus:ring-primary/20 ${zipState === "valid" ? "border-green-600 bg-green-50 text-green-800" : zipState === "invalid" ? "border-red-500 bg-red-50 text-red-800" : "border-border bg-white text-foreground"}`}
+            />
+            <button type="submit" className="rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground">Check ZIP</button>
+          </form>
+          {zipMessage ? <span className={`text-xs font-black ${zipState === "valid" ? "text-green-700" : zipState === "invalid" ? "text-red-600" : "text-muted"}`}>{zipMessage}</span> : null}
+          {error ? <span className="text-xs font-bold text-accent">{error}</span> : null}
+        </div>
       </div>
       <div className="grid gap-1.5 border-b border-border bg-slate-50 p-2.5 md:grid-cols-2">
         {visibleJobs.map((job, index) => (
