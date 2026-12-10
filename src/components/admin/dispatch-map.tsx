@@ -30,6 +30,7 @@ type GoogleMapApi = {
 
 type GoogleMapInstance = {
   fitBounds: (bounds: GoogleBounds, padding?: number) => void;
+  panTo: (center: { lat: number; lng: number }) => void;
   setCenter: (center: { lat: number; lng: number }) => void;
   setZoom: (zoom: number) => void;
 };
@@ -44,7 +45,8 @@ type GoogleGeocoder = {
     ) => void,
   ) => void;
 };
-type GoogleBounds = { extend: (location: unknown) => void; isEmpty?: () => boolean };
+type GoogleLatLng = { lat: () => number; lng: () => number };
+type GoogleBounds = { extend: (location: unknown) => void; getCenter: () => GoogleLatLng; isEmpty?: () => boolean };
 type GooglePolygon = { setMap: (map: GoogleMapInstance | null) => void };
 
 type ZipBoundaryResponse = {
@@ -102,8 +104,10 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
   const mapInstanceRef = useRef<GoogleMapInstance | null>(null);
   const geocoderRef = useRef<GoogleGeocoder | null>(null);
   const baseBoundsRef = useRef<GoogleBounds | null>(null);
+  const baseCenterRef = useRef<{ lat: number; lng: number } | null>(null);
   const zipPolygonsRef = useRef<GooglePolygon[]>([]);
   const zipResetTimerRef = useRef<number | null>(null);
+  const zipFitTimerRef = useRef<number | null>(null);
   const [error, setError] = useState("");
   const [zipCode, setZipCode] = useState("");
   const [zipState, setZipState] = useState<"idle" | "valid" | "invalid">("idle");
@@ -200,6 +204,8 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
 
             if (!remaining && found) {
               baseBoundsRef.current = bounds;
+              const center = bounds.getCenter();
+              baseCenterRef.current = { lat: center.lat(), lng: center.lng() };
               map.fitBounds(bounds, 48);
             }
           });
@@ -217,11 +223,16 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
         window.clearTimeout(zipResetTimerRef.current);
         zipResetTimerRef.current = null;
       }
+      if (zipFitTimerRef.current !== null) {
+        window.clearTimeout(zipFitTimerRef.current);
+        zipFitTimerRef.current = null;
+      }
       zipPolygonsRef.current.forEach((polygon) => polygon.setMap(null));
       zipPolygonsRef.current = [];
       mapInstanceRef.current = null;
       geocoderRef.current = null;
       baseBoundsRef.current = null;
+      baseCenterRef.current = null;
     };
   }, [apiKey, visibleJobs]);
 
@@ -252,6 +263,9 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
 
     if (zipResetTimerRef.current !== null) {
       window.clearTimeout(zipResetTimerRef.current);
+    }
+    if (zipFitTimerRef.current !== null) {
+      window.clearTimeout(zipFitTimerRef.current);
     }
     zipPolygonsRef.current.forEach((polygon) => polygon.setMap(null));
     zipPolygonsRef.current = [];
@@ -303,14 +317,30 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
         });
 
         zipPolygonsRef.current = polygons;
-        map.fitBounds(bounds, 48);
+        const zoneCenter = bounds.getCenter();
+        const center = { lat: zoneCenter.lat(), lng: zoneCenter.lng() };
+        map.panTo(center);
+        zipFitTimerRef.current = window.setTimeout(() => {
+          map.fitBounds(bounds, 48);
+          zipFitTimerRef.current = null;
+        }, 350);
         setZipState(zipIsAllowed ? "valid" : "invalid");
         setZipMessage(zipIsAllowed ? `${normalizedZip.slice(0, 5)} · service area` : `${normalizedZip.slice(0, 5)} · outside service area`);
         zipResetTimerRef.current = window.setTimeout(() => {
           zipPolygonsRef.current.forEach((polygon) => polygon.setMap(null));
           zipPolygonsRef.current = [];
           if (baseBoundsRef.current) {
-            map.fitBounds(baseBoundsRef.current, 48);
+            if (baseCenterRef.current) {
+              map.panTo(baseCenterRef.current);
+              zipFitTimerRef.current = window.setTimeout(() => {
+                if (baseBoundsRef.current) {
+                  map.fitBounds(baseBoundsRef.current, 48);
+                }
+                zipFitTimerRef.current = null;
+              }, 350);
+            } else {
+              map.fitBounds(baseBoundsRef.current, 48);
+            }
           } else {
             map.setCenter(DEFAULT_MAP_CENTER);
             map.setZoom(10);
