@@ -369,7 +369,7 @@ export default async function AdminPage() {
   ];
   const visibleAdminLinks = adminLinks.filter((item) => {
     if (item.href === "/admin/calls/housecall-voice") return permissions.canReviewCallIntake;
-    if (permissions.user.role === "owner") return true;
+    if (permissions.user?.role === "owner") return true;
     if (permissions.hasTechnicianAccess) return TECHNICIAN_ADMIN_LINKS.has(item.href);
     return item.group !== "Settings";
   });
