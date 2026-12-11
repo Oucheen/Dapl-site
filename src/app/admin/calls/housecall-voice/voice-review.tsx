@@ -8,6 +8,7 @@ const endpoint = "/api/admin/housecall-voice";
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm";
 const buttonClass = "rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-primary disabled:opacity-50";
 const primaryClass = "rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
+const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD and 24-hour HH:MM for explicitly confirmed appointment times in Eastern time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
 const editFields: { key: keyof Fields; label: string; type?: string }[] = [
   { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
   { key: "address", label: "Service address" }, { key: "appliance", label: "Appliance" },
@@ -51,6 +52,8 @@ export default function VoiceReview() {
   const [employees, setEmployees] = useState<HcpOption[]>();
   const [newCustomer, setNewCustomer] = useState(false);
   const [newAddress, setNewAddress] = useState(false);
+  const [showPaste, setShowPaste] = useState(false);
+  const [pastedText, setPastedText] = useState("");
 
   useEffect(() => {
     request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
@@ -103,6 +106,20 @@ export default function VoiceReview() {
     });
   }
 
+  async function paste(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await run("Creating draft…", async () => {
+      const { draft: created } = await request({ action: "paste", text: pastedText });
+      setCustomers(undefined);
+      setNewCustomer(false);
+      setNewAddress(false);
+      select(created);
+      setShowPaste(false);
+      setPastedText("");
+      setNotice("Draft created. Review the details before checking availability.");
+    });
+  }
+
   async function act(action: string, label: string) {
     if (!draft) return;
     await run(label, async () => {
@@ -132,8 +149,33 @@ export default function VoiceReview() {
           <input type="file" name="recording" accept=".mp3,.m4a,.mp4,.wav,.webm,.ogg" required className={inputClass} />
           <span className="font-normal text-muted">Audio up to 24 MB</span>
         </label>
-        <button disabled={!!busy} className={primaryClass}>Upload and transcribe</button>
+        <button type="submit" disabled={!!busy} className={primaryClass}>Upload and transcribe</button>
+        <button type="button" disabled={!!busy} className={buttonClass} aria-expanded={showPaste}
+          aria-controls="paste-chatgpt" onClick={() => setShowPaste(!showPaste)}>Paste from ChatGPT</button>
       </form>
+      {showPaste && (
+        <form id="paste-chatgpt" onSubmit={paste} className="space-y-3 rounded-xl border border-border bg-white p-4">
+          <label className="block text-sm font-bold">
+            ChatGPT response or transcript
+            <textarea className={inputClass} rows={7} maxLength={100_000} required disabled={!!busy}
+              value={pastedText} onChange={(event) => setPastedText(event.target.value)} />
+          </label>
+          <p className="text-sm text-muted">Paste the complete response. A plain transcript is saved for review. Use the prompt below to also fill the draft fields.</p>
+          <details className="text-sm">
+            <summary className="cursor-pointer font-bold text-primary">Prompt for ChatGPT</summary>
+            <p className="my-2">{chatGptPrompt}</p>
+            <button type="button" className={buttonClass} disabled={!!busy} onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(chatGptPrompt);
+                setNotice("Prompt copied.");
+              } catch {
+                setError("Could not copy automatically. Select and copy the prompt above.");
+              }
+            }}>Copy prompt</button>
+          </details>
+          <button type="submit" disabled={!!busy || !pastedText.trim()} className={primaryClass}>Create draft</button>
+        </form>
+      )}
       <div aria-live="polite" className="space-y-2 text-sm">
         {busy && <p>{busy}</p>}
         {error && <p className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
@@ -145,7 +187,7 @@ export default function VoiceReview() {
           <h2 className="text-lg font-bold text-primary">{draft.recording_name}</h2>
           <p className="text-sm">{statuses[draft.status]}{draft.job_id && " · " + draft.job_id}</p>
           {draft.status === "sending" && <p className="rounded-lg bg-amber-50 p-3 text-sm">Check Housecall Pro for a job with the note “DAPL call draft {draft.id}”. This draft is locked to prevent a duplicate.</p>}
-          <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />
+          {draft.audio_type !== "text/plain" && <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />}
           {draft.transcript && <details className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
           {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", "Transcribing…")}>Transcribe recording</button>}
           {draft.status !== "uploaded" && (

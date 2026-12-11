@@ -1,7 +1,7 @@
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import {
   audioTypes, drafts, extractRecording, maxAudioBytes, objectPath,
-  readFields, recording, storageConfig, updateDraft,
+  parsePastedCall, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
 import { findHcpCustomers, hcpRequest, listHcpEmployees, scheduleConflicts, visitTimes } from "@/lib/housecall-voice-dispatch";
 
@@ -39,6 +39,7 @@ export async function GET(request: Request) {
       order: "created_at.desc", limit: "50",
     })) });
     const draft = await findDraft(id);
+    if (draft.audio_type === "text/plain") return json({ error: "This draft has no audio recording." }, 404);
     const audio = await recording(draft, request.headers.get("range"));
     if (!audio.ok) return json({ error: "Recording is unavailable." }, 404);
     const headers = new Headers({ "Content-Type": draft.audio_type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" });
@@ -64,6 +65,14 @@ export async function POST(request: Request) {
       const search = typeof input.search === "string" ? input.search.trim().slice(0, 150) : "";
       if (search.length < 3) throw new Error("Enter at least three characters of a phone number or name.");
       return json({ customers: await findHcpCustomers(search) });
+    }
+    if (input.action === "paste") {
+      const [draft] = await drafts(new URLSearchParams(), "POST", {
+        ...parsePastedCall(input.text), recording_name: "Pasted from ChatGPT",
+        audio_type: "text/plain", created_by: permissions.user.id, status: "review",
+      });
+      if (!draft) throw new Error("Could not create the call draft.");
+      return json({ draft }, 201);
     }
     if (input.action === "upload") {
       const name = typeof input.name === "string" ? input.name.replace(/[^\w. -]/g, "_").slice(-150) : "";

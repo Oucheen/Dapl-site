@@ -31,6 +31,31 @@ export function readFields(value: unknown): Fields {
   ])) as Fields;
 }
 
+export function parsePastedCall(value: unknown) {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text || text.length > 100_000 || text.includes("\u0000")) {
+    throw new Error("Paste a transcript or ChatGPT response up to 100,000 characters.");
+  }
+
+  const fencedJson = /(?:^|\n)```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```(?=\s|$)/i.exec(text);
+  let payload: unknown;
+  try {
+    payload = JSON.parse(fencedJson?.[1] ?? text);
+  } catch {
+    return { transcript: text, fields: {} };
+  }
+
+  const { customer, phone, address, appliance, model, problem, notes, date, start, end,
+    street, unit, city, state, zip } = readFields(payload);
+  const rawTranscript = payload && typeof payload === "object" && "transcript" in payload
+    ? payload.transcript : null;
+  const transcript = typeof rawTranscript === "string" ? rawTranscript.trim() || text : text;
+  return { transcript, fields: {
+    customer, phone, address, appliance, model, problem, notes, date, start, end,
+    street, unit, city, state, zip,
+  } };
+}
+
 export function storageConfig() {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;

@@ -8,6 +8,10 @@ Download the recording in Housecall Pro under **Inbox → Calls → Voice Call L
 2. Set `OPENAI_API_KEY` and `HOUSECALL_PRO_API_KEY` as server-side deployment secrets. The Housecall Pro key needs full access to create customers, service addresses and jobs. The existing `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are also required.
 3. Deploy DAPL. From **Admin → CRM users**, the owner can enable **Housecall Pro call review** for each employee. Sign in as the owner or as an employee with access. Check that a test recording results in a Job with the correct customer, address, technician, schedule and notes.
 
+## Paste from ChatGPT
+
+Use **Paste from ChatGPT** to create a draft from an existing transcript or a ChatGPT response. Plain text is kept under **Transcript** for manual review. Use **Prompt for ChatGPT** to request JSON and fill the draft fields automatically. The paste workflow does not use the OpenAI API key. Housecall Pro lookup, conflict checks and Job approval still use the Housecall Pro API key.
+
 ## Dispatch
 
 Review the transcript and correct the draft. Select the Housecall Pro employee and verify the technician's DAPL name. Search for the customer by phone or name and select the service address. If needed, select the option to create a new customer or service address on approval.
