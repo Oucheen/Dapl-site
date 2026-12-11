@@ -16,6 +16,7 @@ export type AdminSessionUser = {
   id: string;
   name: string;
   role: string;
+  canReviewCallIntake?: boolean;
 };
 
 const ELEVATED_ADMIN_ROLES = new Set(["admin", "boss", "manager", "owner"]);
@@ -231,6 +232,7 @@ export async function getCurrentAdminUser() {
         id: crmUser.user.id,
         name: crmUser.user.name,
         role: crmUser.user.role,
+        canReviewCallIntake: crmUser.user.can_review_call_intake === true,
       };
     }
 
@@ -272,6 +274,7 @@ export async function getCurrentAdminPermissions() {
     user,
     hasElevatedAccess,
     hasTechnicianAccess,
+    canReviewCallIntake: normalizedRole === "owner" || user?.canReviewCallIntake === true,
     canManageInvoiceCharges: hasFieldInvoiceAccess,
     canDeleteInvoicePayments: hasElevatedAccess,
     canVoidInvoices: hasElevatedAccess,

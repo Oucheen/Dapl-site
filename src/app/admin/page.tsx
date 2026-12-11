@@ -52,6 +52,13 @@ const adminLinks = [
     group: "Operations",
   },
   {
+    href: "/admin/calls/housecall-voice",
+    title: "Housecall Pro call review",
+    description: "Upload recordings, review drafts, and approve Housecall Pro jobs.",
+    cta: "Open call review",
+    group: "Operations",
+  },
+  {
     href: "/admin/schedule",
     title: "Dispatch schedule",
     description: "Day and week schedule, technician filters, maps, routes, and conflicts.",
@@ -360,12 +367,12 @@ export default async function AdminPage() {
       urgent: pastJobsOpen.length > 0,
     },
   ];
-  const visibleAdminLinks =
-    permissions.user.role === "owner"
-      ? adminLinks
-      : permissions.hasTechnicianAccess
-        ? adminLinks.filter((item) => TECHNICIAN_ADMIN_LINKS.has(item.href))
-        : adminLinks.filter((item) => item.group !== "Settings");
+  const visibleAdminLinks = adminLinks.filter((item) => {
+    if (item.href === "/admin/calls/housecall-voice") return permissions.canReviewCallIntake;
+    if (permissions.user.role === "owner") return true;
+    if (permissions.hasTechnicianAccess) return TECHNICIAN_ADMIN_LINKS.has(item.href);
+    return item.group !== "Settings";
+  });
   const canOpenLeads = visibleAdminLinks.some((item) => item.href === "/admin/leads");
   const visibleAdminLinkGroups = adminLinkGroups.filter((group) =>
     visibleAdminLinks.some((item) => item.group === group),

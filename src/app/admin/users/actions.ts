@@ -59,6 +59,7 @@ function getUserInput(formData: FormData, isActive: boolean, passwordRequired: b
     role: getRole(formData.get("role")),
     password,
     isActive,
+    canReviewCallIntake: getIsActive(formData.get("canReviewCallIntake")),
     note: String(formData.get("note") || ""),
   };
 }

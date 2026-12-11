@@ -146,6 +146,10 @@ function UserRow({ user }: { user: CrmUserRecord }) {
           />
           Active
         </label>
+        <label className="flex items-center gap-2 text-sm font-bold text-primary lg:col-span-4">
+          <input type="checkbox" name="canReviewCallIntake" defaultChecked={user.can_review_call_intake === true} />
+          Housecall Pro call review
+        </label>
         <label className="grid gap-2 text-xs font-bold uppercase tracking-[0.14em] text-muted lg:col-span-3">
           Note
           <input
@@ -311,6 +315,10 @@ export default async function CrmUsersPage({
                 placeholder="Optional"
                 className="rounded-lg border border-border bg-white px-3 py-3 text-sm font-semibold normal-case tracking-normal text-foreground outline-none ring-primary/30 placeholder:text-muted focus:border-primary focus:ring-2"
               />
+            </label>
+            <label className="flex items-center gap-2 text-sm font-bold text-primary lg:col-span-4">
+              <input type="checkbox" name="canReviewCallIntake" />
+              Housecall Pro call review
             </label>
             <button
               type="submit"

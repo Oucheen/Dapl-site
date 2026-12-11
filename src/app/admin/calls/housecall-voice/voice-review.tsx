@@ -1,0 +1,260 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import type { Draft, Fields } from "@/lib/housecall-voice";
+import type { HcpCustomer, HcpOption } from "@/lib/housecall-voice-dispatch";
+
+const endpoint = "/api/admin/housecall-voice";
+const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm";
+const buttonClass = "rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-primary disabled:opacity-50";
+const primaryClass = "rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
+const editFields: { key: keyof Fields; label: string; type?: string }[] = [
+  { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
+  { key: "address", label: "Service address" }, { key: "appliance", label: "Appliance" },
+  { key: "model", label: "Model" }, { key: "problem", label: "Reported problem", type: "textarea" },
+  { key: "notes", label: "Notes for technician", type: "textarea" },
+  { key: "date", label: "Visit date", type: "date" }, { key: "start", label: "Start (Eastern)", type: "time" },
+  { key: "end", label: "End (Eastern)", type: "time" }, { key: "technician", label: "Technician name in DAPL" },
+];
+const addressFields = [
+  ["street", "Street"], ["unit", "Unit"], ["city", "City"], ["state", "State"], ["zip", "ZIP"],
+] as const;
+
+type Result = {
+  drafts?: Draft[]; draft?: Draft; uploadUrl?: string; type?: string; conflicts?: string[];
+  customers?: HcpCustomer[]; employees?: HcpOption[]; error?: string;
+};
+
+async function request(body?: object): Promise<Result> {
+  const response = await fetch(endpoint, body ? {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  } : { cache: "no-store" });
+  const data = await response.json() as Result;
+  if (!response.ok) throw new Error(data.error || "Request failed.");
+  return data;
+}
+
+const statuses: Record<Draft["status"], string> = {
+  uploaded: "Awaiting transcription", review: "Needs review",
+  sending: "Awaiting HCP verification", created: "Job created",
+};
+
+export default function VoiceReview() {
+  const [rows, setRows] = useState<Draft[]>([]);
+  const [draft, setDraft] = useState<Draft>();
+  const [fields, setFields] = useState<Partial<Fields>>({});
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [conflicts, setConflicts] = useState<string[]>();
+  const [customers, setCustomers] = useState<HcpCustomer[]>();
+  const [employees, setEmployees] = useState<HcpOption[]>();
+  const [newCustomer, setNewCustomer] = useState(false);
+  const [newAddress, setNewAddress] = useState(false);
+
+  useEffect(() => {
+    request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
+  }, []);
+
+  function select(next?: Draft) {
+    if (!next) return;
+    setDraft(next);
+    setFields(next.fields);
+    setConflicts(next.conflicts ?? undefined);
+  }
+
+  function change(changed: Partial<Fields>) {
+    setFields({ ...fields, ...changed });
+    setConflicts(undefined);
+    setNotice("");
+  }
+
+  async function run(label: string, operation: () => Promise<void>) {
+    setBusy(label);
+    setError("");
+    setNotice("");
+    try {
+      await operation();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Request failed.");
+    } finally {
+      try { setRows((await request()).drafts ?? []); } catch { /* Keep the last loaded list. */ }
+      setBusy("");
+    }
+  }
+
+  async function upload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const file = new FormData(event.currentTarget).get("recording");
+    if (!(file instanceof File) || !file.size) return;
+    await run("Uploading and transcribing…", async () => {
+      const setup = await request({ action: "upload", name: file.name, size: file.size });
+      if (!setup.draft || !setup.uploadUrl) throw new Error("Upload could not be initialized.");
+      const form = new FormData();
+      form.set("cacheControl", "0");
+      form.set("", new File([file], file.name, { type: setup.type }));
+      const result = await fetch(setup.uploadUrl, { method: "PUT", body: form, headers: { "x-upsert": "false" } });
+      if (!result.ok) throw new Error("Upload failed. Choose the recording and try again.");
+      setCustomers(undefined);
+      setNewCustomer(false);
+      setNewAddress(false);
+      select(setup.draft);
+      select((await request({ action: "process", id: setup.draft.id, revision: setup.draft.revision })).draft);
+    });
+  }
+
+  async function act(action: string, label: string) {
+    if (!draft) return;
+    await run(label, async () => {
+      try {
+        const data = await request({ action, fields, newCustomer, newAddress, id: draft.id, revision: draft.revision });
+        select(data.draft);
+        if (action === "save") setNotice("Draft saved.");
+      } catch (cause) {
+        if (action === "approve") {
+          const current = (await request({ action: "open", id: draft.id })).draft;
+          if (current) {
+            setDraft(current);
+            if (current.status !== "review") select(current);
+            else setFields({ ...fields, ...current.fields });
+          }
+        }
+        throw cause;
+      }
+    });
+  }
+
+  return (
+    <div className="mt-5 space-y-5">
+      <form onSubmit={upload} className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-white p-4">
+        <label className="flex-1 text-sm font-bold">
+          Recording downloaded from Housecall Pro
+          <input type="file" name="recording" accept=".mp3,.m4a,.mp4,.wav,.webm,.ogg" required className={inputClass} />
+          <span className="font-normal text-muted">Audio up to 24 MB</span>
+        </label>
+        <button disabled={!!busy} className={primaryClass}>Upload and transcribe</button>
+      </form>
+      <div aria-live="polite" className="space-y-2 text-sm">
+        {busy && <p>{busy}</p>}
+        {error && <p className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
+        {notice && <p className="rounded-lg bg-green-50 p-3 text-green-800">{notice}</p>}
+      </div>
+
+      {draft && (
+        <section className="space-y-4 rounded-xl border border-border bg-white p-4">
+          <h2 className="text-lg font-bold text-primary">{draft.recording_name}</h2>
+          <p className="text-sm">{statuses[draft.status]}{draft.job_id && " · " + draft.job_id}</p>
+          {draft.status === "sending" && <p className="rounded-lg bg-amber-50 p-3 text-sm">Check Housecall Pro for a job with the note “DAPL call draft {draft.id}”. This draft is locked to prevent a duplicate.</p>}
+          <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />
+          {draft.transcript && <details className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
+          {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", "Transcribing…")}>Transcribe recording</button>}
+          {draft.status !== "uploaded" && (
+            <fieldset disabled={!!busy || draft.status !== "review"} className="grid gap-3 sm:grid-cols-2">
+              {editFields.map(({ key, label, type }) => {
+                const props = {
+                  value: fields[key] ?? "", className: inputClass, maxLength: 3000,
+                  onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => change({ [key]: event.target.value }),
+                };
+                return <label key={key} className="text-sm font-bold">{label}
+                  {type === "textarea" ? <textarea {...props} rows={3} /> : <input {...props} type={type ?? "text"} />}
+                </label>;
+              })}
+            </fieldset>
+          )}
+          {draft.status === "review" && (
+            <fieldset disabled={!!busy} className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-2">
+              <legend className="px-1 text-sm font-bold">Housecall Pro records</legend>
+              <div className="space-y-2">
+                <button className={buttonClass} type="button" onClick={() => run("Loading Housecall Pro employees…", async () => {
+                  setEmployees((await request({ action: "employees" })).employees ?? []);
+                })}>Load employees</button>
+                <label className="block text-sm font-bold">Assigned employee
+                  <select className={inputClass} value={fields.employeeId ?? ""} onChange={(event) => {
+                    const employee = employees?.find(({ id }) => id === event.target.value);
+                    change({ employeeId: event.target.value, ...(employee ? { technician: employee.label } : {}) });
+                  }}>
+                    <option value="">Select an employee</option>
+                    {fields.employeeId && !employees?.some(({ id }) => id === fields.employeeId) &&
+                      <option value={fields.employeeId}>{fields.technician || fields.employeeId}</option>}
+                    {employees?.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="space-y-2">
+                <button className={buttonClass} type="button" onClick={() => run("Searching Housecall Pro…", async () => {
+                  setCustomers((await request({ action: "customers", search: fields.phone || fields.customer })).customers ?? []);
+                })}>Find customer by phone or name</button>
+                {customers?.length === 0 && <p className="text-sm text-muted">No matching customers.</p>}
+                <label className="block text-sm font-bold">Customer record
+                  <select className={inputClass} value={fields.customerId ?? ""} onChange={(event) => {
+                    setNewCustomer(false);
+                    setNewAddress(false);
+                    change({ customerId: event.target.value, addressId: "" });
+                  }}>
+                    <option value="">Select a customer</option>
+                    {fields.customerId && !customers?.some(({ id }) => id === fields.customerId) &&
+                      <option value={fields.customerId}>{fields.customer || fields.customerId}</option>}
+                    {customers?.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </label>
+                {!fields.customerId && <label className="flex gap-2 text-sm"><input type="checkbox" checked={newCustomer} onChange={(event) => setNewCustomer(event.target.checked)} /> Create a new customer and address on approval</label>}
+              </div>
+              {fields.customerId && <div className="space-y-2">
+                <label className="block text-sm font-bold">Service address record
+                  <select className={inputClass} value={fields.addressId ?? ""} onChange={(event) => {
+                    setNewAddress(false);
+                    change({ addressId: event.target.value });
+                  }}>
+                    <option value="">Select an address</option>
+                    {fields.addressId && !customers?.find(({ id }) => id === fields.customerId)?.addresses.some(({ id }) => id === fields.addressId) &&
+                      <option value={fields.addressId}>{fields.address || fields.addressId}</option>}
+                    {customers?.find(({ id }) => id === fields.customerId)?.addresses.map(({ id, label }) =>
+                      <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </label>
+                {!fields.addressId && <label className="flex gap-2 text-sm"><input type="checkbox" checked={newAddress} onChange={(event) => setNewAddress(event.target.checked)} /> Add a new service address on approval</label>}
+              </div>}
+              {((newCustomer && !fields.customerId) || (newAddress && !fields.addressId)) &&
+                <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+                  {addressFields.map(([key, label]) => <label key={key} className="text-sm font-bold">{label}
+                    <input className={inputClass} value={fields[key] ?? ""} onChange={(event) => change({ [key]: event.target.value })} />
+                  </label>)}
+                </div>}
+            </fieldset>
+          )}
+          {conflicts && (
+            <div role="status" className={conflicts.length ? "rounded-lg bg-amber-50 p-3 text-sm text-amber-900" : "rounded-lg bg-green-50 p-3 text-sm text-green-900"}>
+              {conflicts.length ? <><p className="font-bold">Schedule overlaps. Change the time or technician before approval.</p><ul className="list-disc pl-5">{conflicts.map((conflict, index) => <li key={index}>{conflict}</li>)}</ul></> : "No overlapping jobs found."}
+            </div>
+          )}
+          {draft.status === "review" && <div className="flex flex-wrap gap-2">
+            <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
+            <button className={buttonClass} disabled={!!busy} onClick={() => act("check", "Checking schedules…")}>Check availability</button>
+            <button className={primaryClass} disabled={!!busy || !!conflicts?.length} onClick={() => act("approve", "Checking schedules and creating job…")}>Approve and create job</button>
+          </div>}
+        </section>
+      )}
+      <section className="rounded-xl border border-border bg-white p-4">
+        <h2 className="font-bold text-primary">Recent call drafts</h2>
+        {!rows.length && <p className="mt-2 text-sm text-muted">No call drafts.</p>}
+        <ul className="mt-2 divide-y divide-border">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <button disabled={!!busy} className="flex w-full flex-wrap justify-between gap-2 py-3 text-left text-sm disabled:opacity-50"
+                onClick={() => run("Loading draft…", async () => {
+                  const data = await request({ action: "open", id: row.id });
+                  setCustomers(undefined);
+                  setNewCustomer(false);
+                  setNewAddress(false);
+                  select(data.draft);
+                })}>
+                <span className="font-bold text-primary">{row.fields.customer || row.recording_name}</span>
+                <span>{statuses[row.status]}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

@@ -11,6 +11,7 @@ export type CrmUserRecord = {
   password_hash: string;
   password_salt: string;
   is_active: boolean;
+  can_review_call_intake?: boolean;
   note: string | null;
 };
 
@@ -19,6 +20,7 @@ export type CrmUserInput = {
   role: CrmUserRole | string;
   password?: string | null;
   isActive?: boolean;
+  canReviewCallIntake?: boolean;
   note?: string | null;
 };
 
@@ -148,6 +150,8 @@ export const adminUsersTableSql = `create table if not exists public.admin_users
   note text
 );
 
+alter table public.admin_users add column if not exists can_review_call_intake boolean not null default false;
+
 create index if not exists admin_users_active_idx on public.admin_users (is_active);
 create index if not exists admin_users_role_idx on public.admin_users (role);
 
@@ -271,6 +275,7 @@ export async function addCrmUser(input: CrmUserInput) {
       password_hash: hash,
       password_salt: salt,
       is_active: input.isActive ?? true,
+      ...(input.canReviewCallIntake !== undefined ? { can_review_call_intake: input.canReviewCallIntake } : {}),
       note: normalizeNote(input.note),
     }),
   });
@@ -302,6 +307,7 @@ export async function updateCrmUser(id: string, input: CrmUserInput) {
       name: normalizeRequiredText(input.name, "Name"),
       role: normalizeCrmUserRole(input.role),
       is_active: input.isActive ?? false,
+      ...(input.canReviewCallIntake !== undefined ? { can_review_call_intake: input.canReviewCallIntake } : {}),
       note: normalizeNote(input.note),
       ...(passwordPatch
         ? {

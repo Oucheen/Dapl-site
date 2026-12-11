@@ -57,7 +57,7 @@ function getHeaders(config: NonNullable<ReturnType<typeof getConfig>>) {
   };
 }
 
-export async function listManualDispatchJobs(limit = 500): Promise<ManualDispatchJobRecord[]> {
+export async function listManualDispatchJobs(limit = 500, date?: string): Promise<ManualDispatchJobRecord[]> {
   const config = getConfig();
 
   if (!config) {
@@ -68,6 +68,7 @@ export async function listManualDispatchJobs(limit = 500): Promise<ManualDispatc
     select: "*",
     order: "scheduled_start.asc",
     limit: String(limit),
+    ...(date ? { service_date: `eq.${date}` } : {}),
   });
   const response = await fetch(`${getTableUrl(config)}?${params.toString()}`, {
     headers: getHeaders(config),

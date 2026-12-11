@@ -552,7 +552,7 @@ export async function getInvoiceNumberByShortCode(code: string) {
   return match?.invoice_number ?? null;
 }
 
-export async function listInvoices(limit = 100): Promise<InvoiceRecord[]> {
+export async function listInvoices(limit = 100, serviceDate?: string): Promise<InvoiceRecord[]> {
   const config = getSupabaseConfig();
 
   if (!config) {
@@ -563,6 +563,7 @@ export async function listInvoices(limit = 100): Promise<InvoiceRecord[]> {
     select: "*",
     order: "created_at.desc",
     limit: String(limit),
+    ...(serviceDate ? { service_date: `eq.${serviceDate}` } : {}),
   });
 
   const response = await fetch(
