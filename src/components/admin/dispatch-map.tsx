@@ -59,6 +59,12 @@ type ZipBoundaryResponse = {
   }>;
 };
 
+type CitySuggestion = {
+  name: string;
+  state: string;
+  label: string;
+};
+
 declare global {
   interface Window {
     google?: GoogleMapApi;
@@ -146,6 +152,8 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
   const [cityQuery, setCityQuery] = useState("");
   const [cityState, setCityState] = useState<"idle" | "valid" | "invalid">("idle");
   const [cityMessage, setCityMessage] = useState("");
+  const [citySuggestions, setCitySuggestions] = useState<CitySuggestion[]>([]);
+  const [citySuggestionsOpen, setCitySuggestionsOpen] = useState(false);
   const visibleJobs = useMemo(
     () => {
       const usableJobs = jobs
@@ -190,6 +198,43 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
 
     return Array.from(groups.values());
   }, [visibleJobs]);
+
+  useEffect(() => {
+    const query = cityQuery.trim();
+
+    if (query.length < 2) {
+      setCitySuggestions([]);
+      setCitySuggestionsOpen(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch(`/api/city-search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error("City search failed");
+          }
+
+          return (await response.json()) as { suggestions?: CitySuggestion[] };
+        })
+        .then((data) => {
+          setCitySuggestions(data.suggestions ?? []);
+          setCitySuggestionsOpen(true);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setCitySuggestions([]);
+            setCitySuggestionsOpen(false);
+          }
+        });
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [cityQuery]);
 
   useEffect(() => {
     if (!apiKey || !mapRef.current) {
@@ -425,6 +470,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
     clearZoneHighlight();
     setZipState("idle");
     setZipMessage("");
+    setCitySuggestionsOpen(false);
     setCityState("idle");
     setCityMessage("Checking city...");
 
@@ -533,13 +579,38 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
           </form>
           <form onSubmit={handleCitySubmit} className="flex items-center gap-2">
             <label htmlFor="dispatch-city-check" className="sr-only">Check city</label>
-            <input
-              id="dispatch-city-check"
-              value={cityQuery}
-              onChange={(event) => setCityQuery(event.target.value.slice(0, 100))}
-              placeholder="City, State"
-              className={`w-32 rounded-full border px-3 py-2 text-xs font-bold outline-none transition focus:ring-2 focus:ring-primary/20 ${cityState === "valid" ? "border-blue-600 bg-blue-50 text-blue-800" : cityState === "invalid" ? "border-red-500 bg-red-50 text-red-800" : "border-border bg-white text-foreground"}`}
-            />
+            <div className="relative">
+              <input
+                id="dispatch-city-check"
+                value={cityQuery}
+                onChange={(event) => {
+                  setCityQuery(event.target.value.slice(0, 100));
+                  setCityState("idle");
+                  setCityMessage("");
+                }}
+                onFocus={() => setCitySuggestionsOpen(citySuggestions.length > 0)}
+                placeholder="City, State"
+                autoComplete="off"
+                className={`w-36 rounded-full border px-3 py-2 text-xs font-bold outline-none transition focus:ring-2 focus:ring-primary/20 ${cityState === "valid" ? "border-blue-600 bg-blue-50 text-blue-800" : cityState === "invalid" ? "border-red-500 bg-red-50 text-red-800" : "border-border bg-white text-foreground"}`}
+              />
+              {citySuggestionsOpen && citySuggestions.length ? (
+                <div className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-white p-1 shadow-xl">
+                  {citySuggestions.map((suggestion) => (
+                    <button
+                      key={suggestion.label}
+                      type="button"
+                      onClick={() => {
+                        setCityQuery(suggestion.label);
+                        setCitySuggestionsOpen(false);
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-xs font-bold text-primary hover:bg-slate-50"
+                    >
+                      {suggestion.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <button type="submit" className="rounded-full border border-primary/20 bg-white px-3 py-2 text-xs font-black text-primary hover:bg-primary/5">Check city</button>
           </form>
           {!zipCodesReady ? <span className="text-xs font-black text-red-600">Configure ZIP codes first</span> : zipMessage ? <span className={`text-xs font-black ${zipState === "valid" ? "text-green-700" : zipState === "invalid" ? "text-red-600" : "text-muted"}`}>{zipMessage}</span> : null}

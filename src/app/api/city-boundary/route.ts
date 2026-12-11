@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-const CENSUS_PLACES_LAYER = "https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/28/query";
+const CENSUS_PLACES_LAYERS = [
+  "https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/Places_CouSub_ConCity_SubMCD/MapServer/4/query",
+  "https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/Places_CouSub_ConCity_SubMCD/MapServer/5/query",
+];
 const STATE_FIPS: Record<string, string> = {
   AL: "01", AK: "02", AZ: "04", AR: "05", CA: "06", CO: "08", CT: "09", DE: "10", DC: "11", FL: "12",
   GA: "13", HI: "15", ID: "16", IL: "17", IN: "18", IA: "19", KS: "20", KY: "21", LA: "22", ME: "23",
@@ -35,15 +38,18 @@ export async function GET(request: Request) {
   });
 
   try {
-    const response = await fetch(`${CENSUS_PLACES_LAYER}?${params.toString()}`, {
+    const responses = await Promise.all(CENSUS_PLACES_LAYERS.map((layer) => fetch(`${layer}?${params.toString()}`, {
       next: { revalidate: 86400 },
-    });
+    })));
 
-    if (!response.ok) {
+    if (responses.some((response) => !response.ok)) {
       return NextResponse.json({ error: "City boundary service unavailable." }, { status: 502 });
     }
 
-    const data = await response.json();
+    const datasets = await Promise.all(responses.map((response) => response.json()));
+    const data = {
+      features: datasets.flatMap((dataset) => dataset?.features ?? []),
+    };
 
     if (!data?.features?.length) {
       return NextResponse.json({ error: "City boundary not found. Try City, State." }, { status: 404 });
