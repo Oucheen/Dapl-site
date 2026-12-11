@@ -69,8 +69,22 @@ const DEFAULT_MAP_CENTER = { lat: 35.2271, lng: -80.8431 };
 const ZIP_HIGHLIGHT_DURATION = 5000;
 
 function getMarkerLabel(job: DispatchMapJob, index: number) {
-  const technician = job.technician.length > 28 ? `${job.technician.slice(0, 27)}…` : job.technician;
+  const technician = job.technician.length > 24 ? `${job.technician.slice(0, 23)}…` : job.technician;
   return `${job.sequence ?? index + 1} · ${job.time} · ${technician}`;
+}
+
+function escapeSvgText(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function getMarkerIcon(job: DispatchMapJob, index: number) {
+  const label = getMarkerLabel(job, index);
+  const color = job.markerColor || "#0f172a";
+  const width = Math.min(420, Math.max(190, Math.round(label.length * 8.3 + 26)));
+  const height = 58;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect x="2" y="2" width="${width - 4}" height="35" rx="9" fill="#ffffff" fill-opacity="0.97" stroke="${color}" stroke-width="2"/><text x="13" y="25" fill="#0f172a" font-family="Arial, sans-serif" font-size="16" font-weight="700">${escapeSvgText(label)}</text><circle cx="${Math.round(width / 2)}" cy="48" r="9" fill="${color}" stroke="#ffffff" stroke-width="3"/></svg>`;
+
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
 function loadGoogleMaps(apiKey: string) {
@@ -196,21 +210,17 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
                 map,
                 position: results[0].geometry.location,
                 title: `${job.sequence ?? index + 1}. ${job.name} · ${job.time} · ${job.technician}`,
-                label: {
-                  text: getMarkerLabel(job, index),
-                  color: job.markerColor || "#0f172a",
-                  fontSize: "18px",
-                  fontWeight: "bold",
+                icon: {
+                  url: getMarkerIcon(job, index),
+                  scaledSize: new googleMaps.Size(
+                    Math.min(420, Math.max(190, Math.round(getMarkerLabel(job, index).length * 8.3 + 26))),
+                    58,
+                  ),
+                  anchor: new googleMaps.Point(
+                    Math.min(420, Math.max(190, Math.round(getMarkerLabel(job, index).length * 8.3 + 26))) / 2,
+                    58,
+                  ),
                 },
-                ...(job.markerIcon
-                  ? {
-                      icon: {
-                        url: job.markerIcon,
-                        scaledSize: new googleMaps.Size(36, 36),
-                        labelOrigin: new googleMaps.Point(18, -4),
-                      },
-                    }
-                  : {}),
               });
               const infoWindow = new googleMaps.InfoWindow();
               infoWindow.setContent(`<strong>${job.technician}</strong><br>${job.time}<br>${job.name}<br>${job.address}`);
