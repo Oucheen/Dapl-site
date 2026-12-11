@@ -5,6 +5,7 @@ import { DispatchMap } from "@/components/admin/dispatch-map";
 import { DispatchNoteDialog } from "@/components/admin/dispatch-note-dialog";
 import { ManualDispatchJobDialog } from "@/components/admin/manual-dispatch-job-dialog";
 import { RefreshDispatchButton } from "@/components/admin/refresh-dispatch-button";
+import { SyncHcpButton } from "@/components/admin/sync-hcp-button";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import { getCrmTechnicianNames } from "@/lib/crm-technicians";
 import { getDispatchTechnicianColor } from "@/lib/dispatch-technician-colors";
@@ -328,6 +329,7 @@ export default async function DispatchPage({
             </div>
           </fieldset>
           <button type="submit" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground">Show schedule</button>
+          <SyncHcpButton />
           <RefreshDispatchButton />
           <span className="text-sm font-bold text-muted">{formatDate(selectedDate)} · {scheduledLeads.length + selectedManualJobs.length} scheduled · {unscheduledLeads.length} without date</span>
         </form>
