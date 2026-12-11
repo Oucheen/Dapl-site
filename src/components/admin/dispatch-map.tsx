@@ -50,6 +50,7 @@ type GoogleBounds = { extend: (location: unknown) => void; getCenter: () => Goog
 type GooglePolygon = { setMap: (map: GoogleMapInstance | null) => void };
 
 type ZipBoundaryResponse = {
+  label?: string;
   features?: Array<{
     geometry?: {
       type?: "Polygon" | "MultiPolygon";
@@ -67,6 +68,22 @@ declare global {
 const DEFAULT_MAX_MARKERS = 2;
 const DEFAULT_MAP_CENTER = { lat: 35.2271, lng: -80.8431 };
 const ZIP_HIGHLIGHT_DURATION = 5000;
+
+function getBoundaryPaths(boundary: ZipBoundaryResponse) {
+  const paths: number[][][] = [];
+
+  for (const feature of boundary.features ?? []) {
+    if (feature.geometry?.type === "MultiPolygon") {
+      const polygons = feature.geometry.coordinates as number[][][][] | undefined;
+      polygons?.forEach((polygon) => paths.push(...polygon));
+    } else {
+      const polygon = feature.geometry?.coordinates as number[][][] | undefined;
+      paths.push(...(polygon ?? []));
+    }
+  }
+
+  return paths;
+}
 
 function getMarkerLabel(job: DispatchMapJob, index: number) {
   const technician = job.technician.length > 24 ? `${job.technician.slice(0, 23)}…` : job.technician;
@@ -126,6 +143,9 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
   const [zipCode, setZipCode] = useState("");
   const [zipState, setZipState] = useState<"idle" | "valid" | "invalid">("idle");
   const [zipMessage, setZipMessage] = useState("");
+  const [cityQuery, setCityQuery] = useState("");
+  const [cityState, setCityState] = useState<"idle" | "valid" | "invalid">("idle");
+  const [cityMessage, setCityMessage] = useState("");
   const visibleJobs = useMemo(
     () => {
       const usableJobs = jobs
@@ -265,6 +285,19 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
     };
   }, [apiKey, visibleJobs]);
 
+  function clearZoneHighlight() {
+    if (zipResetTimerRef.current !== null) {
+      window.clearTimeout(zipResetTimerRef.current);
+      zipResetTimerRef.current = null;
+    }
+    if (zipFitTimerRef.current !== null) {
+      window.clearTimeout(zipFitTimerRef.current);
+      zipFitTimerRef.current = null;
+    }
+    zipPolygonsRef.current.forEach((polygon) => polygon.setMap(null));
+    zipPolygonsRef.current = [];
+  }
+
   function handleZipSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const normalizedZip = zipCode.trim();
@@ -290,14 +323,9 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
       return;
     }
 
-    if (zipResetTimerRef.current !== null) {
-      window.clearTimeout(zipResetTimerRef.current);
-    }
-    if (zipFitTimerRef.current !== null) {
-      window.clearTimeout(zipFitTimerRef.current);
-    }
-    zipPolygonsRef.current.forEach((polygon) => polygon.setMap(null));
-    zipPolygonsRef.current = [];
+    clearZoneHighlight();
+    setCityState("idle");
+    setCityMessage("");
     setZipState("idle");
     setZipMessage("Checking ZIP...");
 
@@ -310,17 +338,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
         return (await response.json()) as ZipBoundaryResponse;
       })
       .then((boundary) => {
-        const paths: number[][][] = [];
-
-        for (const feature of boundary.features ?? []) {
-          if (feature.geometry?.type === "MultiPolygon") {
-            const polygons = feature.geometry.coordinates as number[][][][] | undefined;
-            polygons?.forEach((polygon) => paths.push(...polygon));
-          } else {
-            const polygon = feature.geometry?.coordinates as number[][][] | undefined;
-            paths.push(...(polygon ?? []));
-          }
-        }
+        const paths = getBoundaryPaths(boundary);
 
         if (!paths.length) {
           throw new Error("ZIP zone not found");
@@ -385,6 +403,101 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
       });
   }
 
+  function handleCitySubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const normalizedCity = cityQuery.trim();
+
+    if (normalizedCity.length < 2) {
+      setCityState("invalid");
+      setCityMessage("Enter a city name.");
+      return;
+    }
+
+    const map = mapInstanceRef.current;
+    const googleMaps = window.google?.maps;
+
+    if (!map || !googleMaps) {
+      setCityState("invalid");
+      setCityMessage("Map is still loading.");
+      return;
+    }
+
+    clearZoneHighlight();
+    setZipState("idle");
+    setZipMessage("");
+    setCityState("idle");
+    setCityMessage("Checking city...");
+
+    fetch(`/api/city-boundary?city=${encodeURIComponent(normalizedCity)}`)
+      .then(async (response) => {
+        if (!response.ok) {
+          const data = (await response.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(data?.error || "City boundary not found");
+        }
+
+        return (await response.json()) as ZipBoundaryResponse;
+      })
+      .then((boundary) => {
+        const paths = getBoundaryPaths(boundary);
+
+        if (!paths.length) {
+          throw new Error("City boundary not found");
+        }
+
+        const zoneColor = "#2563eb";
+        const bounds = new googleMaps.LatLngBounds();
+        const polygons = paths.map((path) => {
+          const points = path.map(([lng, lat]) => ({ lat, lng }));
+
+          points.forEach((point) => bounds.extend(point));
+
+          return new googleMaps.Polygon({
+            paths: points,
+            fillColor: zoneColor,
+            fillOpacity: 0.22,
+            strokeColor: zoneColor,
+            strokeOpacity: 0.95,
+            strokeWeight: 4,
+            map,
+          });
+        });
+
+        zipPolygonsRef.current = polygons;
+        const cityCenter = bounds.getCenter();
+        map.panTo({ lat: cityCenter.lat(), lng: cityCenter.lng() });
+        zipFitTimerRef.current = window.setTimeout(() => {
+          map.fitBounds(bounds, 48);
+          zipFitTimerRef.current = null;
+        }, 350);
+        setCityState("valid");
+        setCityMessage(`${boundary.label || normalizedCity} · city area`);
+        zipResetTimerRef.current = window.setTimeout(() => {
+          clearZoneHighlight();
+          if (baseCenterRef.current) {
+            map.panTo(baseCenterRef.current);
+            zipFitTimerRef.current = window.setTimeout(() => {
+              if (baseBoundsRef.current) {
+                map.fitBounds(baseBoundsRef.current, 48);
+              }
+              zipFitTimerRef.current = null;
+            }, 350);
+          } else if (baseBoundsRef.current) {
+            map.fitBounds(baseBoundsRef.current, 48);
+          } else {
+            map.setCenter(DEFAULT_MAP_CENTER);
+            map.setZoom(10);
+          }
+          setCityMessage("");
+          setCityState("idle");
+          zipResetTimerRef.current = null;
+        }, ZIP_HIGHLIGHT_DURATION);
+      })
+      .catch((caught) => {
+        setCityState("invalid");
+        setCityMessage(caught instanceof Error ? caught.message : "City boundary not found");
+      });
+  }
+
   if (!apiKey) {
     return (
       <div className="rounded-2xl border border-dashed border-primary/20 bg-primary/5 p-6 text-sm font-bold text-muted">
@@ -418,7 +531,19 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
             />
             <button type="submit" className="rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground">Check ZIP</button>
           </form>
+          <form onSubmit={handleCitySubmit} className="flex items-center gap-2">
+            <label htmlFor="dispatch-city-check" className="sr-only">Check city</label>
+            <input
+              id="dispatch-city-check"
+              value={cityQuery}
+              onChange={(event) => setCityQuery(event.target.value.slice(0, 100))}
+              placeholder="City, State"
+              className={`w-32 rounded-full border px-3 py-2 text-xs font-bold outline-none transition focus:ring-2 focus:ring-primary/20 ${cityState === "valid" ? "border-blue-600 bg-blue-50 text-blue-800" : cityState === "invalid" ? "border-red-500 bg-red-50 text-red-800" : "border-border bg-white text-foreground"}`}
+            />
+            <button type="submit" className="rounded-full border border-primary/20 bg-white px-3 py-2 text-xs font-black text-primary hover:bg-primary/5">Check city</button>
+          </form>
           {!zipCodesReady ? <span className="text-xs font-black text-red-600">Configure ZIP codes first</span> : zipMessage ? <span className={`text-xs font-black ${zipState === "valid" ? "text-green-700" : zipState === "invalid" ? "text-red-600" : "text-muted"}`}>{zipMessage}</span> : null}
+          {cityMessage ? <span className={`text-xs font-black ${cityState === "valid" ? "text-blue-700" : cityState === "invalid" ? "text-red-600" : "text-muted"}`}>{cityMessage}</span> : null}
           {error ? <span className="text-xs font-bold text-accent">{error}</span> : null}
         </div>
       </div>
