@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminGlobalSearch } from "@/components/admin/admin-global-search";
 import { DispatchMap } from "@/components/admin/dispatch-map";
+import { DispatchNoteDialog } from "@/components/admin/dispatch-note-dialog";
 import { ManualDispatchJobDialog } from "@/components/admin/manual-dispatch-job-dialog";
 import { RefreshDispatchButton } from "@/components/admin/refresh-dispatch-button";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
@@ -10,6 +11,7 @@ import { getDispatchTechnicianColor } from "@/lib/dispatch-technician-colors";
 import { listSupabaseLeads, type LeadRecord } from "@/lib/supabase-leads";
 import { listManualDispatchJobs, type ManualDispatchJobRecord } from "@/lib/supabase-dispatch-jobs";
 import { listDispatchTechnicians } from "@/lib/supabase-dispatch-technicians";
+import { listDispatchNotes, type DispatchNoteRecord } from "@/lib/supabase-dispatch-notes";
 import { listServiceZipCodes } from "@/lib/supabase-service-zip-codes";
 
 export const dynamic = "force-dynamic";
@@ -137,6 +139,8 @@ export default async function DispatchPage({
   let manualJobs: ManualDispatchJobRecord[] = [];
   let allowedZipCodes: string[] = [];
   let zipCodesReady = false;
+  let dispatchNotes: DispatchNoteRecord[] = [];
+  let notesReady = true;
   let error = "";
 
   try {
@@ -156,6 +160,14 @@ export default async function DispatchPage({
       .map((zipCode) => zipCode.zip_code);
   } catch {
     zipCodesReady = false;
+  }
+
+  try {
+    const notesData = await listDispatchNotes(selectedDate);
+    notesReady = notesData.ready;
+    dispatchNotes = notesData.notes.filter((note) => !selectedTechnicians.length || selectedTechnicians.includes(note.technician));
+  } catch {
+    notesReady = false;
   }
 
   const hcpLeads = leads
@@ -218,12 +230,22 @@ export default async function DispatchPage({
       manualJob: job,
     })),
   ].sort((left, right) => getScheduleTimestamp(left.start) - getScheduleTimestamp(right.start));
-  const grouped = Array.from(
-    scheduledStops.reduce((groups, stop) => {
+  const grouped = scheduledStops.reduce((groups, stop) => {
       groups.set(stop.technician, [...(groups.get(stop.technician) ?? []), stop]);
       return groups;
-    }, new Map<string, DispatchScheduleStop[]>()),
-  );
+    }, new Map<string, DispatchScheduleStop[]>());
+
+  for (const note of dispatchNotes) {
+    if (!grouped.has(note.technician)) {
+      grouped.set(note.technician, []);
+    }
+  }
+  const groupedColumns = Array.from(grouped.entries());
+  const notesByTechnician = new Map<string, DispatchNoteRecord[]>();
+
+  for (const note of dispatchNotes) {
+    notesByTechnician.set(note.technician, [...(notesByTechnician.get(note.technician) ?? []), note]);
+  }
   const stopNumbers = new Map<string, number>();
   const stopCounts = new Map<string, number>();
 
@@ -311,6 +333,7 @@ export default async function DispatchPage({
         </form>
 
         {error ? <div className="mt-5 rounded-2xl border border-accent/25 bg-accent/5 p-5 text-sm font-bold text-accent">{error}</div> : null}
+        {!notesReady ? <div className="mt-5 rounded-2xl border border-amber-500/25 bg-amber-50 p-4 text-sm font-bold text-amber-900">Run <code className="rounded bg-white px-1.5 py-0.5">supabase/dispatch-notes.sql</code> once in Supabase to enable dispatcher notes.</div> : null}
 
         <section className="mt-6 rounded-2xl border border-border bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border pb-3">
@@ -318,12 +341,13 @@ export default async function DispatchPage({
               <h2 className="text-xl font-black text-primary">Daily schedule</h2>
               <p className="mt-1 text-xs font-bold text-muted">Only technicians selected above are shown as columns. Jobs are ordered by appointment time.</p>
             </div>
-            <span className="text-xs font-black uppercase tracking-wide text-muted">{grouped.length} technician columns</span>
+            <span className="text-xs font-black uppercase tracking-wide text-muted">{groupedColumns.length} technician columns</span>
           </div>
           <div className="mt-4 flex items-start gap-4 overflow-x-auto pb-2">
-            {grouped.map(([technician, technicianStops]) => {
+            {groupedColumns.map(([technician, technicianStops]) => {
               const routeUrl = getRouteUrl(technicianStops.map((stop) => stop.address));
               const color = getDispatchTechnicianColor(technician, technicians);
+              const technicianNotes = notesByTechnician.get(technician) ?? [];
 
               return (
                 <section key={technician} className={`w-[320px] shrink-0 rounded-2xl border p-3 shadow-sm ${color.section}`}>
@@ -335,6 +359,26 @@ export default async function DispatchPage({
                     {routeUrl ? <a href={routeUrl} target="_blank" rel="noreferrer" className="rounded-full bg-primary px-3 py-1.5 text-[11px] font-black text-primary-foreground">Open route</a> : null}
                   </div>
                   <div className="mt-3 grid max-h-[712px] gap-2 overflow-y-auto pr-1">
+                    {technicianNotes.map((note) => (
+                      <article key={note.id} className={`rounded-xl border p-3 ${note.priority === "important" ? "border-red-300 bg-red-50" : "border-amber-300 bg-amber-50"}`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className={note.priority === "important" ? "text-red-700" : "text-amber-700"}>⚠</span>
+                            <p className={`text-xs font-black uppercase tracking-wide ${note.priority === "important" ? "text-red-800" : "text-amber-800"}`}>{note.priority === "important" ? "Important note" : "Dispatcher note"}</p>
+                          </div>
+                          <div className="flex shrink-0 gap-1">
+                            <DispatchNoteDialog selectedDate={selectedDate} technician={technician} note={note} />
+                          </div>
+                        </div>
+                        <p className={`mt-2 whitespace-pre-wrap break-words text-sm font-bold ${note.priority === "important" ? "text-red-950" : "text-amber-950"}`}>{note.note}</p>
+                      </article>
+                    ))}
+                    {!notesReady ? (
+                      <p className="rounded-xl border border-dashed border-amber-300 bg-amber-50 p-3 text-xs font-bold text-amber-800">Run dispatch-notes.sql once to enable dispatcher notes.</p>
+                    ) : null}
+                    <div className="flex justify-end">
+                      <DispatchNoteDialog selectedDate={selectedDate} technician={technician} />
+                    </div>
                     {technicianStops.map((stop, index) => (
                       <article key={stop.id} className={`h-[136px] overflow-hidden rounded-xl border p-3 ${stop.source === "manual" ? "border-violet-300 bg-violet-50" : color.card}`}>
                         <div className="flex items-start justify-between gap-2">
