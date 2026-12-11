@@ -216,7 +216,7 @@ export async function verifyAdminPassword(password: string) {
   return Boolean(await verifyAdminLogin(password));
 }
 
-export async function getCurrentAdminUser() {
+export async function getCurrentAdminUser(): Promise<AdminSessionUser | null> {
   const cookieStore = await cookies();
   const sessionUser = readSessionValue(cookieStore.get(ADMIN_COOKIE)?.value);
 
