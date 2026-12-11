@@ -8,14 +8,28 @@ const endpoint = "/api/admin/housecall-voice";
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm";
 const buttonClass = "rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-primary disabled:opacity-50";
 const primaryClass = "rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
+function formatVisitTime(value: string) {
+  const [hours, minutes] = value.split(":");
+  const hour = Number(hours);
+  return /^\d{2}:\d{2}$/.test(value) && hour < 24 && Number(minutes) < 60
+    ? (hour % 12 || 12) + ":" + minutes + (hour < 12 ? " AM" : " PM")
+    : value;
+}
+
+const visitTimeOptions = Array.from({ length: 96 }, (_, index) => {
+  const hour = Math.floor(index / 4);
+  const minute = String((index % 4) * 15).padStart(2, "0");
+  return String(hour).padStart(2, "0") + ":" + minute;
+});
+const visitTimeValues = new Set(visitTimeOptions);
 const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD and 24-hour HH:MM for explicitly confirmed appointment times in Eastern time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
 const editFields: { key: keyof Fields; label: string; type?: string }[] = [
   { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
   { key: "address", label: "Service address" }, { key: "appliance", label: "Appliance" },
   { key: "model", label: "Model" }, { key: "problem", label: "Reported problem", type: "textarea" },
   { key: "notes", label: "Notes for technician", type: "textarea" },
-  { key: "date", label: "Visit date", type: "date" }, { key: "start", label: "Start (Eastern)", type: "time" },
-  { key: "end", label: "End (Eastern)", type: "time" }, { key: "technician", label: "Technician name in DAPL" },
+  { key: "date", label: "Visit date", type: "date" }, { key: "start", label: "Start (ET)", type: "time" },
+  { key: "end", label: "End (ET)", type: "time" }, { key: "technician", label: "Technician name in DAPL" },
 ];
 const addressFields = [
   ["street", "Street"], ["unit", "Unit"], ["city", "City"], ["state", "State"], ["zip", "ZIP"],
@@ -193,6 +207,22 @@ export default function VoiceReview() {
           {draft.status !== "uploaded" && (
             <fieldset disabled={!!busy || draft.status !== "review"} className="grid gap-3 sm:grid-cols-2">
               {editFields.map(({ key, label, type }) => {
+                if (type === "time") {
+                  const value = fields[key] ?? "";
+                  return (
+                    <label key={key} className="text-sm font-bold">{label}
+                      <select value={value} className={inputClass}
+                        onChange={(event) => change({ [key]: event.target.value })}>
+                        <option value="">Select a time</option>
+                        {value && !visitTimeValues.has(value) &&
+                          <option value={value} disabled>{formatVisitTime(value)} — select a 15-minute time</option>}
+                        {visitTimeOptions.map((option) => (
+                          <option key={option} value={option}>{formatVisitTime(option)}</option>
+                        ))}
+                      </select>
+                    </label>
+                  );
+                }
                 const props = {
                   value: fields[key] ?? "", className: inputClass, maxLength: 3000,
                   onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => change({ [key]: event.target.value }),

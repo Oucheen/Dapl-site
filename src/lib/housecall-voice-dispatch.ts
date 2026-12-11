@@ -70,6 +70,9 @@ export function visitTimes(fields: Fields) {
       !(end > start) || !fields.technician || !fields.employeeId) {
     throw new Error("Select a technician and enter a valid date and start/end time.");
   }
+  if (start % 15 !== 0 || end % 15 !== 0) {
+    throw new Error("Select start and end times in 15-minute increments (Eastern Time).");
+  }
   const startIso = toManualRecordTimestamp(fields.date, fields.start)!;
   const endIso = toManualRecordTimestamp(fields.date, fields.end)!;
   const local = new Intl.DateTimeFormat("sv-SE", {
