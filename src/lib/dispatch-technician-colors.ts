@@ -74,7 +74,22 @@ const COLORS: DispatchTechnicianColor[] = [
   },
 ];
 
+const GRISHA_COLOR: DispatchTechnicianColor = {
+  section: "border-sky-200 bg-sky-50/60",
+  card: "border-sky-200 bg-sky-50",
+  heading: "text-sky-950",
+  muted: "text-sky-700",
+  markerIcon: "https://maps.google.com/mapfiles/ms/icons/ltblue-dot.png",
+  markerColor: "#38bdf8",
+};
+
 export function getDispatchTechnicianColor(technician: string, technicians: string[]) {
+  const normalizedTechnician = technician.trim().toLowerCase();
+
+  if (normalizedTechnician.includes("grigor") || normalizedTechnician.includes("grigory") || normalizedTechnician.includes("grisha")) {
+    return GRISHA_COLOR;
+  }
+
   const sortedTechnicians = Array.from(new Set(technicians.filter(Boolean))).sort((left, right) => left.localeCompare(right));
   const index = Math.max(0, sortedTechnicians.indexOf(technician));
 
