@@ -199,8 +199,8 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
                 label: {
                   text: getMarkerLabel(job, index),
                   color: job.markerColor || "#0f172a",
-                  fontSize: "15px",
-                  fontWeight: "900",
+                  fontSize: "18px",
+                  fontWeight: "bold",
                 },
                 ...(job.markerIcon
                   ? {
