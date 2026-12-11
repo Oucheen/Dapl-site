@@ -367,7 +367,7 @@ export default async function DispatchPage({
                             <p className={`text-xs font-black uppercase tracking-wide ${note.priority === "important" ? "text-red-800" : "text-amber-800"}`}>{note.priority === "important" ? "Important note" : "Dispatcher note"}</p>
                           </div>
                           <div className="flex shrink-0 gap-1">
-                            <DispatchNoteDialog selectedDate={selectedDate} technician={technician} note={note} />
+                            <DispatchNoteDialog selectedDate={selectedDate} technician={technician} selectedTechnicians={selectedTechnicians} note={note} />
                           </div>
                         </div>
                         <p className={`mt-2 whitespace-pre-wrap break-words text-sm font-bold ${note.priority === "important" ? "text-red-950" : "text-amber-950"}`}>{note.note}</p>
@@ -377,7 +377,7 @@ export default async function DispatchPage({
                       <p className="rounded-xl border border-dashed border-amber-300 bg-amber-50 p-3 text-xs font-bold text-amber-800">Run dispatch-notes.sql once to enable dispatcher notes.</p>
                     ) : null}
                     <div className="flex justify-end">
-                      <DispatchNoteDialog selectedDate={selectedDate} technician={technician} />
+                      <DispatchNoteDialog selectedDate={selectedDate} technician={technician} selectedTechnicians={selectedTechnicians} />
                     </div>
                     {technicianStops.map((stop, index) => (
                       <article key={stop.id} className={`h-[136px] overflow-hidden rounded-xl border p-3 ${stop.source === "manual" ? "border-violet-300 bg-violet-50" : color.card}`}>

@@ -32,10 +32,12 @@ function DeleteButton() {
 export function DispatchNoteDialog({
   selectedDate,
   technician,
+  selectedTechnicians,
   note,
 }: {
   selectedDate: string;
   technician: string;
+  selectedTechnicians: string[];
   note?: DispatchNoteRecord;
 }) {
   const [open, setOpen] = useState(false);
@@ -68,6 +70,7 @@ export function DispatchNoteDialog({
               {note ? <input type="hidden" name="id" value={note.id} /> : null}
               <input type="hidden" name="serviceDate" value={selectedDate} />
               <input type="hidden" name="technician" value={technician} />
+              {selectedTechnicians.map((selectedTechnician) => <input key={selectedTechnician} type="hidden" name="selectedTechnician" value={selectedTechnician} />)}
               <label className="grid gap-1.5 text-sm font-bold text-primary">
                 Note
                 <textarea name="note" required rows={5} defaultValue={note?.note || ""} placeholder="Important information for today's route..." className="resize-y rounded-xl border border-border px-3 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
@@ -93,6 +96,7 @@ export function DispatchNoteDialog({
           <input type="hidden" name="id" value={note.id} />
           <input type="hidden" name="serviceDate" value={selectedDate} />
           <input type="hidden" name="technician" value={technician} />
+          {selectedTechnicians.map((selectedTechnician) => <input key={selectedTechnician} type="hidden" name="selectedTechnician" value={selectedTechnician} />)}
           <DeleteButton />
         </form>
       ) : null}

@@ -58,6 +58,18 @@ function getNoteInput(formData: FormData) {
   };
 }
 
+function getSelectedTechnicians(formData: FormData) {
+  return Array.from(new Set(formData.getAll("selectedTechnician").map((value) => String(value).trim()).filter(Boolean)));
+}
+
+function getNoteRedirect(serviceDate: string, selectedTechnicians: string[]) {
+  const params = new URLSearchParams({ date: serviceDate });
+
+  selectedTechnicians.forEach((technician) => params.append("tech", technician));
+
+  return `/admin/dispatch?${params.toString()}`;
+}
+
 export async function createManualDispatchJobAction(formData: FormData) {
   const permissions = await getCurrentAdminPermissions();
 
@@ -131,7 +143,7 @@ export async function createDispatchNoteAction(formData: FormData) {
   const input = getNoteInput(formData);
   await createDispatchNote({ ...input, createdBy: permissions.user.name });
   revalidatePath("/admin/dispatch");
-  redirect(getRedirect(input.serviceDate, input.technician));
+  redirect(getNoteRedirect(input.serviceDate, getSelectedTechnicians(formData)));
 }
 
 export async function updateDispatchNoteAction(formData: FormData) {
@@ -144,7 +156,7 @@ export async function updateDispatchNoteAction(formData: FormData) {
   const input = getNoteInput(formData);
   await updateDispatchNote(getNoteId(formData.get("id")), input);
   revalidatePath("/admin/dispatch");
-  redirect(getRedirect(input.serviceDate, input.technician));
+  redirect(getNoteRedirect(input.serviceDate, getSelectedTechnicians(formData)));
 }
 
 export async function deleteDispatchNoteAction(formData: FormData) {
@@ -158,5 +170,5 @@ export async function deleteDispatchNoteAction(formData: FormData) {
   const technician = String(formData.get("technician") || "").trim();
   await deleteDispatchNote(getNoteId(formData.get("id")));
   revalidatePath("/admin/dispatch");
-  redirect(getRedirect(serviceDate, technician));
+  redirect(getNoteRedirect(serviceDate, getSelectedTechnicians(formData)));
 }
