@@ -258,12 +258,6 @@ export async function syncHousecallProJobs(): Promise<HousecallProSyncResult> {
         continue;
       }
 
-      if (!job.phone) {
-        result.skipped += 1;
-        result.errors.push(`${job.id}: customer phone is missing`);
-        continue;
-      }
-
       const saved = await saveLeadToSupabase({
         name: job.name,
         phone: job.phone,
