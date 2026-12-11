@@ -18,7 +18,7 @@ Review the transcript and correct the draft. Select the Housecall Pro employee a
 
 **Check availability** saves the draft and shows overlaps with DAPL invoice bookings, DAPL manual dispatch jobs and scheduled Housecall Pro jobs. Enter times in Eastern time. A DAPL booking with an exact start and no end or service window occupies two hours for this check. The check also flags DAPL bookings with unspecified times.
 
-**Approve and create job** checks availability again. Resolve listed overlaps before approval. DAPL saves the returned Job ID. If Housecall Pro leaves an external write unconfirmed, DAPL locks the draft and shows **Awaiting HCP verification**. Verify the customer, address and Job in Housecall Pro before a database administrator reconciles the draft and releases the lock.
+**Approve and create job** checks availability again. If the technician can handle the listed overlapping jobs, use **Confirm overlaps and create job**. DAPL asks for another confirmation if a new overlap appears and saves the confirmed overlaps with the returned Job ID. If Housecall Pro leaves an external write unconfirmed, DAPL locks the draft and shows **Awaiting HCP verification**. Verify the customer, address and Job in Housecall Pro before a database administrator reconciles the draft and releases the lock.
 
 ## HCP Voice recording access
 

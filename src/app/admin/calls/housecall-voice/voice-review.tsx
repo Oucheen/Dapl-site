@@ -134,11 +134,11 @@ export default function VoiceReview() {
     });
   }
 
-  async function act(action: string, label: string) {
+  async function act(action: string, label: string, confirmOverlap = false) {
     if (!draft) return;
     await run(label, async () => {
       try {
-        const data = await request({ action, fields, newCustomer, newAddress, id: draft.id, revision: draft.revision });
+        const data = await request({ action, fields, newCustomer, newAddress, confirmOverlap, id: draft.id, revision: draft.revision });
         select(data.draft);
         if (action === "save") setNotice("Draft saved.");
       } catch (cause) {
@@ -296,13 +296,31 @@ export default function VoiceReview() {
           )}
           {conflicts && (
             <div role="status" className={conflicts.length ? "rounded-lg bg-amber-50 p-3 text-sm text-amber-900" : "rounded-lg bg-green-50 p-3 text-sm text-green-900"}>
-              {conflicts.length ? <><p className="font-bold">Schedule overlaps. Change the time or technician before approval.</p><ul className="list-disc pl-5">{conflicts.map((conflict, index) => <li key={index}>{conflict}</li>)}</ul></> : "No overlapping jobs found."}
+              {conflicts.length ? (
+                <>
+                  <p className="font-bold">
+                    {draft.status === "created" ? "Overlaps confirmed at approval" :
+                      draft.status === "sending" ? "Overlaps recorded before sending" :
+                      "Schedule overlaps. Review the jobs below before approving."}
+                  </p>
+                  <ul className="list-disc pl-5">{conflicts.map((conflict, index) => <li key={index}>{conflict}</li>)}</ul>
+                </>
+              ) : "No overlapping jobs found."}
             </div>
           )}
           {draft.status === "review" && <div className="flex flex-wrap gap-2">
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
             <button className={buttonClass} disabled={!!busy} onClick={() => act("check", "Checking schedules…")}>Check availability</button>
-            <button className={primaryClass} disabled={!!busy || !!conflicts?.length} onClick={() => act("approve", "Checking schedules and creating job…")}>Approve and create job</button>
+            {conflicts?.length ? (
+              <button className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                disabled={!!busy} onClick={() => act("approve", "Rechecking confirmed overlaps and creating job…", true)}>
+                Confirm overlaps and create job
+              </button>
+            ) : (
+              <button className={primaryClass} disabled={!!busy} onClick={() => act("approve", "Checking schedules and creating job…")}>
+                Approve and create job
+              </button>
+            )}
           </div>}
         </section>
       )}

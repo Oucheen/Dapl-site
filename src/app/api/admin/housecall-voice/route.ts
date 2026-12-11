@@ -130,9 +130,14 @@ export async function POST(request: Request) {
       await restoreReview();
       throw error;
     }
-    if (conflicts.length) {
+    const sameVisit = (["date", "start", "end", "technician", "employeeId"] as const)
+      .every((field) => draft.fields[field] === fields[field]);
+    const confirmedConflicts = new Set(input.confirmOverlap === true && sameVisit ? draft.conflicts : []);
+    if (conflicts.some((conflict) => !confirmedConflicts.has(conflict))) {
       return json({ draft: await updateDraft(pending, { status: "review", conflicts }), conflicts });
     }
+    // Preserve the checked overlaps if an external write succeeds or its result is uncertain.
+    pending = await updateDraft(pending, { conflicts });
     if (!fields.customerId) {
       const [firstName, ...lastName] = fields.customer.split(/\s+/);
       fields.customerId = await readHcpWrite(await hcpRequest("/customers", {
@@ -159,7 +164,7 @@ export async function POST(request: Request) {
       notes,
     });
     const jobId = await readHcpWrite(result, "job creation", restoreReview);
-    return json({ draft: await updateDraft(pending, { status: "created", job_id: jobId, conflicts: [] }) });
+    return json({ draft: await updateDraft(pending, { status: "created", job_id: jobId }) });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Could not process this call." }, 400);
   }
