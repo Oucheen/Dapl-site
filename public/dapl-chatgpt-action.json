@@ -1,0 +1,98 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DAPL call drafts",
+    "description": "Send a customer call transcript and extracted service details to the DAPL dispatcher review queue.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "https://www.daplappliance.com" }],
+  "paths": {
+    "/api/integrations/chatgpt/call-drafts": {
+      "post": {
+        "operationId": "submitDaplCallDraft",
+        "summary": "Submit a call for dispatcher review",
+        "description": "Saves a transcript and suggested dispatch fields as a draft in DAPL. The dispatcher reviews the draft before creating a Housecall Pro job.",
+        "x-openai-isConsequential": true,
+        "security": [{ "DaplDraftToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["transcript"],
+                "properties": {
+                  "transcript": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 75000,
+                    "description": "The full transcript of a single call. Redact payment credentials."
+                  },
+                  "source_reference": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "The unique Housecall Pro call ID, if supplied by the user. Use the same ID and transcript when retrying. Omit the field when unknown."
+                  },
+                  "fields": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "customer": { "type": "string", "description": "Customer name." },
+                      "phone": { "type": "string", "description": "Customer callback number." },
+                      "address": { "type": "string", "description": "Full service address." },
+                      "street": { "type": "string", "description": "Street and house number." },
+                      "unit": { "type": "string" },
+                      "city": { "type": "string" },
+                      "state": { "type": "string" },
+                      "zip": { "type": "string" },
+                      "appliance": { "type": "string" },
+                      "model": { "type": "string" },
+                      "problem": { "type": "string" },
+                      "notes": { "type": "string", "description": "Notes for the dispatcher and technician." },
+                      "date": { "type": "string", "format": "date", "description": "Explicitly agreed absolute visit date in YYYY-MM-DD." },
+                      "start": { "type": "string", "description": "Explicitly agreed start in Eastern time in 24-hour HH:MM." },
+                      "end": { "type": "string", "description": "Explicitly agreed end in Eastern time in 24-hour HH:MM." }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The call was already received. The existing draft was left intact.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DraftReceipt" } } }
+          },
+          "201": {
+            "description": "The draft was created and is available for dispatcher review.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DraftReceipt" } } }
+          },
+          "400": { "description": "Invalid transcript or request." },
+          "401": { "description": "Invalid DAPL draft intake credential." },
+          "413": { "description": "Request too long." },
+          "415": { "description": "Expected a JSON request." },
+          "503": { "description": "Draft intake is unavailable." }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "DaplDraftToken": { "type": "http", "scheme": "bearer" }
+    },
+    "schemas": {
+      "DraftReceipt": {
+        "type": "object",
+        "required": ["draft_id", "received", "already_received", "review_url"],
+        "properties": {
+          "draft_id": { "type": "string", "format": "uuid" },
+          "received": { "type": "boolean" },
+          "already_received": { "type": "boolean" },
+          "review_url": { "type": "string", "format": "uri" }
+        }
+      }
+    }
+  }
+}

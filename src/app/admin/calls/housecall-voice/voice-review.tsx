@@ -54,7 +54,7 @@ const statuses: Record<Draft["status"], string> = {
   sending: "Awaiting HCP verification", created: "Job created",
 };
 
-export default function VoiceReview() {
+export default function VoiceReview({ initialDraftId }: { initialDraftId?: string }) {
   const [rows, setRows] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>();
   const [fields, setFields] = useState<Partial<Fields>>({});
@@ -71,7 +71,18 @@ export default function VoiceReview() {
 
   useEffect(() => {
     request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
-  }, []);
+    if (!initialDraftId) return;
+    let cancelled = false;
+    request({ action: "open", id: initialDraftId }).then(({ draft: initial }) => {
+      if (!initial || cancelled) return;
+      setDraft(initial);
+      setFields(initial.fields);
+      setConflicts(initial.conflicts ?? undefined);
+    }).catch((cause: Error) => {
+      if (!cancelled) setError(cause.message);
+    });
+    return () => { cancelled = true; };
+  }, [initialDraftId]);
 
   function select(next?: Draft) {
     if (!next) return;

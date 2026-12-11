@@ -31,6 +31,13 @@ export function readFields(value: unknown): Fields {
   ])) as Fields;
 }
 
+export function readTranscriptFields(value: unknown) {
+  const { customer, phone, address, appliance, model, problem, notes, date, start, end,
+    street, unit, city, state, zip } = readFields(value);
+  return { customer, phone, address, appliance, model, problem, notes, date, start, end,
+    street, unit, city, state, zip };
+}
+
 export function parsePastedCall(value: unknown) {
   const text = typeof value === "string" ? value.trim() : "";
   if (!text || text.length > 100_000 || text.includes("\u0000")) {
@@ -45,15 +52,10 @@ export function parsePastedCall(value: unknown) {
     return { transcript: text, fields: {} };
   }
 
-  const { customer, phone, address, appliance, model, problem, notes, date, start, end,
-    street, unit, city, state, zip } = readFields(payload);
   const rawTranscript = payload && typeof payload === "object" && "transcript" in payload
     ? payload.transcript : null;
   const transcript = typeof rawTranscript === "string" ? rawTranscript.trim() || text : text;
-  return { transcript, fields: {
-    customer, phone, address, appliance, model, problem, notes, date, start, end,
-    street, unit, city, state, zip,
-  } };
+  return { transcript, fields: readTranscriptFields(payload) };
 }
 
 export function storageConfig() {
@@ -67,11 +69,12 @@ export function objectPath(draft: Draft) {
   return "housecall-voice/" + draft.id + "/" + encodeURIComponent(draft.recording_name);
 }
 
-export async function drafts(query: URLSearchParams, method = "GET", body?: object) {
+export async function drafts(query: URLSearchParams, method = "GET", body?: object, options?: { ignoreDuplicateId: boolean }) {
   const { url, headers } = storageConfig();
+  const prefer = options?.ignoreDuplicateId ? "resolution=ignore-duplicates,return=representation" : "return=representation";
   const response = await fetch(url + "/rest/v1/housecall_voice_drafts?" + query, {
     method,
-    headers: { ...headers, "Content-Type": "application/json", Prefer: "return=representation" },
+    headers: { ...headers, "Content-Type": "application/json", Prefer: prefer },
     body: JSON.stringify(body),
     cache: "no-store",
   });
@@ -129,11 +132,6 @@ export async function extractRecording(draft: Draft) {
   });
   if (!extracted.ok) throw new Error("Could not extract dispatch details. Retry processing.");
   const output = await extracted.json();
-  const extractedFields = readFields(JSON.parse(output.choices[0].message.content));
-  const { customer, phone, address, appliance, model, problem, notes, date, start, end,
-    street, unit, city, state, zip } = extractedFields;
-  return updateDraft(draft, { transcript, status: "review", fields: {
-    customer, phone, address, appliance, model, problem, notes, date, start, end,
-    street, unit, city, state, zip,
-  } });
+  const fields = readTranscriptFields(JSON.parse(output.choices[0].message.content));
+  return updateDraft(draft, { transcript, status: "review", fields });
 }
