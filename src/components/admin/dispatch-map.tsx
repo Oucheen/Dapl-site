@@ -82,7 +82,7 @@ function getMarkerIcon(job: DispatchMapJob, index: number) {
   const color = job.markerColor || "#0f172a";
   const width = Math.min(420, Math.max(190, Math.round(label.length * 8.3 + 26)));
   const height = 58;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect x="2" y="2" width="${width - 4}" height="35" rx="9" fill="#ffffff" fill-opacity="0.97" stroke="${color}" stroke-width="2"/><text x="13" y="25" fill="#0f172a" font-family="Arial, sans-serif" font-size="16" font-weight="700">${escapeSvgText(label)}</text><circle cx="${Math.round(width / 2)}" cy="48" r="9" fill="${color}" stroke="#ffffff" stroke-width="3"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect x="2" y="2" width="${width - 4}" height="35" rx="9" fill="#ffffff" fill-opacity="0.97" stroke="${color}" stroke-width="4"/><text x="13" y="25" fill="#0f172a" font-family="Arial, sans-serif" font-size="16" font-weight="700">${escapeSvgText(label)}</text><circle cx="${Math.round(width / 2)}" cy="48" r="9" fill="${color}" stroke="#ffffff" stroke-width="3"/></svg>`;
 
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
