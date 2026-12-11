@@ -28,20 +28,13 @@ The public webhook list does not include a call-ended or recording-ready event. 
 - [Housecall Pro Voice Call Log](https://help.housecallpro.com/en/articles/8345671-voice-overview-page-call-log-guide)
 - [Housecall Pro API key access](https://help.housecallpro.com/en/articles/8505035-api-overview)
 
-## Send drafts directly from a private GPT
+## Send drafts directly from ChatGPT Plugins
 
-1. Generate a dedicated token in PowerShell. This copies the token to your clipboard without printing it.
+1. Apply [chatgpt-draft-oauth.sql](../supabase/chatgpt-draft-oauth.sql) in the DAPL Supabase project. The CRM session secret already configured on the server signs the connection credentials.
+2. In ChatGPT on the web, open **Plugins → Add → Add custom MCP server**. Name it **DAPL Call Drafts**, use `https://www.daplappliance.com/api/integrations/chatgpt/mcp` and select **OAuth**. Use the ChatGPT client metadata document (CIMD) if the editor offers a choice. Leave static client credentials blank.
+3. Connect the plugin and sign in to a CRM account with **Housecall Pro call review** permission. On the DAPL consent screen, select **Allow draft submissions**. DAPL rechecks the user's current permissions whenever the plugin sends a draft. The connection may ask you to sign in again when its 24-hour access token expires.
+4. In a chat with the plugin enabled, ask it to send one supplied transcript to DAPL for dispatcher review. If ChatGPT can access an attached recording, ask it to transcribe the recording first. For the first test, use a synthetic transcript. Open the returned link and verify the draft in DAPL.
 
-   ```powershell
-   node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))" | Set-Clipboard
-   ```
+The plugin has a single tool for submitting call drafts. Returning a review link does not expose the CRM queue or grant permission to create a job. The dispatcher reviews appointment details and approves the Job from the CRM.
 
-2. In the Vercel project **dapl-site**, save it as the **Sensitive** Production variable `CHATGPT_DAPL_DRAFT_TOKEN` and redeploy the latest successful Production release.
-3. In [the GPT editor](https://chatgpt.com/gpts/editor), create a GPT with visibility **Only me** to start. In **Configure → Actions**, add an action, select **API Key → Bearer** and paste the same token. Import the [DAPL action schema](https://www.daplappliance.com/dapl-chatgpt-action.json). For a team, share the GPT only with authorized staff through the workspace's sharing controls.
-4. Add these instructions to the GPT.
-
-   > You prepare call drafts for DAPL Appliance Repair. When a staff member asks you to send a call to DAPL, transcribe the recording if the chat can access its audio. If audio is unavailable, ask for the transcript. Keep the complete transcript, omit payment credentials, and extract only details the caller explicitly gave. Leave uncertain fields empty. Keep relative dates in notes. Use Eastern time for confirmed appointment windows. Call submitDaplCallDraft with the transcript and suggested fields. Include the Housecall Pro call ID as source_reference only if the staff member provided it. On retry, preserve the same transcript and call ID. Return the review link from DAPL and say that the dispatcher must review the draft before any job is created.
-
-5. In GPT Preview, send a synthetic transcript with a unique test reference. Confirm that the returned link opens the draft in DAPL. Retry the same submission and confirm it returns the same draft ID. Review and approve any actual booking from the DAPL page.
-
-This Action uses the DAPL token. It can submit drafts and return a review link for the submitted draft. DAPL does not grant the token permissions to read the queue, assign technicians, access Housecall Pro, or approve jobs. Rotate the DAPL token by replacing it in Vercel, redeploying, and updating the Action's authentication.
+The [OpenAPI schema](https://www.daplappliance.com/dapl-chatgpt-action.json) also supports an existing GPT Action where that feature remains available. Its REST endpoint requires an optional standalone `CHATGPT_DAPL_DRAFT_TOKEN` (64 hexadecimal characters) configured in Vercel and in the Action's Bearer authentication. The MCP plugin uses OAuth and does not need that token.
