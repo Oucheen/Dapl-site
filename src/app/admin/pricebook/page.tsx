@@ -23,7 +23,7 @@ export default async function PricebookPage() {
             </Link>
             <h1 className="mt-2 text-3xl font-black tracking-tight text-primary">Price book</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-              Fast price lookup for calls. Search any service or part and read the customer price immediately.
+              Search by appliance, brand, part or symptom. Compare brand prices before quoting.
             </p>
           </div>
           <div className="rounded-xl border border-border bg-slate-50 px-4 py-3 text-right">
@@ -33,12 +33,6 @@ export default async function PricebookPage() {
         </div>
       </header>
       <section className="container-shell py-6 sm:py-8">
-        <div className="mb-5 rounded-2xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 sm:px-5">
-          <p className="font-black">Brand groups are included in the price book.</p>
-          <p className="mt-1">
-            Brand groups are read from subcategory 2. Use the brand filter to narrow the list before quoting a customer. Some source rows combine multiple brands in one group.
-          </p>
-        </div>
         <PricebookSearch entries={pricebookEntries} />
       </section>
     </main>
