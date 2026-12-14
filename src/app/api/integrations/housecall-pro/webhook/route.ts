@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { localPhone, websiteSource } from "@/lib/housecall-website";
 import { createLeadActivity } from "@/lib/supabase-activity";
 import {
   findSupabaseLeadByHousecallProLeadId,
@@ -669,6 +670,7 @@ export async function POST(request: Request) {
   );
   const sourceDetail = getField(payload, "leadSource", "lead_source", "marketingSource", "marketing_source", "source");
   const externalId = firstText(
+    isLeadEvent ? getNestedField(primaryRecord, "id", "leadId", "lead_id") : "",
     getField(payload, "id", "leadId", "lead_id", "resourceId", "resource_id"),
     getNestedField(data, "id", "leadId", "lead_id"),
     getNestedField(primaryRecord, "id", "leadId", "lead_id", "resourceId", "resource_id"),
@@ -858,6 +860,25 @@ export async function POST(request: Request) {
       ? await findSupabaseLeadByHousecallProJobId(exactLookupId)
       : await findSupabaseLeadByHousecallProLeadId(exactLookupId)
     : null;
+
+  // The webhook can arrive before the create response has been linked locally.
+  if (!duplicate && isLeadEvent && externalId &&
+      firstText(primaryRecord.lead_source, sourceDetail) === websiteSource) {
+    const note = firstText(primaryRecord.note, notes, getField(payload, "note"));
+    const ref = /^DAPL ref: ([a-f0-9-]{36})\b/i.exec(note)?.[1];
+    if (ref) {
+      const original = await getSupabaseLeadById(ref);
+      if (original && !original.housecall_pro_lead_id && phone &&
+          localPhone(original.phone) === localPhone(phone)) {
+        duplicate = original;
+      }
+    }
+    if (!duplicate) {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      duplicate = await findSupabaseLeadByHousecallProLeadId(externalId);
+    }
+    if (!duplicate) return NextResponse.json({ pending: true }, { status: 503 });
+  }
 
   if (!duplicate && reference && (isLeadEvent || isJobEvent || relatedJobId)) {
     duplicate = await findRecentLeadBySourceReference({

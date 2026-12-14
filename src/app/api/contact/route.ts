@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { websiteCallback } from "@/lib/telegram-website";
 import { Resend } from "resend";
 import { sendSmsOptInConfirmation } from "@/lib/customer-sms";
 import { createLeadActivity } from "@/lib/supabase-activity";
@@ -172,9 +173,9 @@ async function sendTelegramNotification(input: {
   botToken: string;
   chatId: string;
   text: string;
-  buttons?: { text: string; url: string }[];
+  buttons?: ({ text: string; url: string } | { text: string; callback_data: string })[];
 }) {
-  const buttons = input.buttons?.filter((button) => button.url.trim()) ?? [];
+  const buttons = input.buttons ?? [];
   const response = await fetch(
     `https://api.telegram.org/bot${input.botToken}/sendMessage`,
     {
@@ -386,6 +387,11 @@ export async function POST(request: Request) {
     leadStorageResult.saved ? leadStorageResult.id : undefined,
   );
   const adminLeadsFallbackUrl = getAdminLeadsSearchUrl(request, phone);
+  const callback = leadStorageResult.saved && leadStorageResult.id && leadSource !== "chat-widget"
+    ? websiteCallback(leadStorageResult.id) : null;
+  const repeated = new Set([
+    `ZIP code: ${zipCode}`, `Preferred contact: ${contactMethod}`, `Model / serial: ${model}`,
+  ]);
   const telegramText = buildUnifiedTelegramLeadMessage({
     source: "Website",
     type: "Form inquiry",
@@ -402,7 +408,7 @@ export async function POST(request: Request) {
     preferredDate: preferred.iso
       ? `${preferred.label} (${preferred.iso})`
       : "",
-    message,
+    message: message.split(/\r?\n/).filter(line => !repeated.has(line.trim())).join("\n").trim(),
   });
 
   let delivered = false;
@@ -431,6 +437,7 @@ export async function POST(request: Request) {
         text: telegramText,
         buttons: [
           { text: "Open lead", url: adminLeadUrl || adminLeadsFallbackUrl },
+          ...(callback ? [{ text: "➕ Send to Housecall Pro", callback_data: callback }] : []),
         ],
       });
       delivered = true;

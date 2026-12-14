@@ -74,6 +74,23 @@ function isUuid(value: string | null | undefined) {
   );
 }
 
+// One activity primary key per lead makes concurrent dispatcher clicks mutually exclusive.
+export async function claimWebsiteExport(id: string, actor: string) {
+  const config = getSupabaseConfig();
+  if (!config || !isUuid(id)) throw new Error("Missing export storage");
+  const response = await fetch(getSupabaseUrl(config), {
+    method: "POST",
+    headers: headers(config),
+    body: JSON.stringify({
+      id, lead_id: id, event_type: "hcp_requested", title: "Housecall Pro export requested",
+      metadata: { telegram_user_id: actor },
+    }),
+  });
+  if (response.status === 409) return false;
+  if (!response.ok) throw new Error("Cannot reserve export");
+  return true;
+}
+
 export async function createLeadActivity(input: LeadActivityInput) {
   const config = getSupabaseConfig();
 

@@ -422,6 +422,24 @@ export async function saveLeadToSupabase(input: LeadInsertInput): Promise<SaveLe
   }
 }
 
+export async function linkWebsiteLead(id: string, externalId: string) {
+  assertUuid(id);
+  const config = getSupabaseConfig();
+  if (!config) throw new Error("Missing lead storage");
+  const params = new URLSearchParams({
+    id: `eq.${id}`, housecall_pro_lead_id: "is.null", select: "id",
+  });
+  const response = await fetch(`${getSupabaseUrl(config)}?${params}`, {
+    method: "PATCH",
+    headers: { ...headers(config), Prefer: "return=representation" },
+    body: JSON.stringify({ housecall_pro_lead_id: externalId }),
+  });
+  if (response.ok && (await response.json()).length) return;
+  if ((await getSupabaseLeadById(id))?.housecall_pro_lead_id !== externalId) {
+    throw new Error("Could not link HCP lead");
+  }
+}
+
 export async function findRecentVoiceLeadDuplicate(input: {
   phone: string;
   callId?: string;

@@ -48,7 +48,10 @@ TELEGRAM_PIPELINE_BOT_TOKEN=...
 TELEGRAM_PIPELINE_CHAT_ID=...
 TELEGRAM_PIPELINE_MESSAGE_THREAD_ID=... # optional Telegram forum topic ID
 HOUSECALL_PRO_TELEGRAM_NOTIFICATIONS_ENABLED=false # optional; HCP webhook Telegram messages are disabled unless true
-HOUSECALL_PRO_API_KEY=... # optional server-only HCP API key for future backfill tools
+HOUSECALL_PRO_API_KEY=... # server-only key for voice dispatch and website lead export
+HOUSECALL_PRO_WEBSITE_LEADS_ENABLED=true # false pauses website export only
+TELEGRAM_HCP_DISPATCHERS=... # comma-separated numeric Telegram user IDs
+TELEGRAM_HCP_WEBHOOK_SECRET=... # independent random secret for the notification bot
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=... # optional public Google Maps JavaScript key, restricted by production domain
 TELEGRAM_TECH_BOT_TOKEN=...
 TELEGRAM_WEBHOOK_SECRET=...
@@ -142,6 +145,7 @@ For local development, create `.env.local` with the same keys if you want the fo
 - Pipeline cards can be moved by drag-and-drop or the status selector; moves use the same lead status workflow and create the normal lead activity record
 - Lead details include an optional `pipeline_telegram_enabled` subscription flag; when enabled, status changes for that lead are posted to the Pipeline Telegram channel
 - Run `supabase/pipeline-telegram.sql` once in Supabase for an existing database before using the checkbox
+- Website submissions stay local until an authorized dispatcher taps Send to Housecall Pro. Register setWebhook on TELEGRAM_BOT_TOKEN with url https://www.daplappliance.com/api/telegram/website, secret_token equal to TELEGRAM_HCP_WEBHOOK_SECRET and allowed_updates ["callback_query"]. Check getWebhookInfo before replacing an existing integration. Keep the technician webhook separate. The callback creates a Lead with source "DAPL Website", never a Job. The hcp_requested activity uses the lead UUID as its primary key to prevent repeat writes. The chat-widget is excluded. Check lead_activity for hcp_exported or hcp_review. Check HCP before manually resending a timed-out request. No persistent retry worker is configured. Run node --test tests/housecall-website.test.mjs for mocked export tests.
 - Housecall Pro webhook leads store the external `housecall_pro_lead_id`; a partial unique index plus conflict-safe inserts prevents `lead.created` and immediate `lead.updated` events from creating duplicate cards
 - Housecall Pro job webhooks (`job.created`, `job.updated`, `job.scheduled`, `job.completed`, `job.canceled`, and `job.deleted`) use `housecall_pro_job_id` for the same idempotent Pipeline sync; run the latest `supabase/pipeline-telegram.sql` after this column is added
 - `/admin/pipeline` supports source filtering for all records, with quick filters for Housecall Pro and Google Local plus discovered sources from the database
