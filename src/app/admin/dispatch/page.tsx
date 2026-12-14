@@ -1,4 +1,3 @@
-import { CheckPrice } from "@/components/admin/dispatch-prices";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminGlobalSearch } from "@/components/admin/admin-global-search";
@@ -295,7 +294,6 @@ export default async function DispatchPage({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <AdminGlobalSearch compact />
-            <CheckPrice />
             {permissions.user.role === "owner" ? (
               <Link href="/admin/dispatch/technicians" className="rounded-full border border-primary/20 bg-white px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5">
                 Manage technicians

@@ -7,7 +7,7 @@ import { PricebookSearch } from "./pricebook-search";
 export function CheckPrice() {
   return <button type="button" onClick={() => window.dispatchEvent(new Event("dapl:prices"))}
     aria-haspopup="dialog" aria-keyshortcuts="Alt+P" title="Check Price (Alt+P)"
-    className="rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white">
+    className="rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground">
     Check Price
   </button>;
 }

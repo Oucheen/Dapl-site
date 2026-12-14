@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { CheckPrice } from "./dispatch-prices";
 
 type DispatchMapJob = {
   id: string;
@@ -564,6 +565,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          <CheckPrice />
           <a href="/admin/service-zip-codes" className="rounded-full border border-primary/15 bg-white px-3 py-2 text-xs font-black text-primary transition hover:bg-primary/5">Manage ZIP codes</a>
           <form onSubmit={handleZipSubmit} className="flex items-center gap-2">
             <label htmlFor="dispatch-zip-check" className="sr-only">Check ZIP code</label>
