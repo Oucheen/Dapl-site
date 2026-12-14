@@ -74,6 +74,25 @@ function formatTime(value: string | null | undefined) {
   }).format(new Date(value));
 }
 
+function formatCompactTime(value: string) {
+  return formatTime(value).replace(":00", "");
+}
+
+function formatCompactWindow(start: string | null, end: string | null) {
+  if (!start) return "Time not set";
+
+  const from = formatCompactTime(start);
+  if (!end) return from;
+
+  const to = formatCompactTime(end);
+  const fromMeridiem = from.slice(-2);
+  const toMeridiem = to.slice(-2);
+
+  return fromMeridiem === toMeridiem
+    ? `${from.slice(0, -3)}–${to}`
+    : `${from}–${to}`;
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-US", {
     dateStyle: "full",
@@ -269,9 +288,7 @@ export default async function DispatchPage({
         name: stop.name,
         address: stop.address,
         technician,
-        time: stop.start
-          ? `${formatTime(stop.start)}${stop.end ? ` – ${formatTime(stop.end)}` : ""}`
-          : "Time not set",
+        time: formatCompactWindow(stop.start, stop.end),
         source: stop.source,
         sequence: stopNumbers.get(stop.id),
         sortKey: getScheduleTimestamp(stop.start),

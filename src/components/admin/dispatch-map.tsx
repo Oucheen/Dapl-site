@@ -93,7 +93,11 @@ function getBoundaryPaths(boundary: ZipBoundaryResponse) {
 }
 
 function getMarkerLabel(job: DispatchMapJob, index: number) {
-  const technician = job.technician.length > 24 ? `${job.technician.slice(0, 23)}…` : job.technician;
+  const technician = job.technician
+    .split(",")
+    .map((person) => person.trim().split(/\s+/)[0])
+    .filter(Boolean)
+    .join(", ");
   return `${job.sequence ?? index + 1} · ${job.time} · ${technician}`;
 }
 
@@ -275,7 +279,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
               const marker = new googleMaps.Marker({
                 map,
                 position: results[0].geometry.location,
-                title: `${job.sequence ?? index + 1}. ${job.name} · ${job.time} · ${job.technician}`,
+                title: `${job.sequence ?? index + 1}. ${job.name} · ${job.time} · ${getMarkerLabel(job, index).split(" · ").slice(2).join(" · ")}`,
                 icon: {
                   url: getMarkerIcon(job, index),
                   scaledSize: new googleMaps.Size(
@@ -289,7 +293,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
                 },
               });
               const infoWindow = new googleMaps.InfoWindow();
-              infoWindow.setContent(`<strong>${job.technician}</strong><br>${job.time}<br>${job.name}<br>${job.address}`);
+              infoWindow.setContent(`<strong>${getMarkerLabel(job, index).split(" · ").slice(2).join(" · ")}</strong><br>${job.time}<br>${job.name}<br>${job.address}`);
               marker.addListener("click", () => infoWindow.open({ map, anchor: marker }));
               bounds.extend(results[0].geometry.location);
               found += 1;
