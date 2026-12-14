@@ -269,7 +269,9 @@ export default async function DispatchPage({
         name: stop.name,
         address: stop.address,
         technician,
-        time: stop.start ? formatTime(stop.start) : "Time not set",
+        time: stop.start
+          ? `${formatTime(stop.start)}${stop.end ? ` – ${formatTime(stop.end)}` : ""}`
+          : "Time not set",
         source: stop.source,
         sequence: stopNumbers.get(stop.id),
         sortKey: getScheduleTimestamp(stop.start),
