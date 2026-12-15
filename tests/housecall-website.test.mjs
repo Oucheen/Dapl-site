@@ -106,3 +106,37 @@ test("Telegram requires signed callback, allowed dispatcher, chat and webhook se
   assert.deepEqual(exports, [id]);
   assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][1].callback_data, "hcp:sent");
 });
+test("contact delivery falls back only for explicit keyboard rejection", async () => {
+  const js = ts.transpileModule(fs.readFileSync("src/app/api/contact/route.ts", "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const requests = [];
+  const send = new Function("exports", "require", "fetch", js + "\nreturn sendTelegramNotification;")(
+    {}, () => ({}), async (_, init) => {
+      const body = JSON.parse(init.body);
+      requests.push(body);
+      return body.reply_markup ? Response.json({ description: "Bad Request: BUTTON_DATA_INVALID" }, { status: 400 })
+        : Response.json({ ok: true });
+    });
+  await send({ chatId: "test", text: "test", buttons: [
+    { text: "Open lead", url: "https://example.org" }, { text: "Send", callback_data: "test" },
+  ] });
+  assert.deepEqual(requests.map(r => r.reply_markup?.inline_keyboard[0].length ?? 0), [2, 1, 0]);
+  assert.ok(requests.every(r => r.text === "test" && r.chat_id === "test"));
+});
+
+test("connection reset retries only Telegram once with identical buttons", async () => {
+  const js = ts.transpileModule(fs.readFileSync("src/app/api/contact/route.ts", "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const requests = [];
+  const send = new Function("exports", "require", "fetch", js + "\nreturn sendTelegramNotification;")(
+    {}, () => ({}), async (_, init) => {
+      requests.push(init.body);
+      if (requests.length === 1) throw new TypeError("fetch failed", { cause: { code: "ECONNRESET" } });
+      return Response.json({ ok: true });
+    });
+  await send({ chatId: "test", text: "test", buttons: [{ text: "Send", callback_data: "test" }] });
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0], requests[1]);
+});

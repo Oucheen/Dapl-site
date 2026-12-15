@@ -176,9 +176,10 @@ async function sendTelegramNotification(input: {
   buttons?: ({ text: string; url: string } | { text: string; callback_data: string })[];
 }) {
   const buttons = input.buttons ?? [];
-  const response = await fetch(
+  const send = () => fetch(
     `https://api.telegram.org/bot${input.botToken}/sendMessage`,
     {
+      signal: AbortSignal.timeout(6000),
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -197,9 +198,29 @@ async function sendTelegramNotification(input: {
     },
   );
 
+  // Retry only the notification. Telegram may already have accepted it before a reset.
+  const response = await send().catch(async error => {
+    const code = error?.cause?.code ?? error?.name;
+    if (!["ECONNRESET", "ETIMEDOUT", "UND_ERR_SOCKET", "UND_ERR_CONNECT_TIMEOUT", "TimeoutError", "EAI_AGAIN"].includes(code)) {
+      throw error;
+    }
+    console.warn("Telegram notification retry", code);
+    await new Promise(resolve => setTimeout(resolve, 750));
+    return send();
+  });
   if (!response.ok) {
-    const details = await response.text();
-    throw new Error(`Telegram error: ${response.status} ${details}`);
+    const details = await response.json().catch(() => null);
+    const reason = String(details?.description || "Unknown error");
+    // A rejected keyboard must not prevent delivery of the lead itself.
+    if (response.status === 400 && buttons.length && /button|keyboard|reply markup|wrong http url/i.test(reason)) {
+      const fallback = buttons.filter(button => "url" in button);
+      console.warn("Telegram rejected lead keyboard", reason);
+      await sendTelegramNotification({
+        ...input, buttons: fallback.length < buttons.length ? fallback : [],
+      });
+      return;
+    }
+    throw new Error(`Telegram error: ${response.status} ${reason}`);
   }
 }
 
@@ -294,11 +315,12 @@ export async function POST(request: Request) {
   const from =
     process.env.CONTACT_FROM_EMAIL ?? "DAPL Website <onboarding@resend.dev>";
   const apiKey = process.env.RESEND_API_KEY;
-  const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN;
-  const telegramChatId = process.env.TELEGRAM_CHAT_ID;
+  const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const telegramChatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
   const hasEmailChannel = Boolean(apiKey);
   const hasTelegramChannel = Boolean(telegramBotToken && telegramChatId);
+  if (!hasTelegramChannel) console.warn("Telegram notifications disabled: missing token or chat ID");
 
   if (!hasEmailChannel && !hasTelegramChannel) {
     return NextResponse.json(
@@ -440,6 +462,7 @@ export async function POST(request: Request) {
           ...(callback ? [{ text: "➕ Send to Housecall Pro", callback_data: callback }] : []),
         ],
       });
+      console.info("Telegram website notification accepted");
       delivered = true;
     } catch (error) {
       console.error("Telegram error:", error);
