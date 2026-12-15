@@ -25,6 +25,7 @@ async function run({ customers = [], linked, statuses = [201], lookupFailed = fa
       writes.push(body);
       const status = statuses.shift();
       if (!status) throw new Error("Lost response");
+      if (status === 400) return Response.json({ error: "line_items required for test@example.com" }, { status });
       return Response.json(status === 422 ? { error: "Invalid address" } : { id: "hcp" }, { status });
     } },
   };
@@ -179,7 +180,9 @@ test("job creates customer and address before one unscheduled write", async () =
   assert.equal(result.status, "job");
   assert.deepEqual(result.links, [["local", "hcp", true]]);
   const body = result.writes[2];
-  assert.match(body.description, /No heat/);
+  assert.deepEqual(Object.keys(body).sort(), ["address_id", "customer_id", "notes"]);
+  assert.match(body.notes, /No heat/);
+  assert.match(body.notes, /Source: DAPL Website/);
   assert.match(body.notes, /Afternoon/);
   assert.equal(body.schedule, undefined);
   assert.equal(body.assigned_employee_ids, undefined);
@@ -203,6 +206,13 @@ test("conflicting names, invalid addresses, previous exports and reservations pr
   }
   assert.equal((await run({ job: true })).status, "address");
   assert.equal((await run({ job: true, linked: "old" })).paths.length, 0);
+});
+
+test("job validation failure keeps field hints without logging customer details or retrying", async () => {
+  const result = await run({ job: true, fields: jobFields, statuses: [201, 201, 400] });
+  assert.equal(result.status, "review");
+  assert.equal(result.paths.length, 3);
+  assert.equal(result.events[0].details, "Check HCP job (HTTP 400): line_items, required");
 });
 
 test("uncertain job response requires review without another write", async () => {

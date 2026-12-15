@@ -864,7 +864,11 @@ export async function POST(request: Request) {
 
   // The webhook can arrive before the create response has been linked locally.
   const note = firstText(primaryRecord.note, notes, getField(payload, "note"));
-  if (!duplicate && isJobEvent && externalId && firstText(primaryRecord.lead_source, sourceDetail) === websiteSource) {
+  const websiteJob = firstText(primaryRecord.lead_source, sourceDetail) === websiteSource ||
+    note.endsWith(`Source: ${websiteSource}`) ||
+    (Array.isArray(primaryRecord.notes) && primaryRecord.notes.some(entry =>
+      firstText(entry, asRecord(entry).content, asRecord(entry).text).endsWith(`Source: ${websiteSource}`)));
+  if (!duplicate && isJobEvent && externalId && (websiteJob || eventName === "job.created")) {
     await new Promise(resolve => setTimeout(resolve, 1200));
     duplicate = await findSupabaseLeadByHousecallProJobId(externalId);
   }

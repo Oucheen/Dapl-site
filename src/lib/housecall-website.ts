@@ -113,6 +113,17 @@ async function createLead(body: Body) {
   return key;
 }
 
+// Do not copy raw validation errors into logs: HCP may echo customer data.
+function validationHint(text: string) {
+  const fields = ["customer_id", "address_id", "lead_source", "description", "notes",
+    "schedule", "scheduled_start", "scheduled_end", "assigned_employee_ids",
+    "line_items", "job_type", "business_unit", "job_fields", "invoice_number"];
+  const reasons = ["required", "missing", "invalid", "not found", "not allowed",
+    "unknown", "must be", "too long", "can't be blank", "already exists"];
+  const normalized = text.toLowerCase().replace(/[_-]/g, " ");
+  return [...fields, ...reasons].filter(word => normalized.includes(word.replaceAll("_", " "))).join(", ");
+}
+
 async function createJob(body: Body, customer: Customer | undefined, progress: (stage: string) => void) {
   const address = body.address;
   if (!address) throw new Error("Missing service address");
@@ -120,7 +131,8 @@ async function createJob(body: Body, customer: Customer | undefined, progress: (
     progress("Verify HCP " + kind + " creation");
     const response = await hcpRequest(path, payload);
     if (!response.ok) {
-      progress("Check HCP " + kind + " (HTTP " + response.status + ")");
+      const hint = validationHint(await response.text().catch(() => ""));
+      progress(`Check HCP ${kind} (HTTP ${response.status})${hint ? ": " + hint : ""}`);
       throw new Error("HCP write failed");
     }
     const result = await response.json();
@@ -135,8 +147,7 @@ async function createJob(body: Body, customer: Customer | undefined, progress: (
   const addressId = existing?.id ?? await write("/customers/" + encodeURIComponent(customerId) + "/addresses", "address", address);
   // Time preferences are notes only. Dispatch assigns the visit and technician.
   return write("/jobs", "job", {
-    customer_id: customerId, address_id: addressId, lead_source: websiteSource,
-    notes: body.note, description: body.note.split("\n\nService address:")[0],
+    customer_id: customerId, address_id: addressId, notes: body.note,
   });
 }
 
