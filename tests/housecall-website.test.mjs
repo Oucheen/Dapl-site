@@ -7,10 +7,10 @@ const code = ts.transpileModule(fs.readFileSync("src/lib/housecall-website.ts", 
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
-async function run({ customers = [], linked, statuses = [201], lookupFailed = false, claimed = false } = {}) {
+async function run({ customers = [], linked, statuses = [201], lookupFailed = false, claimed = false, fields = {} } = {}) {
   const writes = [], links = [], events = [];
   const lead = { id: "local", name: "Test User", phone: "+1 (202) 555-0123",
-    message: "ZIP code: 20001", housecall_pro_lead_id: linked };
+    message: "ZIP code: 20001", housecall_pro_lead_id: linked, ...fields };
   const mocks = {
     "node:timers/promises": { setTimeout: async () => {} },
     "./supabase-activity": { createLeadActivity: async event => events.push(event), claimWebsiteExport: async () => !claimed },
@@ -24,7 +24,7 @@ async function run({ customers = [], linked, statuses = [201], lookupFailed = fa
       writes.push(body);
       const status = statuses.shift();
       if (!status) throw new Error("Lost response");
-      return Response.json({ id: "hcp" }, { status });
+      return Response.json(status === 422 ? { error: "Invalid address" } : { id: "hcp" }, { status });
     } },
   };
   const api = {};
@@ -139,4 +139,29 @@ test("connection reset retries only Telegram once with identical buttons", async
   await send({ chatId: "test", text: "test", buttons: [{ text: "Send", callback_data: "test" }] });
   assert.equal(requests.length, 2);
   assert.equal(requests[0], requests[1]);
+});
+
+test("structured service details preserve multiline symptoms without internal identifiers", async () => {
+  const fields = {
+    service_address: "123 Example St, Charlotte, NC 28202, USA", appliance: "Oven",
+    message: "ZIP code: 28202\n\nPreferred contact: Call\n\nModel / serial: A123\n\nSymptoms: Not heating\nSecond line\n\nPreferred time window: Afternoon\n\nSMS consent: Not checked on the website form.",
+  };
+  const { writes: [body] } = await run({ fields });
+  assert.deepEqual(body.address, { street: "123 Example St", city: "Charlotte", state: "NC", zip: "28202", country: "US" });
+  assert.match(body.note, /Appliance: Oven\nModel \/ serial: A123\n\nIssue: Not heating\nSecond line/);
+  assert.match(body.note, /Preferred time: Afternoon/);
+  assert.match(body.note, /Source: DAPL Website$/);
+  assert.doesNotMatch(body.note, /DAPL ref|main-contact-form/);
+  assert.equal(body.note.match(/28202/g).length, 1);
+  const fallback = await run({ fields, statuses: [422, 201] });
+  assert.equal(fallback.writes[1].address, undefined);
+  assert.equal(fallback.writes[1].note, body.note);
+  assert.equal(fallback.status, "sent");
+});
+
+test("conflicting ZIP is retained for review without creating a structured address", async () => {
+  const { writes: [body] } = await run({ fields: { service_address: "123 Example St, Charlotte, NC 28202" } });
+  assert.equal(body.address, undefined);
+  assert.match(body.note, /28202/);
+  assert.match(body.note, /20001/);
 });

@@ -862,9 +862,10 @@ export async function POST(request: Request) {
     : null;
 
   // The webhook can arrive before the create response has been linked locally.
+  const note = firstText(primaryRecord.note, notes, getField(payload, "note"));
   if (!duplicate && isLeadEvent && externalId &&
-      firstText(primaryRecord.lead_source, sourceDetail) === websiteSource) {
-    const note = firstText(primaryRecord.note, notes, getField(payload, "note"));
+      (firstText(primaryRecord.lead_source, sourceDetail) === websiteSource ||
+        note.endsWith(`Source: ${websiteSource}`) || note.startsWith("DAPL ref: "))) {
     const ref = /^DAPL ref: ([a-f0-9-]{36})\b/i.exec(note)?.[1];
     if (ref) {
       const original = await getSupabaseLeadById(ref);
