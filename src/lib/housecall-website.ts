@@ -11,6 +11,10 @@ export function localPhone(value?: string | null) {
 
 type Customer = {
   id: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  addresses?: Array<NonNullable<ReturnType<typeof serviceAddress>> & { id: string; street_line_2?: string }>;
   mobile_number?: string;
   home_number?: string;
   work_number?: string;
@@ -24,9 +28,9 @@ async function findCustomer(phone: string) {
   const matches = data.customers.filter(c =>
     [c.mobile_number, c.home_number, c.work_number].some(n => localPhone(n) === phone));
   if (matches.length > 1 || (data.total_pages ?? 1) > 1 || (matches.length && !matches[0].id)) {
-    throw new Error("Ambiguous customer");
+    return null;
   }
-  return matches[0]?.id;
+  return matches.at(0);
 }
 
 function serviceAddress(value: string, zip: string) {
@@ -78,54 +82,102 @@ function leadBody(lead: LeadRecord, phone: string, customerId?: string) {
   };
 }
 
-export async function exportWebsiteLead(id: string, actor: string) {
+type Body = ReturnType<typeof leadBody>;
+
+function normalize(value?: string) {
+  return (value || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+async function createLead(body: Body) {
+  let response = await hcpRequest("/leads", body);
+  if (body.address && [400, 422].includes(response.status) &&
+      /address|postal|zip code/i.test(await response.text())) {
+    // Keep the complete address in notes if HCP rejects an inline address.
+    response = await hcpRequest("/leads", { ...body, address: undefined });
+  }
+  // Only repeat a write on explicit rate rejection. A timeout can mask a successful POST.
+  if (response.status === 429) {
+    const wait = Number(response.headers.get("Retry-After") ?? 2);
+    if (wait >= 0 && wait <= 10) {
+      await pause(wait * 1000);
+      response = await hcpRequest("/leads", body);
+    }
+  }
+  if (!response.ok) {
+    console.warn("HCP lead rejected", response.status);
+    throw new Error("HCP request failed");
+  }
+  const result = await response.json();
+  const key = result.id ?? result.lead?.id;
+  if (typeof key !== "string" || !key.trim()) throw new Error("Missing HCP ID");
+  return key;
+}
+
+async function createJob(body: Body, customer: Customer | undefined, progress: (stage: string) => void) {
+  const address = body.address;
+  if (!address) throw new Error("Missing service address");
+  async function write(path: string, kind: string, payload: object) {
+    progress("Verify HCP " + kind + " creation");
+    const response = await hcpRequest(path, payload);
+    if (!response.ok) {
+      progress("Check HCP " + kind + " (HTTP " + response.status + ")");
+      throw new Error("HCP write failed");
+    }
+    const result = await response.json();
+    const id = result.id ?? result[kind]?.id;
+    if (typeof id !== "string" || !id.trim()) throw new Error("Missing HCP ID");
+    return id;
+  }
+  const customerId = "customer_id" in body ? body.customer_id : await write("/customers", "customer", body.customer);
+  const existing = customer?.addresses?.find(a => !a.street_line_2 &&
+    normalize(a.street) === normalize(address.street) && normalize(a.city) === normalize(address.city) &&
+    normalize(a.state) === normalize(address.state) && a.zip === address.zip);
+  const addressId = existing?.id ?? await write("/customers/" + encodeURIComponent(customerId) + "/addresses", "address", address);
+  // Time preferences are notes only. Dispatch assigns the visit and technician.
+  return write("/jobs", "job", {
+    customer_id: customerId, address_id: addressId, lead_source: websiteSource,
+    notes: body.note, description: body.note.split("\n\nService address:")[0],
+  });
+}
+
+export async function exportWebsiteLead(id: string, actor: string, job = false) {
   let reserved = false;
   let stage = "Read website lead";
   let externalId = "";
   try {
     const lead = await getSupabaseLeadById(id);
     if (!lead) throw new Error("Missing lead");
+    if (lead.housecall_pro_job_id) return "job";
     if (lead.housecall_pro_lead_id) return "sent";
     const phone = localPhone(lead.phone);
     stage = "Verify phone number";
     if (phone.length !== 10) throw new Error("Invalid number");
 
     stage = "Check existing customers";
-    const customerId = await findCustomer(phone).catch(async () => {
+    const customer = await findCustomer(phone).catch(async () => {
       await pause(1000);
       return findCustomer(phone);
     });
-    const body = leadBody(lead, phone, customerId);
+    const name = normalize(lead.name);
+    if (customer === null || (job && (!name || name === "website lead")) ||
+        (customer && (name !== normalize([customer.first_name, customer.last_name].filter(Boolean).join(" ")) ||
+          (customer.email && lead.email && normalize(customer.email) !== normalize(lead.email))))) {
+      return "identity";
+    }
+    const body = leadBody(lead, phone, customer?.id);
+    if (job && !body.address) return "address";
     stage = "Reserve export";
     reserved = await claimWebsiteExport(id, actor);
     if (!reserved) return "claimed";
     stage = "Confirm creation in Housecall Pro before retrying";
-    let response = await hcpRequest("/leads", body);
-    if (body.address && [400, 422].includes(response.status) &&
-        /address|postal|zip code/i.test(await response.text())) {
-      // Keep the complete address in notes if HCP rejects an inline address.
-      response = await hcpRequest("/leads", { ...body, address: undefined });
-    }
-    // Only repeat a write on explicit rate rejection. A timeout can mask a successful POST.
-    if (response.status === 429) {
-      const wait = Number(response.headers.get("Retry-After") ?? 2);
-      if (wait >= 0 && wait <= 10) {
-        await pause(wait * 1000);
-        response = await hcpRequest("/leads", body);
-      }
-    }
-    if (!response.ok) {
-      stage += ` (HTTP ${response.status})`;
-      throw new Error("HCP request failed");
-    }
-    const result = await response.json();
-    const key = result.id ?? result.lead?.id;
-    if (typeof key !== "string" || !key.trim()) throw new Error("Missing HCP ID");
+    const key = job
+      ? await createJob(body, customer, value => { stage = value; })
+      : await createLead(body);
     externalId = key;
-    stage = "Link existing HCP lead";
-    await linkWebsiteLead(id, key).catch(() => linkWebsiteLead(id, key));
-    await createLeadActivity({ leadId: id, eventType: "hcp_exported", title: "Lead sent to Housecall Pro", details: key });
-    return "sent";
+    stage = job ? "Link existing HCP job" : "Link existing HCP lead";
+    await linkWebsiteLead(id, key, job).catch(() => linkWebsiteLead(id, key, job));
+    await createLeadActivity({ leadId: id, eventType: "hcp_exported", title: job ? "Job created in Housecall Pro" : "Lead sent to Housecall Pro", details: key });
+    return job ? "job" : "sent";
   } catch {
     console.error("HCP website export needs review", { id, stage, externalId });
     await createLeadActivity({

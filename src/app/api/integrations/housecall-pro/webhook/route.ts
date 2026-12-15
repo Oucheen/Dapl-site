@@ -671,6 +671,7 @@ export async function POST(request: Request) {
   const sourceDetail = getField(payload, "leadSource", "lead_source", "marketingSource", "marketing_source", "source");
   const externalId = firstText(
     isLeadEvent ? getNestedField(primaryRecord, "id", "leadId", "lead_id") : "",
+    isJobEvent ? getNestedField(primaryRecord, "id", "jobId", "job_id") : "",
     getField(payload, "id", "leadId", "lead_id", "resourceId", "resource_id"),
     getNestedField(data, "id", "leadId", "lead_id"),
     getNestedField(primaryRecord, "id", "leadId", "lead_id", "resourceId", "resource_id"),
@@ -863,6 +864,10 @@ export async function POST(request: Request) {
 
   // The webhook can arrive before the create response has been linked locally.
   const note = firstText(primaryRecord.note, notes, getField(payload, "note"));
+  if (!duplicate && isJobEvent && externalId && firstText(primaryRecord.lead_source, sourceDetail) === websiteSource) {
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    duplicate = await findSupabaseLeadByHousecallProJobId(externalId);
+  }
   if (!duplicate && isLeadEvent && externalId &&
       (firstText(primaryRecord.lead_source, sourceDetail) === websiteSource ||
         note.endsWith(`Source: ${websiteSource}`) || note.startsWith("DAPL ref: "))) {

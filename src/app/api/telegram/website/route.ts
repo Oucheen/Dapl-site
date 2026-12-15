@@ -26,12 +26,13 @@ export async function POST(request: Request) {
   const query = (await request.json())?.callback_query;
   const message = query?.message;
   const data = query?.data;
-  if (typeof data !== "string" || !data.startsWith("hcp:")) return Response.json({ ok: true });
+  if (typeof data !== "string" || !/^hc[pj]:/.test(data)) return Response.json({ ok: true });
+  const job = data.startsWith("hcj:");
   const actor = String(query.from?.id);
   const id = data.split(":")[1];
   const allowed = message?.chat?.id != null && String(message.chat.id) === process.env.TELEGRAM_CHAT_ID?.trim()
-    && dispatcherIds().includes(actor) && websiteCallback(id) === data;
-  const finished = data === "hcp:sent" || data === "hcp:review";
+    && dispatcherIds().includes(actor) && websiteCallback(id, job) === data;
+  const finished = data === "hcp:job" || data === "hcp:sent" || data === "hcp:review";
   after(async () => {
     await telegram("answerCallbackQuery", {
       callback_query_id: query.id,
@@ -39,18 +40,20 @@ export async function POST(request: Request) {
         : allowed ? "Checking Housecall Pro…" : "Access denied or export disabled.",
     });
     if (!allowed) return;
-    const result = await exportWebsiteLead(id, actor);
+    const result = await exportWebsiteLead(id, actor, job);
     const target = { chat_id: message.chat.id, message_id: message.message_id };
-    if (result === "claimed" || result === "retry") {
+    if (result === "identity" || result === "address" || result === "claimed" || result === "retry") {
       await telegram("sendMessage", {
         chat_id: target.chat_id, reply_parameters: { message_id: target.message_id },
         text: result === "claimed" ? "Export already requested. Check lead history before retrying."
-          : "Lead not sent. Check the phone number and CRM connection, then try again.",
+          : result === "identity" ? "Not sent. Verify the customer name, phone and email in Housecall Pro."
+          : result === "address" ? "Job not created. Verify street, city, state and ZIP."
+          : "Not sent. Check the phone number and CRM connection, then try again.",
       });
       return;
     }
     const open = message.reply_markup?.inline_keyboard?.[0]?.[0];
-    const status = result === "sent" ? "✅ Sent to Housecall Pro" : "⚠️ Check Housecall Pro";
+    const status = result === "job" ? "✅ Job created" : result === "sent" ? "✅ Lead created" : "⚠️ Check Housecall Pro";
     await telegram("editMessageReplyMarkup", {
       ...target, reply_markup: { inline_keyboard: [[
         ...(open?.url ? [{ text: "Open lead", url: open.url }] : []),

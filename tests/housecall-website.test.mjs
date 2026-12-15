@@ -7,8 +7,8 @@ const code = ts.transpileModule(fs.readFileSync("src/lib/housecall-website.ts", 
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
-async function run({ customers = [], linked, statuses = [201], lookupFailed = false, claimed = false, fields = {} } = {}) {
-  const writes = [], links = [], events = [];
+async function run({ customers = [], linked, statuses = [201], lookupFailed = false, claimed = false, job = false, fields = {} } = {}) {
+  const paths = [], writes = [], links = [], events = [];
   const lead = { id: "local", name: "Test User", phone: "+1 (202) 555-0123",
     message: "ZIP code: 20001", housecall_pro_lead_id: linked, ...fields };
   const mocks = {
@@ -20,7 +20,8 @@ async function run({ customers = [], linked, statuses = [201], lookupFailed = fa
     },
     "./housecall-voice-dispatch": { hcpRequest: async (path, body) => {
       if (path.startsWith("/customers?")) return Response.json({ customers }, { status: lookupFailed ? 503 : 200 });
-      assert.equal(path, "/leads");
+      if (!job) assert.equal(path, "/leads");
+      paths.push(path);
       writes.push(body);
       const status = statuses.shift();
       if (!status) throw new Error("Lost response");
@@ -29,8 +30,8 @@ async function run({ customers = [], linked, statuses = [201], lookupFailed = fa
   };
   const api = {};
   new Function("exports", "require", code)(api, name => mocks[name]);
-  const status = await api.exportWebsiteLead(lead.id, "dispatcher");
-  return { writes, links, events, status };
+  const status = await api.exportWebsiteLead(lead.id, "dispatcher", job);
+  return { paths, writes, links, events, status };
 }
 
 test("second dispatcher cannot send the same lead", async () => {
@@ -44,10 +45,10 @@ test("new customer with website details", async () => {
   assert.equal(writes[0].customer.mobile_number, "2025550123");
   assert.equal(writes[0].lead_source, "DAPL Website");
   assert.match(writes[0].note, /20001/);
-  assert.deepEqual(links, [["local", "hcp"]]);
+  assert.deepEqual(links, [["local", "hcp", false]]);
 });
 test("exact customer match and safe rate limit retry", async () => {
-  const { writes, links } = await run({ customers: [{ id: "match", home_number: "2025550123" }], statuses: [429, 201] });
+  const { writes, links } = await run({ customers: [{ id: "match", first_name: "Test", last_name: "User", home_number: "2025550123" }], statuses: [429, 201] });
   assert.equal(writes.length, 2);
   assert.equal(writes[1].customer_id, "match");
   assert.equal(writes[1].customer, undefined);
@@ -72,7 +73,7 @@ test("Telegram requires signed callback, allowed dispatcher, chat and webhook se
   const mocks = {
     "node:crypto": await import("node:crypto"),
     "next/server": { after: fn => tasks.push(fn) },
-    "@/lib/housecall-website": { exportWebsiteLead: async id => { exports.push(id); return "sent"; } },
+    "@/lib/housecall-website": { exportWebsiteLead: async (id, actor, job) => { exports.push(id); return job ? "job" : "sent"; } },
   };
   function load(file) {
     const api = {};
@@ -101,10 +102,13 @@ test("Telegram requires signed callback, allowed dispatcher, chat and webhook se
   await click(43, -10, data);
   await click(42, -11, data);
   await click(42, -10, data + "x");
+  await click(42, -10, data.replace("hcp:", "hcj:"));
   assert.equal(exports.length, 0);
   await click(42, -10, data);
   assert.deepEqual(exports, [id]);
   assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][1].callback_data, "hcp:sent");
+  await click(42, -10, helper.websiteCallback(id, true));
+  assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][1].callback_data, "hcp:job");
 });
 test("contact delivery falls back only for explicit keyboard rejection", async () => {
   const js = ts.transpileModule(fs.readFileSync("src/app/api/contact/route.ts", "utf8"), {
@@ -164,4 +168,46 @@ test("conflicting ZIP is retained for review without creating a structured addre
   assert.equal(body.address, undefined);
   assert.match(body.note, /28202/);
   assert.match(body.note, /20001/);
+});
+
+const jobFields = { service_address: "123 Example St, Washington, DC 20001", appliance: "Oven",
+  message: "ZIP code: 20001\n\nModel / serial: A1\n\nSymptoms: No heat\n\nPreferred time window: Afternoon" };
+
+test("job creates customer and address before one unscheduled write", async () => {
+  const result = await run({ job: true, fields: jobFields, statuses: [201, 201, 201] });
+  assert.deepEqual(result.paths, ["/customers", "/customers/hcp/addresses", "/jobs"]);
+  assert.equal(result.status, "job");
+  assert.deepEqual(result.links, [["local", "hcp", true]]);
+  const body = result.writes[2];
+  assert.match(body.description, /No heat/);
+  assert.match(body.notes, /Afternoon/);
+  assert.equal(body.schedule, undefined);
+  assert.equal(body.assigned_employee_ids, undefined);
+});
+
+test("job reuses matching customer and exact address", async () => {
+  const result = await run({ job: true, fields: jobFields, customers: [{ id: "customer", first_name: "TEST",
+    last_name: "User", mobile_number: "2025550123", addresses: [{ id: "existing", street: "123 Example St",
+      city: "Washington", state: "DC", zip: "20001" }] }] });
+  assert.deepEqual(result.paths, ["/jobs"]);
+  assert.equal(result.writes[0].address_id, "existing");
+});
+
+test("conflicting names, invalid addresses, previous exports and reservations prevent writes", async () => {
+  for (const job of [false, true]) {
+    const result = await run({ job, fields: jobFields, customers: [{ id: "other", first_name: "Other", mobile_number: "2025550123" }] });
+    assert.equal(result.status, "identity");
+    assert.equal(result.paths.length, 0);
+    assert.equal((await run({ job, fields: { ...jobFields, housecall_pro_job_id: "old" } })).paths.length, 0);
+    assert.equal((await run({ job, fields: jobFields, claimed: true })).paths.length, 0);
+  }
+  assert.equal((await run({ job: true })).status, "address");
+  assert.equal((await run({ job: true, linked: "old" })).paths.length, 0);
+});
+
+test("uncertain job response requires review without another write", async () => {
+  const result = await run({ job: true, fields: jobFields, statuses: [201, 201, null] });
+  assert.equal(result.status, "review");
+  assert.equal(result.paths.length, 3);
+  assert.equal(result.links.length, 0);
 });

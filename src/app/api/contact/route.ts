@@ -409,8 +409,9 @@ export async function POST(request: Request) {
     leadStorageResult.saved ? leadStorageResult.id : undefined,
   );
   const adminLeadsFallbackUrl = getAdminLeadsSearchUrl(request, phone);
-  const callback = leadStorageResult.saved && leadStorageResult.id && leadSource !== "chat-widget"
-    ? websiteCallback(leadStorageResult.id) : null;
+  const exportId = leadStorageResult.saved && leadSource !== "chat-widget" ? leadStorageResult.id : undefined;
+  const callback = exportId && websiteCallback(exportId);
+  const jobCallback = exportId && websiteCallback(exportId, true);
   const repeated = new Set([
     `ZIP code: ${zipCode}`, `Preferred contact: ${contactMethod}`, `Model / serial: ${model}`,
   ]);
@@ -459,7 +460,8 @@ export async function POST(request: Request) {
         text: telegramText,
         buttons: [
           { text: "Open lead", url: adminLeadUrl || adminLeadsFallbackUrl },
-          ...(callback ? [{ text: "➕ Send to Housecall Pro", callback_data: callback }] : []),
+          ...(callback ? [{ text: "➕ Create Lead", callback_data: callback }] : []),
+          ...(jobCallback ? [{ text: "🔧 Create Job", callback_data: jobCallback }] : []),
         ],
       });
       console.info("Telegram website notification accepted");

@@ -422,20 +422,21 @@ export async function saveLeadToSupabase(input: LeadInsertInput): Promise<SaveLe
   }
 }
 
-export async function linkWebsiteLead(id: string, externalId: string) {
+export async function linkWebsiteLead(id: string, externalId: string, job = false) {
+  const column = job ? "housecall_pro_job_id" : "housecall_pro_lead_id";
   assertUuid(id);
   const config = getSupabaseConfig();
   if (!config) throw new Error("Missing lead storage");
   const params = new URLSearchParams({
-    id: `eq.${id}`, housecall_pro_lead_id: "is.null", select: "id",
+    id: `eq.${id}`, housecall_pro_lead_id: "is.null", housecall_pro_job_id: "is.null", select: "id",
   });
   const response = await fetch(`${getSupabaseUrl(config)}?${params}`, {
     method: "PATCH",
     headers: { ...headers(config), Prefer: "return=representation" },
-    body: JSON.stringify({ housecall_pro_lead_id: externalId }),
+    body: JSON.stringify({ [column]: externalId }),
   });
   if (response.ok && (await response.json()).length) return;
-  if ((await getSupabaseLeadById(id))?.housecall_pro_lead_id !== externalId) {
+  if ((await getSupabaseLeadById(id))?.[column] !== externalId) {
     throw new Error("Could not link HCP lead");
   }
 }
