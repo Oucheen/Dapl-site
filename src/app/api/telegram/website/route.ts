@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   after(async () => {
     await telegram("answerCallbackQuery", {
       callback_query_id: query.id,
-      text: finished ? message.reply_markup?.inline_keyboard?.[0]?.[1]?.text
+      text: finished ? message.reply_markup?.inline_keyboard?.[0]?.at(-1)?.text
         : allowed ? "Checking Housecall Pro…" : "Access denied or export disabled.",
     });
     if (!allowed) return;
@@ -52,11 +52,9 @@ export async function POST(request: Request) {
       });
       return;
     }
-    const open = message.reply_markup?.inline_keyboard?.[0]?.[0];
     const status = result === "job" ? "✅ Job created" : result === "sent" ? "✅ Lead created" : "⚠️ Check Housecall Pro";
     await telegram("editMessageReplyMarkup", {
       ...target, reply_markup: { inline_keyboard: [[
-        ...(open?.url ? [{ text: "Open lead", url: open.url }] : []),
         { text: status, callback_data: "hcp:" + result },
       ]] },
     });

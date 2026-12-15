@@ -459,7 +459,7 @@ export async function POST(request: Request) {
         chatId: telegramChatId,
         text: telegramText,
         buttons: [
-          { text: "Open lead", url: adminLeadUrl || adminLeadsFallbackUrl },
+          ...(leadSource === "chat-widget" ? [{ text: "Open lead", url: adminLeadUrl || adminLeadsFallbackUrl }] : []),
           ...(callback ? [{ text: "➕ Create Lead", callback_data: callback }] : []),
           ...(jobCallback ? [{ text: "🔧 Create Job", callback_data: jobCallback }] : []),
         ],

@@ -106,9 +106,9 @@ test("Telegram requires signed callback, allowed dispatcher, chat and webhook se
   assert.equal(exports.length, 0);
   await click(42, -10, data);
   assert.deepEqual(exports, [id]);
-  assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][1].callback_data, "hcp:sent");
+  assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][0].callback_data, "hcp:sent");
   await click(42, -10, helper.websiteCallback(id, true));
-  assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][1].callback_data, "hcp:job");
+  assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][0].callback_data, "hcp:job");
 });
 test("contact delivery falls back only for explicit keyboard rejection", async () => {
   const js = ts.transpileModule(fs.readFileSync("src/app/api/contact/route.ts", "utf8"), {
@@ -123,9 +123,9 @@ test("contact delivery falls back only for explicit keyboard rejection", async (
         : Response.json({ ok: true });
     });
   await send({ chatId: "test", text: "test", buttons: [
-    { text: "Open lead", url: "https://example.org" }, { text: "Send", callback_data: "test" },
+    { text: "Create Lead", callback_data: "hcp:test" }, { text: "Create Job", callback_data: "hcj:test" },
   ] });
-  assert.deepEqual(requests.map(r => r.reply_markup?.inline_keyboard[0].length ?? 0), [2, 1, 0]);
+  assert.deepEqual(requests.map(r => r.reply_markup?.inline_keyboard[0].length ?? 0), [2, 0]);
   assert.ok(requests.every(r => r.text === "test" && r.chat_id === "test"));
 });
 
