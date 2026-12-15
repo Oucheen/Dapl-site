@@ -158,7 +158,8 @@ export async function exportWebsiteLead(id: string, actor: string, job = false) 
   try {
     const lead = await getSupabaseLeadById(id);
     if (!lead) throw new Error("Missing lead");
-    if (lead.housecall_pro_job_id) return "job";
+    // Only the original successful request may label the job with its dispatcher.
+    if (lead.housecall_pro_job_id) return "claimed";
     if (lead.housecall_pro_lead_id) return "sent";
     const phone = localPhone(lead.phone);
     stage = "Verify phone number";

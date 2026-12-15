@@ -52,7 +52,11 @@ export async function POST(request: Request) {
       });
       return;
     }
-    const status = result === "job" ? "✅ Job created" : result === "sent" ? "✅ Lead created" : "⚠️ Check Housecall Pro";
+    const name = [query.from.first_name, query.from.last_name].filter(Boolean).join(" ")
+      .replace(/[\u202a-\u202e\u2066-\u2069]/g, "").replace(/\s+/g, " ").trim();
+    const dispatcher = name || (query.from.username ? "@" + query.from.username : "ID " + actor);
+    const label = Array.from(dispatcher).length > 28 ? Array.from(dispatcher).slice(0, 27).join("") + "…" : dispatcher;
+    const status = result === "job" ? "✅ Job created · " + label : result === "sent" ? "✅ Lead created" : "⚠️ Check Housecall Pro";
     await telegram("editMessageReplyMarkup", {
       ...target, reply_markup: { inline_keyboard: [[
         { text: status, callback_data: "hcp:" + result },

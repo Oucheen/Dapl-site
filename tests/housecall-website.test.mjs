@@ -93,7 +93,7 @@ test("Telegram requires signed callback, allowed dispatcher, chat and webhook se
   async function click(user, chat, value, secret = "test") {
     const response = await POST(new Request("https://example.org", {
       method: "POST", headers: { "x-telegram-bot-api-secret-token": secret },
-      body: JSON.stringify({ callback_query: { id: "q", from: { id: user }, data: value,
+      body: JSON.stringify({ callback_query: { id: "q", from: { id: user, first_name: "Alex", last_name: "Smith" }, data: value,
         message: { chat: { id: chat }, message_id: 1, reply_markup: { inline_keyboard: [[{ url: "https://example.org" }]] } } } }),
     }));
     for (const task of tasks.splice(0)) await task();
@@ -110,6 +110,7 @@ test("Telegram requires signed callback, allowed dispatcher, chat and webhook se
   assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][0].callback_data, "hcp:sent");
   await click(42, -10, helper.websiteCallback(id, true));
   assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][0].callback_data, "hcp:job");
+  assert.equal(requests.at(-1).reply_markup.inline_keyboard[0][0].text, "✅ Job created · Alex Smith");
 });
 test("contact delivery falls back only for explicit keyboard rejection", async () => {
   const js = ts.transpileModule(fs.readFileSync("src/app/api/contact/route.ts", "utf8"), {
@@ -201,7 +202,9 @@ test("conflicting names, invalid addresses, previous exports and reservations pr
     const result = await run({ job, fields: jobFields, customers: [{ id: "other", first_name: "Other", mobile_number: "2025550123" }] });
     assert.equal(result.status, "identity");
     assert.equal(result.paths.length, 0);
-    assert.equal((await run({ job, fields: { ...jobFields, housecall_pro_job_id: "old" } })).paths.length, 0);
+    const existing = await run({ job, fields: { ...jobFields, housecall_pro_job_id: "old" } });
+    assert.equal(existing.paths.length, 0);
+    assert.equal(existing.status, "claimed");
     assert.equal((await run({ job, fields: jobFields, claimed: true })).paths.length, 0);
   }
   assert.equal((await run({ job: true })).status, "address");
