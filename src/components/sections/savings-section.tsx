@@ -1,26 +1,26 @@
 import { HeartHandshake, Medal, RotateCcw } from "lucide-react";
 
-import { BookOnlineButton } from "@/components/ui/book-online-button";
+import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 import { FadeUp } from "@/components/ui/fade-up";
 
 const savings = [
   {
     title: "Veterans and military",
-    amount: "$30 off",
+    amount: "$15 off",
     text: "For veterans and active-duty military when eligible repair work is approved.",
     icon: Medal,
     iconClass: "border-[#d8e2ef] bg-[#f3f7fc] text-primary",
   },
   {
     title: "Senior customers",
-    amount: "$30 off",
-    text: "A straightforward discount on eligible approved repair work.",
+    amount: "$15 off",
+    text: "Save on an eligible completed residential repair. Ask about eligibility when scheduling.",
     icon: HeartHandshake,
     iconClass: "border-[#f1c8d1] bg-[#fff5f7] text-[#b31942]",
   },
   {
     title: "Returning customers",
-    amount: "$30 off",
+    amount: "$15 off",
     text: "A loyalty discount for repeat customers on eligible approved repairs.",
     icon: RotateCcw,
     iconClass: "border-[#c8d7e8] bg-[#f6f9fd] text-[#0a3161]",
@@ -47,23 +47,24 @@ export function SavingsSection() {
                     Service savings
                   </p>
                   <h2 id="savings-heading" className="mt-2 text-2xl font-black tracking-tight text-primary sm:text-[2.35rem]">
-                    $30 off your first repair
+                    $15 off your first repair
                   </h2>
                   <p className="mt-3 max-w-xl text-sm leading-6 text-muted sm:text-base sm:leading-7">
-                    New residential customers in Charlotte and surrounding areas can receive $30
-                    off when eligible repair work is approved. Clear terms, fair pricing, and no
-                    countdown pressure.
+                    New residential customers can save $15 on their first completed appliance
+                    repair with DAPL Appliance Repair. Serving Charlotte, Greensboro,
+                    Winston-Salem, and nearby service areas.
                   </p>
                   <div className="mt-4 inline-flex rounded-full border border-[#d7e0ec] bg-white/90 px-3 py-2 text-xs font-bold text-primary shadow-sm backdrop-blur sm:px-4 sm:text-sm">
-                    First repair promo code: WEB30
+                    First repair promo code: NEW15
                   </div>
                   <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:gap-3">
-                    <BookOnlineButton
-                      location="savings_section"
+                    <TrackedAnchor
+                      href="/new-customer-offer"
+                      gtmEvent={{ event: "offer_claim_click", location: "savings_section", promo_code: "NEW15" }}
                       className="inline-flex items-center justify-center rounded-full bg-[#b31942] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#b31942]/20 transition hover:brightness-95 sm:px-6"
                     >
-                      Book
-                    </BookOnlineButton>
+                      Claim $15 Offer
+                    </TrackedAnchor>
                     <a
                       href="tel:+19803936588"
                       className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-[#12366f] sm:px-6"
@@ -98,10 +99,12 @@ export function SavingsSection() {
               </div>
 
               <div className="mt-4 rounded-lg border border-white/70 bg-white/90 px-3 py-3 text-xs leading-5 text-muted shadow-sm backdrop-blur sm:mt-5 sm:rounded-xl sm:px-4 sm:leading-6">
-                Valid for new residential customers in Charlotte and surrounding areas when repair
-                work is approved. Discount does not apply to diagnostic-only or service-call-only
-                visits. Cannot be combined with other offers. Labor and parts billed separately.
-                Restrictions may apply.
+                NEW15 is for first-time residential customers only, once per household.
+                Separate $15 discounts are available for eligible veterans, active-duty military,
+                senior customers, and returning customers. One offer per completed residential
+                repair; discounts cannot be combined. Diagnostic-only and service-call-only visits
+                are excluded. Mention your offer when scheduling. Eligibility and appointment
+                availability are confirmed by service address.
               </div>
             </div>
           </div>

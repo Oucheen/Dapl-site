@@ -142,6 +142,8 @@ export const INVOICE_ITEM_TEMPLATES = [
 export type InvoiceItemTemplateKey = (typeof INVOICE_ITEM_TEMPLATES)[number]["key"];
 
 export const INVOICE_PROMO_DISCOUNTS = {
+  NEW15: 15,
+  // Keep previously issued promo codes at their original value.
   WEB30: 30,
   WEB25: 30,
   RETURN15: 15,
@@ -156,12 +158,12 @@ export const INVOICE_DISCOUNT_ADJUSTMENTS = {
   retirement: {
     label: "Retirement discount",
     description: "Retirement discount",
-    amount: 30,
+    amount: 15,
   },
   military: {
     label: "Military discount",
     description: "Military discount",
-    amount: 30,
+    amount: 15,
   },
 } as const;
 
