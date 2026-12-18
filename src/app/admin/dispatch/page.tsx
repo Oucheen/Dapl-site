@@ -314,7 +314,6 @@ export default async function DispatchPage({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <AdminGlobalSearch compact />
-            {permissions.canReviewCallIntake && <CallRecordingDialog />}
             {permissions.user.role === "owner" ? (
               <Link href="/admin/dispatch/technicians" className="rounded-full border border-primary/20 bg-white px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5">
                 Manage technicians
@@ -437,6 +436,7 @@ export default async function DispatchPage({
             allowedZipCodes={allowedZipCodes}
             zipCodesReady={zipCodesReady}
             jobs={mapJobs}
+            toolbarAction={permissions.canReviewCallIntake ? <CallRecordingDialog /> : undefined}
           />
         </div>
 

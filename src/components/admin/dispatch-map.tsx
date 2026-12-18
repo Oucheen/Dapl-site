@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { CheckPrice } from "./dispatch-prices";
 
 type DispatchMapJob = {
@@ -141,7 +141,15 @@ function loadGoogleMaps(apiKey: string) {
   });
 }
 
-export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, maxMarkersPerTechnician, allowedZipCodes, zipCodesReady }: { jobs: DispatchMapJob[]; apiKey?: string; maxMarkers?: number; maxMarkersPerTechnician?: number; allowedZipCodes: string[]; zipCodesReady: boolean }) {
+export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, maxMarkersPerTechnician, allowedZipCodes, zipCodesReady, toolbarAction }: {
+  jobs: DispatchMapJob[];
+  apiKey?: string;
+  maxMarkers?: number;
+  maxMarkersPerTechnician?: number;
+  allowedZipCodes: string[];
+  zipCodesReady: boolean;
+  toolbarAction?: ReactNode;
+}) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<GoogleMapInstance | null>(null);
   const geocoderRef = useRef<GoogleGeocoder | null>(null);
@@ -552,6 +560,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
   if (!apiKey) {
     return (
       <div className="rounded-2xl border border-dashed border-primary/20 bg-primary/5 p-6 text-sm font-bold text-muted">
+        {toolbarAction && <div className="mb-3">{toolbarAction}</div>}
         To show all jobs directly on this page, add the restricted public environment variable <code className="rounded bg-white px-1.5 py-0.5 text-primary">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> in Vercel. The address list and Google Maps links remain available without it.
       </div>
     );
@@ -569,6 +578,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {toolbarAction}
           <CheckPrice />
           <a href="/admin/service-zip-codes" className="rounded-full border border-primary/15 bg-white px-3 py-2 text-xs font-black text-primary transition hover:bg-primary/5">Manage ZIP codes</a>
           <form onSubmit={handleZipSubmit} className="flex items-center gap-2">

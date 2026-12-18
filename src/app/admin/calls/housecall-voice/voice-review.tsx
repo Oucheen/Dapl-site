@@ -58,8 +58,8 @@ const statuses: Record<Draft["status"], string> = {
   sending: "Awaiting HCP verification", created: "Job created",
 };
 
-export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false, showRecentDrafts = true }: {
-  initialDraftId?: string; showTravel?: boolean; prepareDraft?: boolean; showRecentDrafts?: boolean;
+export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false, compact = false }: {
+  initialDraftId?: string; showTravel?: boolean; prepareDraft?: boolean; compact?: boolean;
 }) {
   const [rows, setRows] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>();
@@ -77,7 +77,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [pastedText, setPastedText] = useState("");
 
   useEffect(() => {
-    if (showRecentDrafts) request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
+    if (!compact) request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
     if (!initialDraftId) return;
     let cancelled = false;
     request({ action: "open", id: initialDraftId }).then(({ draft: initial }) => {
@@ -89,7 +89,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       if (!cancelled) setError(cause.message);
     });
     return () => { cancelled = true; };
-  }, [initialDraftId, showRecentDrafts]);
+  }, [initialDraftId, compact]);
 
   function select(next?: Draft) {
     if (!next) return;
@@ -115,7 +115,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Request failed.");
     } finally {
-      if (showRecentDrafts) {
+      if (!compact) {
         try { setRows((await request()).drafts ?? []); } catch { /* Keep the last loaded list. */ }
       }
       setBusy("");
@@ -135,7 +135,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           (byte) => byte.toString(16).padStart(2, "0")).join("")
         : undefined;
       const setup = await request({
-        action: "upload", name: file.name, size: file.size, callDate: input.get("callDate"), fingerprint,
+        action: "upload", name: file.name, size: file.size, callDate: input.get("callDate") ?? undefined, fingerprint,
       });
       if (!setup.draft) throw new Error("Upload could not be initialized.");
       setCustomers(undefined);
@@ -222,15 +222,19 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           <span className="font-normal text-muted">Audio up to 24 MB</span>
         </label>
         <button type="submit" disabled={!!busy} className={primaryClass}>Upload and transcribe</button>
-        <button type="button" disabled={!!busy} className={buttonClass} aria-expanded={showPaste}
-          aria-controls="paste-chatgpt" onClick={() => setShowPaste(!showPaste)}>Paste from ChatGPT</button>
-        <label className="w-full text-sm font-bold">
-          Call date (Charlotte time, optional for older recordings)
-          <input type="date" name="callDate" disabled={!!busy} className={inputClass + " sm:max-w-56"} />
-          <span className="block font-normal text-muted">Defaults to today in Charlotte. Enter the original call date for an older recording.</span>
-        </label>
+        {!compact && (
+          <>
+            <button type="button" disabled={!!busy} className={buttonClass} aria-expanded={showPaste}
+              aria-controls="paste-chatgpt" onClick={() => setShowPaste(!showPaste)}>Paste from ChatGPT</button>
+            <label className="w-full text-sm font-bold">
+              Call date (Charlotte time, optional for older recordings)
+              <input type="date" name="callDate" disabled={!!busy} className={inputClass + " sm:max-w-56"} />
+              <span className="block font-normal text-muted">Defaults to today in Charlotte. Enter the original call date for an older recording.</span>
+            </label>
+          </>
+        )}
       </form>
-      {showPaste && (
+      {!compact && showPaste && (
         <form id="paste-chatgpt" onSubmit={paste} className="space-y-3 rounded-xl border border-border bg-white p-4">
           <label className="block text-sm font-bold">
             Call date (ET, optional)
@@ -411,7 +415,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           </div>}
         </section>
       )}
-      {showRecentDrafts && <section className="rounded-xl border border-border bg-white p-4">
+      {!compact && <section className="rounded-xl border border-border bg-white p-4">
         <h2 className="font-bold text-primary">Recent call drafts</h2>
         {!rows.length && <p className="mt-2 text-sm text-muted">No call drafts.</p>}
         <ul className="mt-2 divide-y divide-border">

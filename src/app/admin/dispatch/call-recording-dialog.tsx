@@ -9,7 +9,7 @@ export default function CallRecordingDialog() {
 
   return (
     <>
-      <button type="button" className="rounded-full border border-primary/20 bg-white px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5"
+      <button type="button" className="rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground hover:bg-primary/90"
         onClick={() => {
           setHasOpened(true);
           dialog.current?.showModal();
@@ -25,7 +25,7 @@ export default function CallRecordingDialog() {
             Close
           </button>
         </div>
-        {hasOpened && <VoiceReview showTravel prepareDraft showRecentDrafts={false} />}
+        {hasOpened && <VoiceReview showTravel prepareDraft compact />}
       </dialog>
     </>
   );
