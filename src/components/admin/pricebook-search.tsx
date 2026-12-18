@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WashingMachine, Refrigerator, Flame, Microwave, Snowflake, Wind, Droplets, Search } from "lucide-react";
 import type { PricebookEntry } from "@/lib/pricebook";
+import { MarketPrice } from "./market-price";
 import { symptomOptions, appliances, displayPrice, indexPrices, parseLookup } from "@/lib/pricebook-search";
 
 const icons = [WashingMachine, Wind, Refrigerator, Droplets, Flame, Microwave, Snowflake];
@@ -176,10 +177,17 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
           </button>)}
         </div>
       )}
+      {(!category || category === "Repair" || category === "Appliance Repair") && (
+        <MarketPrice
+          device={selectedDevice === "All" ? "" : selectedDevice}
+          brand={selectedBrand === "All" ? "" : selectedBrand}
+          issue={[symptom || (parsed.symptom ? parsed.hint : ""), ...parsed.words].filter(Boolean).join(" ").trim()}
+        />
+      )}
       {!home && <>
       {compact && estimates.length > 1 && low !== high && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3 text-white">
-          <div><p className="text-sm font-bold">Estimated repair range</p>
+          <div><p className="text-sm font-bold">DAPL pricebook range</p>
             <p className="text-xs text-blue-100">{estimates.length} alternatives · per repair</p></div>
           <strong className="text-xl tabular-nums">{low} – {high}</strong>
         </div>
