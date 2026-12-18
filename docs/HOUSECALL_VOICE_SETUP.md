@@ -14,9 +14,13 @@ Use **Paste from ChatGPT** to create a draft from an existing transcript or a Ch
 
 ## Dispatch
 
+Open **Dispatch → Upload call recording** to upload and review a draft in the same window. Staff need **Housecall Pro call review** access.
+
 Review the transcript and correct the draft. Select the Housecall Pro employee and verify the technician's DAPL name. Search for the customer by phone or name and select the service address. If needed, select the option to create a new customer or service address on approval.
 
 **Check availability** saves the draft and shows overlaps with DAPL invoice bookings, DAPL manual dispatch jobs and scheduled Housecall Pro jobs. Enter times in Eastern time. A DAPL booking with an exact start and no end or service window occupies two hours for this check. The check also flags DAPL bookings with unspecified times.
+
+In Dispatch, the availability check also estimates drive time from the technician's preceding job on the same date. It uses the previous job's scheduled end and compares the estimated arrival with both ends of the proposed window. To enable routing, enable [Google Maps Routes API](https://developers.google.com/maps/documentation/routes/cloud-setup) in a Google Cloud project with billing and set the server-side `GOOGLE_MAPS_ROUTES_API_KEY` in Vercel Production. Redeploy after adding the variable.
 
 **Approve and create job** checks availability again. If the technician can handle the listed overlapping jobs, use **Confirm overlaps and create job**. DAPL asks for another confirmation if a new overlap appears and saves the confirmed overlaps with the returned Job ID. If Housecall Pro leaves an external write unconfirmed, DAPL locks the draft and shows **Awaiting HCP verification**. Verify the customer, address and Job in Housecall Pro before a database administrator reconciles the draft and releases the lock.
 

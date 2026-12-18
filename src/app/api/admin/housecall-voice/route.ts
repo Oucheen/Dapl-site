@@ -3,7 +3,7 @@ import {
   audioTypes, drafts, extractRecording, maxAudioBytes, objectPath,
   parsePastedCall, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
-import { findHcpCustomers, hcpRequest, listHcpEmployees, scheduleConflicts, visitTimes } from "@/lib/housecall-voice-dispatch";
+import { estimateVisitTravel, findHcpCustomers, hcpRequest, listHcpEmployees, scheduleConflicts, visitTimes } from "@/lib/housecall-voice-dispatch";
 
 export const maxDuration = 180;
 
@@ -108,8 +108,11 @@ export async function POST(request: Request) {
 
     const times = visitTimes(fields);
     if (input.action === "check") {
-      const conflicts = await scheduleConflicts(fields, times);
-      return json({ draft: await updateDraft(draft, { fields, conflicts }), conflicts });
+      const [conflicts, travel] = await Promise.all([
+        scheduleConflicts(fields, times),
+        input.includeTravel === true ? estimateVisitTravel(fields, times) : undefined,
+      ]);
+      return json({ draft: await updateDraft(draft, { fields, conflicts }), conflicts, travel });
     }
     if (!fields.customerId && (input.newCustomer !== true || !fields.customer || !fields.phone)) {
       throw new Error("Select an existing customer or confirm creation of a customer with a name and phone number.");

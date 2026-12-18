@@ -1,0 +1,32 @@
+"use client";
+
+import { useRef, useState } from "react";
+import VoiceReview from "@/app/admin/calls/housecall-voice/voice-review";
+
+export default function CallRecordingDialog() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [hasOpened, setHasOpened] = useState(false);
+
+  return (
+    <>
+      <button type="button" className="rounded-full border border-primary/20 bg-white px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5"
+        onClick={() => {
+          setHasOpened(true);
+          dialog.current?.showModal();
+        }}>
+        Upload call recording
+      </button>
+      <dialog ref={dialog} aria-labelledby="dispatch-call-title"
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background p-4 text-foreground shadow-xl backdrop:bg-black/50 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="dispatch-call-title" className="text-xl font-black text-primary">Review call recording</h2>
+          <button type="button" autoFocus onClick={() => dialog.current?.close()}
+            className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-primary">
+            Close
+          </button>
+        </div>
+        {hasOpened && <VoiceReview showTravel />}
+      </dialog>
+    </>
+  );
+}

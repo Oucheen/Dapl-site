@@ -10,6 +10,7 @@ import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import { getCrmTechnicianNames } from "@/lib/crm-technicians";
 import { getDispatchTechnicianColor } from "@/lib/dispatch-technician-colors";
 import { listSupabaseLeads, type LeadRecord } from "@/lib/supabase-leads";
+import CallRecordingDialog from "./call-recording-dialog";
 import { listManualDispatchJobs, type ManualDispatchJobRecord } from "@/lib/supabase-dispatch-jobs";
 import { listDispatchTechnicians } from "@/lib/supabase-dispatch-technicians";
 import { listDispatchNotes, type DispatchNoteRecord } from "@/lib/supabase-dispatch-notes";
@@ -313,6 +314,7 @@ export default async function DispatchPage({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <AdminGlobalSearch compact />
+            {permissions.canReviewCallIntake && <CallRecordingDialog />}
             {permissions.user.role === "owner" ? (
               <Link href="/admin/dispatch/technicians" className="rounded-full border border-primary/20 bg-white px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5">
                 Manage technicians

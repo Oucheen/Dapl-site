@@ -2,12 +2,15 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Draft, Fields } from "@/lib/housecall-voice";
-import type { HcpCustomer, HcpOption } from "@/lib/housecall-voice-dispatch";
+import type { HcpCustomer, HcpOption, TravelEstimate } from "@/lib/housecall-voice-dispatch";
 
 const endpoint = "/api/admin/housecall-voice";
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm";
 const buttonClass = "rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-primary disabled:opacity-50";
 const primaryClass = "rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
+const travelTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+});
 function formatVisitTime(value: string) {
   const [hours, minutes] = value.split(":");
   const hour = Number(hours);
@@ -37,7 +40,7 @@ const addressFields = [
 
 type Result = {
   drafts?: Draft[]; draft?: Draft; uploadUrl?: string; type?: string; conflicts?: string[];
-  customers?: HcpCustomer[]; employees?: HcpOption[]; error?: string;
+  customers?: HcpCustomer[]; employees?: HcpOption[]; travel?: TravelEstimate; error?: string;
 };
 
 async function request(body?: object): Promise<Result> {
@@ -54,7 +57,7 @@ const statuses: Record<Draft["status"], string> = {
   sending: "Awaiting HCP verification", created: "Job created",
 };
 
-export default function VoiceReview({ initialDraftId }: { initialDraftId?: string }) {
+export default function VoiceReview({ initialDraftId, showTravel = false }: { initialDraftId?: string; showTravel?: boolean }) {
   const [rows, setRows] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>();
   const [fields, setFields] = useState<Partial<Fields>>({});
@@ -62,6 +65,7 @@ export default function VoiceReview({ initialDraftId }: { initialDraftId?: strin
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [conflicts, setConflicts] = useState<string[]>();
+  const [travel, setTravel] = useState<TravelEstimate>();
   const [customers, setCustomers] = useState<HcpCustomer[]>();
   const [employees, setEmployees] = useState<HcpOption[]>();
   const [newCustomer, setNewCustomer] = useState(false);
@@ -89,11 +93,13 @@ export default function VoiceReview({ initialDraftId }: { initialDraftId?: strin
     setDraft(next);
     setFields(next.fields);
     setConflicts(next.conflicts ?? undefined);
+    setTravel(undefined);
   }
 
   function change(changed: Partial<Fields>) {
     setFields({ ...fields, ...changed });
     setConflicts(undefined);
+    setTravel(undefined);
     setNotice("");
   }
 
@@ -147,10 +153,15 @@ export default function VoiceReview({ initialDraftId }: { initialDraftId?: strin
 
   async function act(action: string, label: string, confirmOverlap = false) {
     if (!draft) return;
+    setTravel(undefined);
     await run(label, async () => {
       try {
-        const data = await request({ action, fields, newCustomer, newAddress, confirmOverlap, id: draft.id, revision: draft.revision });
+        const data = await request({
+          action, fields, newCustomer, newAddress, confirmOverlap,
+          includeTravel: showTravel && action === "check", id: draft.id, revision: draft.revision,
+        });
         select(data.draft);
+        setTravel(data.travel);
         if (action === "save") setNotice("Draft saved.");
       } catch (cause) {
         if (action === "approve") {
@@ -317,6 +328,22 @@ export default function VoiceReview({ initialDraftId }: { initialDraftId?: strin
                   <ul className="list-disc pl-5">{conflicts.map((conflict, index) => <li key={index}>{conflict}</li>)}</ul>
                 </>
               ) : "No overlapping jobs found."}
+            </div>
+          )}
+          {travel && (
+            <div role="status" className="space-y-1 rounded-lg border border-border bg-slate-50 p-3 text-sm">
+              <p className="font-bold">Drive and arrival estimate</p>
+              {"unavailable" in travel ? <p>{travel.unavailable}</p> : (
+                <>
+                  <p className={travel.timing === "by-start" ? "font-bold text-green-800" : "font-bold text-amber-900"}>
+                    {travel.timing === "by-start" ? "Expected by the start of the window" :
+                      travel.timing === "within-window" ? "Expected after the start, within the window" : "Expected after the window ends"}
+                  </p>
+                  <p>{travel.from} · Scheduled departure {travelTime.format(new Date(travel.departure))} ET · {travel.minutes} min drive</p>
+                  <p>Estimated arrival <strong>{travelTime.format(new Date(travel.arrival))} ET</strong></p>
+                  <p className="text-muted">Assumes the technician leaves when the previous job is scheduled to end. Routing by Google Maps.</p>
+                </>
+              )}
             </div>
           )}
           {draft.status === "review" && <div className="flex flex-wrap gap-2">

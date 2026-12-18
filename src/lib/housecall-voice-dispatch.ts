@@ -21,6 +21,9 @@ export type HcpCustomer = HcpOption & { addresses: HcpOption[] };
 type Address = { id: string; street: string; street_line_2?: string; city: string; state: string; zip: string };
 type Person = { id: string; first_name: string; last_name: string };
 const personName = (person: Person) => [person.first_name, person.last_name].filter(Boolean).join(" ");
+const addressLabel = (address?: Address) => address
+  ? [address.street, address.street_line_2, address.city, address.state, address.zip].filter(Boolean).join(", ")
+  : "";
 
 export async function findHcpCustomers(search: string): Promise<HcpCustomer[]> {
   const response = await hcpRequest("/customers?" + new URLSearchParams({ q: search, page_size: "25" }));
@@ -33,7 +36,7 @@ export async function findHcpCustomers(search: string): Promise<HcpCustomer[]> {
     label: [personName(customer), customer.mobile_number || customer.home_number].filter(Boolean).join(" · "),
     addresses: (customer.addresses ?? []).map((address) => ({
       id: address.id,
-      label: [address.street, address.street_line_2, address.city, address.state, address.zip].filter(Boolean).join(", "),
+      label: addressLabel(address),
     })),
   }));
 }
@@ -134,4 +137,130 @@ export async function scheduleConflicts(fields: Fields, times: ReturnType<typeof
     if (result.jobs.length < 100 || page >= result.total_pages) return conflicts;
   }
   throw new Error("Housecall Pro schedule exceeds the conflict check limit.");
+}
+
+export type TravelEstimate =
+  | { unavailable: string }
+  | { from: string; departure: string; arrival: string; minutes: number; timing: "by-start" | "within-window" | "after-window" };
+
+type PreviousStop = { label: string; address: string; start: number; end: number };
+
+async function previousHcpStops(fields: Fields, dayStart: string, visitStart: string) {
+  const stops: PreviousStop[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const query = new URLSearchParams({
+      "employee_ids[]": fields.employeeId, scheduled_start_min: dayStart,
+      scheduled_start_max: visitStart, page: String(page), page_size: "100",
+    });
+    const response = await hcpRequest("/jobs?" + query);
+    if (!response.ok) throw new Error("Could not load previous jobs.");
+    const result = await response.json() as {
+      total_pages?: number;
+      jobs: {
+        id: string; invoice_number?: string; deleted_at?: string; work_status?: string;
+        address?: Address; schedule?: { scheduled_start?: string; scheduled_end?: string };
+      }[];
+    };
+    for (const job of result.jobs) {
+      if (job.deleted_at || /cancel/i.test(job.work_status ?? "")) continue;
+      stops.push({
+        label: "Housecall Pro Job " + (job.invoice_number || job.id),
+        address: addressLabel(job.address),
+        start: Date.parse(job.schedule?.scheduled_start ?? ""),
+        end: Date.parse(job.schedule?.scheduled_end ?? ""),
+      });
+    }
+    if (result.jobs.length < 100 || (result.total_pages !== undefined && page >= result.total_pages)) return stops;
+  }
+  throw new Error("Previous Housecall Pro jobs exceed the lookup limit.");
+}
+
+async function visitAddress(fields: Fields) {
+  if (!fields.addressId) {
+    return fields.street && fields.city && fields.state && fields.zip
+      ? [fields.street, fields.unit, fields.city, fields.state, fields.zip].filter(Boolean).join(", ")
+      : fields.address;
+  }
+  if (!fields.customerId) return "";
+  const response = await hcpRequest("/customers/" + encodeURIComponent(fields.customerId));
+  if (!response.ok) throw new Error("Could not load the selected customer address.");
+  const result = await response.json() as { addresses?: Address[]; customer?: { addresses?: Address[] } };
+  return addressLabel((result.addresses ?? result.customer?.addresses)?.find(({ id }) => id === fields.addressId));
+}
+
+export async function estimateVisitTravel(fields: Fields, times: ReturnType<typeof visitTimes>): Promise<TravelEstimate> {
+  const apiKey = process.env.GOOGLE_MAPS_ROUTES_API_KEY?.trim();
+  if (!apiKey) return { unavailable: "Google Maps Routes is not configured." };
+
+  try {
+    const dayStart = toManualRecordTimestamp(fields.date, "00:00")!;
+    const [destination, hcpStops, manualJobs, invoices] = await Promise.all([
+      visitAddress(fields),
+      previousHcpStops(fields, dayStart, times.startIso),
+      listManualDispatchJobs(1000, fields.date),
+      listInvoices(1000, fields.date),
+    ]);
+    if (!destination) return { unavailable: "Select or enter the new visit address." };
+    if (manualJobs.length === 1000 || invoices.length === 1000) throw new Error("CRM schedule exceeds lookup limit.");
+
+    const sameTech = (name?: string | null) => name?.trim().toLowerCase() === fields.technician.trim().toLowerCase();
+    const stops = [...hcpStops];
+    for (const job of manualJobs) {
+      if (!sameTech(job.assigned_technician)) continue;
+      stops.push({
+        label: job.name, address: job.service_address, start: Date.parse(job.scheduled_start),
+        end: Date.parse(job.scheduled_end ?? ""),
+      });
+    }
+    for (const invoice of invoices) {
+      if (!sameTech(invoice.assigned_technician) || invoice.status === "void" ||
+          /cancel|reschedule/i.test(invoice.job_status ?? "")) continue;
+      const [from, to] = (invoice.service_window ?? "").split(/\s+-\s+/);
+      const start = minutes(from ?? "");
+      const end = minutes(to ?? "");
+      const timestamp = (value: number) => Number.isFinite(value)
+        ? Date.parse(toManualRecordTimestamp(fields.date, `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`) ?? "")
+        : NaN;
+      stops.push({
+        label: "DAPL invoice " + invoice.invoice_number,
+        address: invoice.service_address ?? "",
+        start: timestamp(Number.isFinite(start) ? start : minutes(invoice.service_time ?? "")),
+        end: timestamp(end),
+      });
+    }
+
+    const visitStart = Date.parse(times.startIso);
+    const firstStart = Date.parse(dayStart);
+    const previous = stops.filter(({ start }) => start >= firstStart && start <= visitStart)
+      .sort((a, b) => b.start - a.start || (b.end || 0) - (a.end || 0))[0];
+    if (!previous) return { unavailable: "No earlier job found for this technician on this date." };
+    if (!previous.address || !(previous.end > previous.start)) {
+      return { unavailable: `Add a service address and a scheduled end time for ${previous.label} to estimate travel.` };
+    }
+
+    const departure = new Date(previous.end).toISOString();
+    const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": "routes.duration" },
+      body: JSON.stringify({
+        origin: { address: previous.address }, destination: { address: destination },
+        travelMode: "DRIVE", routingPreference: "TRAFFIC_AWARE",
+        ...(previous.end > Date.now() + 60_000 ? { departureTime: departure } : {}),
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) throw new Error("The routing service rejected the request.");
+    const { routes } = await response.json() as { routes?: { duration?: string }[] };
+    const duration = /^(\d+(?:\.\d+)?)s$/.exec(routes?.[0]?.duration ?? "");
+    if (!duration) return { unavailable: "Google Maps could not find a driving route between the addresses." };
+    const driveMinutes = Math.ceil(Number(duration[1]) / 60);
+    const arrival = previous.end + driveMinutes * 60_000;
+    return {
+      from: previous.label, departure, arrival: new Date(arrival).toISOString(), minutes: driveMinutes,
+      timing: arrival <= visitStart ? "by-start" : arrival <= Date.parse(times.endIso) ? "within-window" : "after-window",
+    };
+  } catch {
+    return { unavailable: "Could not calculate travel time. Check the addresses or try again." };
+  }
 }
