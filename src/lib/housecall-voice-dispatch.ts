@@ -20,17 +20,22 @@ export type HcpCustomer = HcpOption & { addresses: HcpOption[] };
 
 type Address = { id: string; street: string; street_line_2?: string; city: string; state: string; zip: string };
 type Person = { id: string; first_name: string; last_name: string };
+type Customer = Person & { addresses?: Address[]; mobile_number?: string; home_number?: string; work_number?: string };
 const personName = (person: Person) => [person.first_name, person.last_name].filter(Boolean).join(" ");
 const addressLabel = (address?: Address) => address
   ? [address.street, address.street_line_2, address.city, address.state, address.zip].filter(Boolean).join(", ")
   : "";
 
-export async function findHcpCustomers(search: string): Promise<HcpCustomer[]> {
-  const response = await hcpRequest("/customers?" + new URLSearchParams({ q: search, page_size: "25" }));
+async function searchHcpCustomers(search: string, pageSize: number) {
+  const response = await hcpRequest("/customers?" + new URLSearchParams({ q: search, page_size: String(pageSize) }));
   if (!response.ok) throw new Error("Could not search Housecall Pro customers.");
-  const { customers } = await response.json() as {
-    customers: (Person & { addresses?: Address[]; mobile_number?: string; home_number?: string })[];
-  };
+  const result = await response.json() as { customers: Customer[]; total_pages?: number };
+  if (!Array.isArray(result.customers)) throw new Error("Unexpected Housecall Pro customer response.");
+  return result;
+}
+
+export async function findHcpCustomers(search: string): Promise<HcpCustomer[]> {
+  const { customers } = await searchHcpCustomers(search, 25);
   return customers.map((customer) => ({
     id: customer.id,
     label: [personName(customer), customer.mobile_number || customer.home_number].filter(Boolean).join(" · "),
@@ -39,6 +44,62 @@ export async function findHcpCustomers(search: string): Promise<HcpCustomer[]> {
       label: addressLabel(address),
     })),
   }));
+}
+
+const normalizeName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const addressTokens: Record<string, string> = {
+  street: "st", road: "rd", avenue: "ave", drive: "dr", lane: "ln",
+  court: "ct", place: "pl", boulevard: "blvd", circle: "cir", apartment: "unit", apt: "unit", suite: "unit", ste: "unit",
+};
+const normalizeAddress = (value = "") => normalizeName(value).split(" ").map((part) => addressTokens[part] ?? part).join(" ");
+const normalizeUnit = (value = "") => normalizeAddress(value).replace(/^unit\s+/, "");
+const phoneDigits = (value?: string | null) => (value ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+
+export async function resolveCallCustomer(fields: Fields): Promise<Partial<Fields>> {
+  const digits = phoneDigits(fields.phone);
+  const fullPhone = /^[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? digits : "";
+  const suffix = fields.phoneLastFour || (/^\d{4}$/.test(digits) ? digits : "");
+  if (!fullPhone && !suffix) throw new Error("Enter the full callback number or verify an existing customer.");
+
+  const searches = [searchHcpCustomers(fields.customer, 100)];
+  if (fullPhone) searches.push(searchHcpCustomers(fullPhone, 100));
+  const results = await Promise.all(searches);
+  if (results.some(({ customers, total_pages }) => customers.length >= 100 || (total_pages ?? 0) > 1)) {
+    throw new Error("Too many Housecall Pro matches. Select the customer manually.");
+  }
+
+  const candidates = [...new Map(results.flatMap(({ customers }) =>
+    customers.map((customer) => [customer.id, customer] as const))).values()];
+  const sameName = (customer: Customer) => normalizeName(personName(customer)) === normalizeName(fields.customer);
+  const numbers = (customer: Customer) => [customer.mobile_number, customer.home_number, customer.work_number].map(phoneDigits);
+  const sameSite = (address: Address) => normalizeAddress(address.street) === normalizeAddress(fields.street) &&
+    normalizeName(address.city ?? "") === normalizeName(fields.city) &&
+    normalizeName(address.state ?? "") === normalizeName(fields.state) && address.zip?.slice(0, 5) === fields.zip.slice(0, 5);
+  const matchingAddresses = (customer: Customer) => (customer.addresses ?? []).filter((address) =>
+    sameSite(address) && normalizeUnit(address.street_line_2) === normalizeUnit(fields.unit));
+
+  const phoneMatches = fullPhone ? candidates.filter((customer) => numbers(customer).includes(fullPhone)) : [];
+  const matches = fullPhone ? phoneMatches.filter(sameName) : candidates.filter((customer) =>
+    sameName(customer) && matchingAddresses(customer).length && numbers(customer).some((phone) => phone.endsWith(suffix)));
+  if (matches.length > 1 || phoneMatches.length > 1 || (phoneMatches.length && !matches.length)) {
+    throw new Error("The customer or callback number matches multiple or conflicting records. Select the customer manually.");
+  }
+  const customer = matches[0];
+  if (!customer) {
+    if (!fullPhone) throw new Error("Could not verify a customer from the partial phone number. Enter the full number or select the customer.");
+    if (candidates.some((candidate) => sameName(candidate) || matchingAddresses(candidate).length)) {
+      throw new Error("A similar customer already exists. Confirm the customer before creating a record.");
+    }
+    return { phone: fullPhone };
+  }
+  const addresses = matchingAddresses(customer);
+  if (addresses.length > 1 || (!addresses.length && (customer.addresses ?? []).some(sameSite))) {
+    throw new Error("The service unit or address needs confirmation. Select the address manually.");
+  }
+  return {
+    customerId: customer.id, addressId: addresses[0]?.id ?? "",
+    phone: fullPhone || numbers(customer).find((number) => number.endsWith(suffix)) || "",
+  };
 }
 
 export async function listHcpEmployees(): Promise<HcpOption[]> {

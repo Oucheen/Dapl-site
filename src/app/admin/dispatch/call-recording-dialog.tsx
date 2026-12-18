@@ -25,7 +25,7 @@ export default function CallRecordingDialog() {
             Close
           </button>
         </div>
-        {hasOpened && <VoiceReview showTravel />}
+        {hasOpened && <VoiceReview showTravel prepareDraft />}
       </dialog>
     </>
   );

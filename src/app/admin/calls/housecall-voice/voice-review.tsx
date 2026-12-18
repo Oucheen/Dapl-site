@@ -41,6 +41,7 @@ const addressFields = [
 type Result = {
   drafts?: Draft[]; draft?: Draft; uploadUrl?: string; type?: string; conflicts?: string[];
   customers?: HcpCustomer[]; employees?: HcpOption[]; travel?: TravelEstimate; error?: string;
+  alreadyUploaded?: boolean; retryUpload?: boolean;
 };
 
 async function request(body?: object): Promise<Result> {
@@ -57,7 +58,9 @@ const statuses: Record<Draft["status"], string> = {
   sending: "Awaiting HCP verification", created: "Job created",
 };
 
-export default function VoiceReview({ initialDraftId, showTravel = false }: { initialDraftId?: string; showTravel?: boolean }) {
+export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false }: {
+  initialDraftId?: string; showTravel?: boolean; prepareDraft?: boolean;
+}) {
   const [rows, setRows] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>();
   const [fields, setFields] = useState<Partial<Fields>>({});
@@ -123,20 +126,47 @@ export default function VoiceReview({ initialDraftId, showTravel = false }: { in
     const input = new FormData(uploadForm);
     const file = input.get("recording");
     if (!(file instanceof File) || !file.size) return;
-    await run("Uploading and transcribing…", async () => {
-      const setup = await request({ action: "upload", name: file.name, size: file.size, callDate: input.get("callDate") });
-      if (!setup.draft || !setup.uploadUrl) throw new Error("Upload could not be initialized.");
-      const form = new FormData();
-      form.set("cacheControl", "0");
-      form.set("", new File([file], file.name, { type: setup.type }));
-      const result = await fetch(setup.uploadUrl, { method: "PUT", body: form, headers: { "x-upsert": "false" } });
-      if (!result.ok) throw new Error("Upload failed. Choose the recording and try again.");
-      uploadForm.reset();
+    await run(prepareDraft ? "Uploading, transcribing and preparing the draft…" : "Uploading and transcribing…", async () => {
+      if (file.size > 24_000_000) throw new Error("Choose a recording up to 24 MB.");
+      const fingerprint = prepareDraft
+        ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer())),
+          (byte) => byte.toString(16).padStart(2, "0")).join("")
+        : undefined;
+      const setup = await request({
+        action: "upload", name: file.name, size: file.size, callDate: input.get("callDate"), fingerprint,
+      });
+      if (!setup.draft) throw new Error("Upload could not be initialized.");
       setCustomers(undefined);
       setNewCustomer(false);
       setNewAddress(false);
       select(setup.draft);
-      select((await request({ action: "process", id: setup.draft.id, revision: setup.draft.revision })).draft);
+      if (setup.alreadyUploaded) {
+        uploadForm.reset();
+        setNotice("This recording already has a draft. Opened the existing record.");
+        return;
+      }
+      if (!setup.uploadUrl) throw new Error("Upload could not be initialized.");
+      const form = new FormData();
+      form.set("cacheControl", "0");
+      form.set("", new File([file], file.name, { type: setup.type }));
+      const result = await fetch(setup.uploadUrl, { method: "PUT", body: form, headers: { "x-upsert": "false" } });
+      if (!result.ok && !setup.retryUpload) throw new Error("Upload failed. Choose the recording and try again.");
+      uploadForm.reset();
+      const processed = (await request({ action: "process", id: setup.draft.id, revision: setup.draft.revision })).draft;
+      select(processed);
+      if (prepareDraft && processed) {
+        try {
+          const prepared = await request({
+            action: "prepare", id: processed.id, revision: processed.revision, includeTravel: showTravel,
+          });
+          select(prepared.draft);
+          setTravel(prepared.travel);
+          setNotice("Draft ready for dispatcher review.");
+        } catch (cause) {
+          select((await request({ action: "open", id: processed.id })).draft);
+          throw cause;
+        }
+      }
     });
   }
 
@@ -235,6 +265,10 @@ export default function VoiceReview({ initialDraftId, showTravel = false }: { in
         <section className="space-y-4 rounded-xl border border-border bg-white p-4">
           <h2 className="text-lg font-bold text-primary">{draft.recording_name}</h2>
           <p className="text-sm">{statuses[draft.status]}{draft.job_id && " · " + draft.job_id}</p>
+          {draft.status === "review" && fields.intakeReview &&
+            <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{fields.intakeReview}</p>}
+          {draft.status === "review" && !fields.phone && fields.phoneLastFour &&
+            <p className="text-sm text-muted">The call confirmed only the last four phone digits ({fields.phoneLastFour}).</p>}
           {draft.status === "sending" && <p className="rounded-lg bg-amber-50 p-3 text-sm">Check Housecall Pro for a job with the note “DAPL call draft {draft.id}”. This draft is locked to prevent a duplicate.</p>}
           {draft.audio_type !== "text/plain" && <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />}
           {draft.transcript && <details key={draft.id} className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}

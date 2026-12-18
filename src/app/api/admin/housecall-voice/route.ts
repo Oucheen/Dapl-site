@@ -1,14 +1,20 @@
+import { createHash } from "node:crypto";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import {
   audioTypes, drafts, extractRecording, maxAudioBytes, objectPath,
   parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
-import { estimateVisitTravel, findHcpCustomers, hcpRequest, listHcpEmployees, scheduleConflicts, visitTimes } from "@/lib/housecall-voice-dispatch";
+import { estimateVisitTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, scheduleConflicts, visitTimes } from "@/lib/housecall-voice-dispatch";
 
 export const maxDuration = 180;
 
 function json(data: object, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+function recordingDraftId(fingerprint: string) {
+  const id = createHash("sha256").update("dapl-dispatch-audio:" + fingerprint).digest("hex");
+  return [id.slice(0, 8), id.slice(8, 12), "8" + id.slice(13, 16), "8" + id.slice(17, 20), id.slice(20, 32)].join("-");
 }
 
 async function findDraft(id: unknown) {
@@ -82,10 +88,15 @@ export async function POST(request: Request) {
         throw new Error("Choose an MP3, M4A, MP4, WAV, WebM or OGG recording up to 24 MB.");
       }
       const callDate = readCallDate(input.callDate);
-      const [draft] = await drafts(new URLSearchParams(), "POST", {
+      const id = typeof input.fingerprint === "string" && /^[a-f0-9]{64}$/.test(input.fingerprint)
+        ? recordingDraftId(input.fingerprint) : undefined;
+      const [inserted] = await drafts(new URLSearchParams(id ? { on_conflict: "id" } : {}), "POST", {
         recording_name: name, audio_type: type, created_by: permissions.user.id,
+        ...(id ? { id } : {}),
         ...(callDate ? { fields: { callDate } } : {}),
-      });
+      }, id ? { ignoreDuplicateId: true } : undefined);
+      const draft = inserted ?? await findDraft(id);
+      if (draft.status !== "uploaded") return json({ draft, alreadyUploaded: true });
       const { url, headers } = storageConfig();
       const path = "/object/upload/sign/" + objectPath(draft);
       const response = await fetch(url + "/storage/v1" + path, {
@@ -94,7 +105,7 @@ export async function POST(request: Request) {
       if (!response.ok) throw new Error("Could not start upload. Check the private Housecall Voice bucket.");
       const signed = await response.json();
       if (typeof signed.url !== "string") throw new Error("No signed recording upload URL was returned.");
-      return json({ draft, uploadUrl: url + "/storage/v1" + signed.url, type });
+      return json({ draft, uploadUrl: url + "/storage/v1" + signed.url, type: draft.audio_type, retryUpload: !inserted });
     }
 
     const draft = await findDraft(input.id);
@@ -104,10 +115,41 @@ export async function POST(request: Request) {
       return json({ draft: await extractRecording(draft) });
     }
     if (draft.status !== "review") throw new Error("This draft cannot be edited in its current status.");
+    if (input.action === "prepare") {
+      if (draft.audio_type === "text/plain") throw new Error("Select an uploaded recording.");
+      const fields = readFields(draft.fields);
+      let conflicts: string[] | null = null;
+      let travel: Awaited<ReturnType<typeof estimateVisitTravel>> | undefined;
+      fields.intakeReview = "";
+      try {
+        if (!fields.customer || !fields.street || !fields.city || !fields.state || !/^\d{5}(-\d{4})?$/.test(fields.zip)) {
+          throw new Error("Confirm the customer name and complete service address.");
+        }
+        Object.assign(fields, await resolveCallCustomer(fields));
+        if (!fields.problem) throw new Error("Confirm the service problem.");
+        if (!fields.date || !fields.start || !fields.end) throw new Error("Confirm the visit date and start/end time.");
+        if (!fields.technician) throw new Error("Select the technician for this visit.");
+        const employees = (await listHcpEmployees()).filter(({ label }) =>
+          label.trim().toLowerCase() === fields.technician.trim().toLowerCase());
+        if (employees.length !== 1) throw new Error("Could not verify the assigned technician. Select the employee.");
+        fields.employeeId = employees[0].id;
+        const times = visitTimes(fields);
+        if (Date.parse(times.startIso) <= Date.now()) {
+          throw new Error("This visit is in the past. Confirm a new schedule.");
+        }
+        [conflicts, travel] = await Promise.all([
+          scheduleConflicts(fields, times),
+          input.includeTravel === true ? estimateVisitTravel(fields, times) : undefined,
+        ]);
+      } catch (error) {
+        fields.intakeReview = error instanceof Error ? error.message : "Review the draft before creating a job.";
+      }
+      return json({ draft: await updateDraft(draft, { fields, conflicts }), travel });
+    }
+
     const fields = readFields(input.fields);
     if (input.action === "save") return json({ draft: await updateDraft(draft, { fields, conflicts: null }) });
     if (input.action !== "check" && input.action !== "approve") throw new Error("Unknown action.");
-
     const times = visitTimes(fields);
     if (input.action === "check") {
       const [conflicts, travel] = await Promise.all([
