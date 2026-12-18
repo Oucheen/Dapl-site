@@ -27,7 +27,7 @@ export async function submitChatGptDraft(input: unknown, createdBy: string) {
   if (source !== undefined && (typeof source !== "string" || !source.trim() || source.length > 200 || source.includes("\u0000"))) {
     throw new DraftInputError("Use a nonempty call reference of up to 200 characters.");
   }
-  const fields = readTranscriptFields(data.fields);
+  const fields = readTranscriptFields(data.fields, transcript);
   if (Object.values(fields).some((value) => value.includes("\u0000"))) {
     throw new DraftInputError("The draft fields contain an unsupported character.");
   }

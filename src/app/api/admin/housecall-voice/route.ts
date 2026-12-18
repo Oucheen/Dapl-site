@@ -1,7 +1,7 @@
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import {
   audioTypes, drafts, extractRecording, maxAudioBytes, objectPath,
-  parsePastedCall, readFields, recording, storageConfig, updateDraft,
+  parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
 import { estimateVisitTravel, findHcpCustomers, hcpRequest, listHcpEmployees, scheduleConflicts, visitTimes } from "@/lib/housecall-voice-dispatch";
 
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     }
     if (input.action === "paste") {
       const [draft] = await drafts(new URLSearchParams(), "POST", {
-        ...parsePastedCall(input.text), recording_name: "Pasted from ChatGPT",
+        ...parsePastedCall(input.text, readCallDate(input.callDate)), recording_name: "Pasted from ChatGPT",
         audio_type: "text/plain", created_by: permissions.user.id, status: "review",
       });
       if (!draft) throw new Error("Could not create the call draft.");
@@ -81,8 +81,10 @@ export async function POST(request: Request) {
       if (!type || !Number.isInteger(input.size) || input.size < 1 || input.size > maxAudioBytes) {
         throw new Error("Choose an MP3, M4A, MP4, WAV, WebM or OGG recording up to 24 MB.");
       }
+      const callDate = readCallDate(input.callDate);
       const [draft] = await drafts(new URLSearchParams(), "POST", {
         recording_name: name, audio_type: type, created_by: permissions.user.id,
+        ...(callDate ? { fields: { callDate } } : {}),
       });
       const { url, headers } = storageConfig();
       const path = "/object/upload/sign/" + objectPath(draft);

@@ -25,7 +25,7 @@ const visitTimeOptions = Array.from({ length: 96 }, (_, index) => {
   return String(hour).padStart(2, "0") + ":" + minute;
 });
 const visitTimeValues = new Set(visitTimeOptions);
-const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD and 24-hour HH:MM for explicitly confirmed appointment times in Eastern time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
+const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, relativeVisitDate, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD only if the complete visit date is stated. If the visit was agreed for tomorrow, set relativeVisitDate to tomorrow and leave date blank. Use 24-hour HH:MM for confirmed times in Eastern Time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
 const editFields: { key: keyof Fields; label: string; type?: string }[] = [
   { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
   { key: "address", label: "Service address" }, { key: "appliance", label: "Appliance" },
@@ -119,16 +119,19 @@ export default function VoiceReview({ initialDraftId, showTravel = false }: { in
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const file = new FormData(event.currentTarget).get("recording");
+    const uploadForm = event.currentTarget;
+    const input = new FormData(uploadForm);
+    const file = input.get("recording");
     if (!(file instanceof File) || !file.size) return;
     await run("Uploading and transcribing…", async () => {
-      const setup = await request({ action: "upload", name: file.name, size: file.size });
+      const setup = await request({ action: "upload", name: file.name, size: file.size, callDate: input.get("callDate") });
       if (!setup.draft || !setup.uploadUrl) throw new Error("Upload could not be initialized.");
       const form = new FormData();
       form.set("cacheControl", "0");
       form.set("", new File([file], file.name, { type: setup.type }));
       const result = await fetch(setup.uploadUrl, { method: "PUT", body: form, headers: { "x-upsert": "false" } });
       if (!result.ok) throw new Error("Upload failed. Choose the recording and try again.");
+      uploadForm.reset();
       setCustomers(undefined);
       setNewCustomer(false);
       setNewAddress(false);
@@ -139,8 +142,9 @@ export default function VoiceReview({ initialDraftId, showTravel = false }: { in
 
   async function paste(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const callDate = new FormData(event.currentTarget).get("callDate");
     await run("Creating draft…", async () => {
-      const { draft: created } = await request({ action: "paste", text: pastedText });
+      const { draft: created } = await request({ action: "paste", text: pastedText, callDate });
       setCustomers(undefined);
       setNewCustomer(false);
       setNewAddress(false);
@@ -188,9 +192,18 @@ export default function VoiceReview({ initialDraftId, showTravel = false }: { in
         <button type="submit" disabled={!!busy} className={primaryClass}>Upload and transcribe</button>
         <button type="button" disabled={!!busy} className={buttonClass} aria-expanded={showPaste}
           aria-controls="paste-chatgpt" onClick={() => setShowPaste(!showPaste)}>Paste from ChatGPT</button>
+        <label className="w-full text-sm font-bold">
+          Call date (ET, optional)
+          <input type="date" name="callDate" disabled={!!busy} className={inputClass + " sm:max-w-56"} />
+          <span className="block font-normal text-muted">Use the call date from Housecall Pro to resolve “tomorrow”.</span>
+        </label>
       </form>
       {showPaste && (
         <form id="paste-chatgpt" onSubmit={paste} className="space-y-3 rounded-xl border border-border bg-white p-4">
+          <label className="block text-sm font-bold">
+            Call date (ET, optional)
+            <input type="date" name="callDate" disabled={!!busy} className={inputClass + " sm:max-w-56"} />
+          </label>
           <label className="block text-sm font-bold">
             ChatGPT response or transcript
             <textarea className={inputClass} rows={7} maxLength={100_000} required disabled={!!busy}
@@ -224,7 +237,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false }: { in
           <p className="text-sm">{statuses[draft.status]}{draft.job_id && " · " + draft.job_id}</p>
           {draft.status === "sending" && <p className="rounded-lg bg-amber-50 p-3 text-sm">Check Housecall Pro for a job with the note “DAPL call draft {draft.id}”. This draft is locked to prevent a duplicate.</p>}
           {draft.audio_type !== "text/plain" && <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />}
-          {draft.transcript && <details className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
+          {draft.transcript && <details key={draft.id} className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
           {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", "Transcribing…")}>Transcribe recording</button>}
           {draft.status !== "uploaded" && (
             <fieldset disabled={!!busy || draft.status !== "review"} className="grid gap-3 sm:grid-cols-2">
