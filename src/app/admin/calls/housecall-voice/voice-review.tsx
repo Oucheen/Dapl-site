@@ -25,7 +25,7 @@ const visitTimeOptions = Array.from({ length: 96 }, (_, index) => {
   return String(hour).padStart(2, "0") + ":" + minute;
 });
 const visitTimeValues = new Set(visitTimeOptions);
-const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, relativeVisitDate, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD only if the complete visit date is stated. If the visit was agreed for tomorrow, set relativeVisitDate to tomorrow and leave date blank. Use 24-hour HH:MM for confirmed times in Eastern Time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
+const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, relativeVisitDate, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD only if the complete visit date is stated. If both parties agree the visit is today or tomorrow, set relativeVisitDate to today or tomorrow and leave date blank. Use 24-hour HH:MM for confirmed times in Eastern Time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
 const editFields: { key: keyof Fields; label: string; type?: string }[] = [
   { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
   { key: "address", label: "Service address" }, { key: "appliance", label: "Appliance" },
@@ -58,8 +58,8 @@ const statuses: Record<Draft["status"], string> = {
   sending: "Awaiting HCP verification", created: "Job created",
 };
 
-export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false }: {
-  initialDraftId?: string; showTravel?: boolean; prepareDraft?: boolean;
+export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false, showRecentDrafts = true }: {
+  initialDraftId?: string; showTravel?: boolean; prepareDraft?: boolean; showRecentDrafts?: boolean;
 }) {
   const [rows, setRows] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>();
@@ -77,7 +77,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [pastedText, setPastedText] = useState("");
 
   useEffect(() => {
-    request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
+    if (showRecentDrafts) request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
     if (!initialDraftId) return;
     let cancelled = false;
     request({ action: "open", id: initialDraftId }).then(({ draft: initial }) => {
@@ -89,7 +89,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       if (!cancelled) setError(cause.message);
     });
     return () => { cancelled = true; };
-  }, [initialDraftId]);
+  }, [initialDraftId, showRecentDrafts]);
 
   function select(next?: Draft) {
     if (!next) return;
@@ -115,7 +115,9 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Request failed.");
     } finally {
-      try { setRows((await request()).drafts ?? []); } catch { /* Keep the last loaded list. */ }
+      if (showRecentDrafts) {
+        try { setRows((await request()).drafts ?? []); } catch { /* Keep the last loaded list. */ }
+      }
       setBusy("");
     }
   }
@@ -223,9 +225,9 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
         <button type="button" disabled={!!busy} className={buttonClass} aria-expanded={showPaste}
           aria-controls="paste-chatgpt" onClick={() => setShowPaste(!showPaste)}>Paste from ChatGPT</button>
         <label className="w-full text-sm font-bold">
-          Call date (ET, optional)
+          Call date (Charlotte time, optional for older recordings)
           <input type="date" name="callDate" disabled={!!busy} className={inputClass + " sm:max-w-56"} />
-          <span className="block font-normal text-muted">Use the call date from Housecall Pro to resolve “tomorrow”.</span>
+          <span className="block font-normal text-muted">Defaults to today in Charlotte. Enter the original call date for an older recording.</span>
         </label>
       </form>
       {showPaste && (
@@ -409,7 +411,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           </div>}
         </section>
       )}
-      <section className="rounded-xl border border-border bg-white p-4">
+      {showRecentDrafts && <section className="rounded-xl border border-border bg-white p-4">
         <h2 className="font-bold text-primary">Recent call drafts</h2>
         {!rows.length && <p className="mt-2 text-sm text-muted">No call drafts.</p>}
         <ul className="mt-2 divide-y divide-border">
@@ -429,7 +431,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
     </div>
   );
 }

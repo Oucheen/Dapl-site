@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import {
-  audioTypes, drafts, extractRecording, maxAudioBytes, objectPath,
+  audioTypes, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
   parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
 import { estimateVisitTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, scheduleConflicts, visitTimes } from "@/lib/housecall-voice-dispatch";
@@ -87,13 +87,13 @@ export async function POST(request: Request) {
       if (!type || !Number.isInteger(input.size) || input.size < 1 || input.size > maxAudioBytes) {
         throw new Error("Choose an MP3, M4A, MP4, WAV, WebM or OGG recording up to 24 MB.");
       }
-      const callDate = readCallDate(input.callDate);
+      const callDate = readCallDate(input.callDate) || getCharlotteCallDate();
       const id = typeof input.fingerprint === "string" && /^[a-f0-9]{64}$/.test(input.fingerprint)
         ? recordingDraftId(input.fingerprint) : undefined;
       const [inserted] = await drafts(new URLSearchParams(id ? { on_conflict: "id" } : {}), "POST", {
         recording_name: name, audio_type: type, created_by: permissions.user.id,
         ...(id ? { id } : {}),
-        ...(callDate ? { fields: { callDate } } : {}),
+        fields: { callDate },
       }, id ? { ignoreDuplicateId: true } : undefined);
       const draft = inserted ?? await findDraft(id);
       if (draft.status !== "uploaded") return json({ draft, alreadyUploaded: true });
