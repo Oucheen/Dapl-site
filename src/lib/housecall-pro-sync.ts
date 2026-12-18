@@ -161,7 +161,7 @@ function parseJob(job: HcpJob): ParsedHcpJob | null {
     technician: getTechnician(job),
     status: /cancel|void|discard/i.test(rawStatus)
       ? "cancelled"
-      : /complete|paid/i.test(rawStatus)
+      : /complete|closed/i.test(rawStatus)
         ? "completed"
         : "active",
   };
@@ -172,7 +172,10 @@ function stageForJob(job: ParsedHcpJob, existing?: LeadRecord): PipelineStage {
   if (job.status === "cancelled") return "closed_no_repair";
 
   const current = existing?.pipeline_stage;
-  if (current && current !== "new_lead" && current !== "scheduled") return current;
+  if (["approved", "parts_ordered", "parts_received"].includes(current || "")) {
+    return "repair_scheduled";
+  }
+
   return job.date ? "scheduled" : current || "new_lead";
 }
 
@@ -235,7 +238,13 @@ export async function syncHousecallProJobs(): Promise<HousecallProSyncResult> {
       const phoneMatch = job.phone ? byPhone.get(normalizePhone(job.phone)) ?? [] : [];
       const existing = byJobId.get(job.id) ?? (phoneMatch.length === 1 && !phoneMatch[0].housecall_pro_job_id ? phoneMatch[0] : undefined);
       const stage = stageForJob(job, existing);
-      const status = job.status === "completed" ? "completed" : job.status === "cancelled" ? "cancelled" : existing?.status || "new";
+      const status = job.status === "completed"
+        ? "completed"
+        : job.status === "cancelled"
+          ? "cancelled"
+          : existing?.status === "completed" || existing?.status === "cancelled"
+            ? "new"
+            : existing?.status || "new";
 
       if (existing) {
         await updateSupabaseLead(existing.id, {

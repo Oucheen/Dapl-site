@@ -452,11 +452,7 @@ function getPipelineStageForHcpEvent(
     return "closed_no_repair" as const;
   }
 
-  if (
-    eventName === "job.completed" ||
-    eventName === "job.paid" ||
-    eventName === "invoice.paid"
-  ) {
+  if (eventName === "job.completed") {
     return "completed" as const;
   }
 
