@@ -271,11 +271,12 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
         if (action === "save") setNotice("Draft saved.");
       } catch (cause) {
         if (action === "approve") {
-          const current = (await request({ action: "open", id: draft.id })).draft;
+          const current = (await request({ action: "open", id: draft.id }).catch(() => undefined))?.draft;
           if (current) {
             setDraft(current);
             if (current.status !== "review") select(current);
-            else setFields({ ...fields, ...current.fields });
+            // A validation error leaves the saved revision unchanged. Keep the form edits.
+            else if (current.revision !== draft.revision) setFields({ ...fields, ...current.fields });
           }
         }
         throw cause;
