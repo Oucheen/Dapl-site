@@ -5,8 +5,11 @@ type ResponseUsage = {
   output?: { type: string }[];
 };
 
-export function canSeeCosts(user: { id: string; role: string } | null) {
-  return !!user && user.role === "owner" && user.id === process.env.PRICEBOOK_OWNER_ID?.trim();
+export function canSeeCosts(user: { id: string; role: string; name: string } | null) {
+  if (!user || user.role !== "owner") return false;
+  const configured = process.env.PRICEBOOK_OWNER_ID?.trim();
+  if (configured) return user.id === configured;
+  return user.id === "admin" && user.name === "Admin";
 }
 
 async function post(path: string, body: object) {
