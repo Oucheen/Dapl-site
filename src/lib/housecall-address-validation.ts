@@ -3,14 +3,22 @@ import type { Fields } from "@/lib/housecall-voice";
 type AddressFields = Pick<Fields, "address" | "street" | "unit" | "city" | "state" | "zip">;
 
 export type CallAddressValidation =
-  | { status: "verified"; original: string }
+  | { status: "verified"; original: string; normalized?: AddressFields }
   | { status: "choose"; original: string; suggestion: AddressFields; suggestionVerified: boolean }
-  | { status: "review"; message: string };
+  | { status: "review"; message: string; original?: string };
 
-export function callAddressLabel(fields: Partial<AddressFields>) {
-  return fields.street && fields.city && fields.state
-    ? [fields.street, fields.unit, fields.city, fields.state, fields.zip].filter(Boolean).join(", ")
-    : fields.address?.trim() || [fields.street, fields.unit, fields.city, fields.state, fields.zip].filter(Boolean).join(", ");
+function structuredAddress(fields: Partial<AddressFields>) {
+  return !!(fields.street && fields.city && fields.state &&
+    (/^\d/.test(fields.street) || !/^\d/.test(fields.address?.trim() ?? "")));
+}
+
+function callAddressLabel(fields: Partial<AddressFields>) {
+  if (structuredAddress(fields)) return [fields.street, fields.unit, fields.city, fields.state, fields.zip].filter(Boolean).join(", ");
+  const line = fields.address?.trim() || fields.street;
+  if (!line) return "";
+  const parts = line.toLowerCase().split(",").map((part) => part.trim());
+  return [line, ...[fields.city, fields.state, fields.zip].filter((part) =>
+    part && !parts.some((linePart) => linePart === part.toLowerCase() || linePart.split(/\s+/).includes(part.toLowerCase())))].join(", ");
 }
 
 export async function validateCallAddress(fields: Fields): Promise<CallAddressValidation> {
@@ -19,7 +27,7 @@ export async function validateCallAddress(fields: Fields): Promise<CallAddressVa
   const key = process.env.GOOGLE_MAPS_ADDRESS_VALIDATION_API_KEY?.trim();
   if (!key) throw new Error("Google Address Validation is not configured.");
 
-  const structured = !!(fields.street && fields.city && fields.state);
+  const structured = structuredAddress(fields);
   const response = await fetch("https://addressvalidation.googleapis.com/v1:validateAddress", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key },
@@ -65,15 +73,26 @@ export async function validateCallAddress(fields: Fields): Promise<CallAddressVa
   if (!verdict?.addressComplete || !["PREMISE", "SUB_PREMISE"].includes(verdict.validationGranularity ?? "") ||
       postal?.regionCode !== "US" || !suggestion.street || !suggestion.city || !suggestion.state || !suggestion.zip ||
       (fields.unit && !suggestion.unit)) {
-    return { status: "review", message: "Google could not verify the full address. Check the street number, unit and ZIP." };
+    return { status: "review", original, message: "Google could not verify the full address. Check the street number, unit and ZIP." };
   }
-  const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const hasZipExtension = /\b\d{5}-\d{4}\b/.test(original);
+  const words: Record<string, string> = {
+    east: "e", north: "n", west: "w", south: "s", street: "st", road: "rd",
+    avenue: "ave", drive: "dr", lane: "ln", place: "pl", court: "ct", boulevard: "blvd",
+    apartment: "unit", apt: "unit", suite: "unit", ste: "unit",
+  };
+  const normalize = (value: string) => {
+    const withoutCountry = value.toLowerCase().replace(/,?\s*(?:usa|united states)$/, "");
+    const postal = hasZipExtension ? withoutCountry : withoutCountry.replace(/\b(\d{5})-\d{4}\b/g, "$1");
+    return postal.replace(/#/g, " unit ").split(/[^a-z0-9]+/).filter(Boolean)
+      .map((word) => words[word] ?? word).join(" ");
+  };
   const differs = normalize(original) !== normalize(callAddressLabel(suggestion));
   if (verdict.hasUnconfirmedComponents && !differs) {
-    return { status: "review", message: "Google could not confirm every part of this address. Review it before booking." };
+    return { status: "review", original, message: "Google could not confirm every part of this address. Review it before booking." };
   }
-  if (!structured || differs || verdict.hasReplacedComponents || verdict.hasInferredComponents || verdict.hasSpellCorrectedComponents) {
+  if (differs || verdict.hasReplacedComponents || verdict.hasSpellCorrectedComponents) {
     return { status: "choose", original, suggestion, suggestionVerified: !verdict.hasUnconfirmedComponents };
   }
-  return { status: "verified", original };
+  return { status: "verified", original, ...(!structured && { normalized: suggestion }) };
 }

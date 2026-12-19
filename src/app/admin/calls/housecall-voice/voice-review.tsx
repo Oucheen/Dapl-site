@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { AddressMapPreview } from "@/components/admin/dispatch-map";
+import DispatchAddressInput from "./dispatch-address-input";
 import type { Draft, Fields } from "@/lib/housecall-voice";
 import type { HcpCustomer, HcpOption, TechnicianTravel } from "@/lib/housecall-voice-dispatch";
 import type { CallAddressValidation } from "@/lib/housecall-address-validation";
@@ -73,6 +74,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [travel, setTravel] = useState<TechnicianTravel[]>();
   const [showAddressMap, setShowAddressMap] = useState(false);
   const [addressValidation, setAddressValidation] = useState<CallAddressValidation | { status: "kept" }>();
+  const [addressSuggestionQuery, setAddressSuggestionQuery] = useState<string>();
   const [customers, setCustomers] = useState<HcpCustomer[]>();
   const [employees, setEmployees] = useState<HcpOption[]>();
   const [employeeError, setEmployeeError] = useState("");
@@ -129,6 +131,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     if (next.id !== draft?.id) {
       setNotifyCustomer(false);
       setAddressValidation(undefined);
+      setAddressSuggestionQuery(undefined);
       setShowAddressMap(false);
     }
     setDraft(next);
@@ -141,6 +144,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       .some((field) => Object.hasOwn(changed, field));
     if (addressChanged) {
       setAddressValidation(undefined);
+      setAddressSuggestionQuery(undefined);
       setShowAddressMap(false);
     }
     const customerDetailsChanged = prepareDraft &&
@@ -173,6 +177,22 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     }
   }
 
+  async function prepareRecordingDraft(processed: Draft) {
+    try {
+      const prepared = await request({
+        action: "prepare", id: processed.id, revision: processed.revision, includeTravel: showTravel,
+      });
+      select(prepared.draft);
+      setCustomers(prepared.customers);
+      setTravel(prepared.teamTravel);
+      showAddressResult(prepared.addressValidation);
+      setNotice("Draft ready for dispatcher review.");
+    } catch (cause) {
+      select((await request({ action: "open", id: processed.id })).draft);
+      throw cause;
+    }
+  }
+
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const uploadForm = event.currentTarget;
@@ -196,6 +216,10 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       if (setup.alreadyUploaded) {
         uploadForm.reset();
         setNotice("This recording already has a draft. Opened the existing record.");
+        if (prepareDraft && setup.draft.status === "review") {
+          const result = await request({ action: "validate-address", fields: setup.draft.fields });
+          showAddressResult(result.addressValidation);
+        }
         return;
       }
       if (!setup.uploadUrl) throw new Error("Upload could not be initialized.");
@@ -207,20 +231,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       uploadForm.reset();
       const processed = (await request({ action: "process", id: setup.draft.id, revision: setup.draft.revision })).draft;
       select(processed);
-      if (prepareDraft && processed) {
-        try {
-          const prepared = await request({
-            action: "prepare", id: processed.id, revision: processed.revision, includeTravel: showTravel,
-          });
-          select(prepared.draft);
-          setCustomers(prepared.customers);
-          setTravel(prepared.teamTravel);
-          setNotice("Draft ready for dispatcher review.");
-        } catch (cause) {
-          select((await request({ action: "open", id: processed.id })).draft);
-          throw cause;
-        }
-      }
+      if (prepareDraft && processed) await prepareRecordingDraft(processed);
     });
   }
 
@@ -256,6 +267,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
         select(data.draft);
         setTravel(data.teamTravel);
         if (data.customers) setCustomers(data.customers);
+        if (action === "process" && prepareDraft && data.draft) await prepareRecordingDraft(data.draft);
         if (action === "save") setNotice("Draft saved.");
       } catch (cause) {
         if (action === "approve") {
@@ -271,10 +283,19 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     });
   }
 
-  async function checkAddress() {
+  function showAddressResult(result?: CallAddressValidation) {
+    if (result?.status === "verified" && result.normalized) {
+      const normalized = result.normalized;
+      setFields((current) => ({ ...current, ...normalized }));
+    }
+    setAddressValidation(result);
+    setAddressSuggestionQuery(result?.status === "review" ? result.original : undefined);
+  }
+
+  async function checkAddress(addressFields = fields) {
     await run("Checking address…", async () => {
-      const result = await request({ action: "validate-address", fields });
-      setAddressValidation(result.addressValidation);
+      const result = await request({ action: "validate-address", fields: addressFields });
+      showAddressResult(result.addressValidation);
     });
   }
 
@@ -352,6 +373,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           {draft.status !== "uploaded" && (
             <fieldset disabled={!!busy || draft.status !== "review"} className="grid gap-3 sm:grid-cols-2">
               {editFields.map(({ key, label, type }) => {
+                if (key === "address" && isReview && prepareDraft) return null;
                 if (type === "time") {
                   const value = fields[key] ?? "";
                   return (
@@ -434,6 +456,12 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           {isReview && prepareDraft && (
             <fieldset disabled={!!busy} className="space-y-3 rounded-lg border border-border p-3">
               <legend className="px-1 text-sm font-bold">Housecall Pro customer</legend>
+              <DispatchAddressInput key={draft.id} className={inputClass} apiKey={mapsApiKey}
+                value={fields.address ?? ""} retryQuery={addressSuggestionQuery}
+                onChange={(address) => change({ address })} onSelect={(address) => {
+                  change(address);
+                  void checkAddress({ ...fields, ...address });
+                }} />
               {customers && customers.length > 1 ? (
                 <label className="block text-sm font-bold">Choose the matching customer
                   <select className={inputClass} value={fields.customerId ?? ""}
@@ -564,7 +592,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           {draft.status === "review" && <div className="flex flex-wrap gap-2">
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
             {prepareDraft && <button type="button" className={buttonClass} disabled={!!busy || !mapAddress}
-              onClick={checkAddress}>Check address</button>}
+              onClick={() => void checkAddress()}>Check address</button>}
             {mapAddress && <button type="button" className={buttonClass} aria-expanded={showAddressMap}
               aria-controls={showAddressMap ? "call-address-map" : undefined} onClick={() => setShowAddressMap((open) => !open)}>
               {showAddressMap ? "Hide address map" : "View address on map"}

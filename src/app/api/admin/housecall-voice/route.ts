@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
-import { validateCallAddress } from "@/lib/housecall-address-validation";
+import { validateCallAddress, type CallAddressValidation } from "@/lib/housecall-address-validation";
 import {
   audioTypes, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
   parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
@@ -122,6 +122,10 @@ export async function POST(request: Request) {
     if (input.action === "prepare") {
       if (draft.audio_type === "text/plain") throw new Error("Select an uploaded recording.");
       const fields = readFields(draft.fields);
+      const verification = await validateCallAddress(fields).catch((error: unknown): CallAddressValidation => ({
+        status: "review", message: error instanceof Error ? error.message : "Address verification is unavailable.",
+      }));
+      if (verification.status === "verified" && verification.normalized) Object.assign(fields, verification.normalized);
       let travel: TechnicianTravel[] | undefined;
       let customers: HcpCustomer[] | undefined;
       fields.intakeReview = "";
@@ -146,7 +150,11 @@ export async function POST(request: Request) {
         if (error instanceof CallCustomerChoiceRequired) customers = error.customers;
         fields.intakeReview = error instanceof Error ? error.message : "Review the draft before creating a job.";
       }
-      return json({ draft: await updateDraft(draft, { fields, conflicts: null }), travel: travel?.[0]?.estimate, teamTravel: travel, customers });
+      return json({
+        draft: await updateDraft(draft, { fields, conflicts: null }),
+        addressValidation: verification,
+        travel: travel?.[0]?.estimate, teamTravel: travel, customers,
+      });
     }
 
     const fields = readFields(input.fields);

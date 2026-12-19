@@ -115,7 +115,7 @@ function getMarkerIcon(job: DispatchMapJob, index: number) {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
-function loadGoogleMaps(apiKey: string) {
+export function loadGoogleMaps(apiKey: string) {
   return new Promise<void>((resolve, reject) => {
     if (window.google?.maps) {
       resolve();
