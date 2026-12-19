@@ -18,7 +18,7 @@ export default async function HousecallVoicePage({
       <div className="mx-auto max-w-5xl">
         <Link href="/admin/calls" className="text-sm font-bold text-primary">← Calls</Link>
         <h1 className="mt-3 text-3xl font-black text-primary">Housecall Pro call review</h1>
-        <VoiceReview initialDraftId={draftId} />
+        <VoiceReview initialDraftId={draftId} mapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim()} />
       </div>
     </main>
   );

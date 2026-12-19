@@ -436,7 +436,8 @@ export default async function DispatchPage({
             allowedZipCodes={allowedZipCodes}
             zipCodesReady={zipCodesReady}
             jobs={mapJobs}
-            toolbarAction={permissions.canReviewCallIntake ? <CallRecordingDialog /> : undefined}
+            toolbarAction={permissions.canReviewCallIntake
+              ? <CallRecordingDialog mapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim()} /> : undefined}
           />
         </div>
 

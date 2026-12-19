@@ -35,7 +35,7 @@ type GoogleMapInstance = {
   setCenter: (center: { lat: number; lng: number }) => void;
   setZoom: (zoom: number) => void;
 };
-type GoogleMarker = { addListener: (event: string, callback: () => void) => void };
+type GoogleMarker = { addListener: (event: string, callback: () => void) => void; setMap: (map: GoogleMapInstance | null) => void };
 type GoogleInfoWindow = { open: (options: { map: GoogleMapInstance; anchor: GoogleMarker }) => void; setContent: (content: string) => void };
 type GoogleGeocoder = {
   geocode: (
@@ -139,6 +139,58 @@ function loadGoogleMaps(apiKey: string) {
     script.onerror = () => reject(new Error("Google Maps failed to load."));
     document.head.appendChild(script);
   });
+}
+
+export function AddressMapPreview({ address, apiKey }: { address: string; apiKey?: string }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"loading" | "ready" | "no-result" | "unavailable">("loading");
+
+  useEffect(() => {
+    panelRef.current?.scrollIntoView({ block: "nearest" });
+    if (!apiKey) return;
+    let cancelled = false;
+    let marker: GoogleMarker | undefined;
+
+    loadGoogleMaps(apiKey).then(() => {
+      const maps = window.google?.maps;
+      if (cancelled || !maps) return;
+      new maps.Geocoder().geocode({ address }, (results, status) => {
+        if (cancelled || !mapRef.current) return;
+        const location = results?.[0]?.geometry.location;
+        if (status !== "OK" || !location) {
+          setState(status === "ZERO_RESULTS" ? "no-result" : "unavailable");
+          return;
+        }
+        const map = new maps.Map(mapRef.current, {
+          center: location, zoom: 17, mapTypeControl: false, streetViewControl: false,
+          fullscreenControl: false, gestureHandling: "cooperative",
+        });
+        marker = new maps.Marker({ map, position: location, title: address });
+        setState("ready");
+      });
+    }).catch(() => {
+      if (!cancelled) setState("unavailable");
+    });
+
+    return () => {
+      cancelled = true;
+      marker?.setMap(null);
+    };
+  }, [address, apiKey]);
+
+  const status = !apiKey || state === "unavailable" ? "Map preview is unavailable." :
+    state === "no-result" ? "Google Maps could not locate this address." :
+    state === "loading" ? "Loading address preview…" : "";
+
+  return (
+    <div ref={panelRef} id="call-address-map" className="space-y-2 rounded-lg border border-border p-3">
+      <p className="text-sm font-bold">{address}</p>
+      {status && <p role="status" className="text-sm text-muted">{status}</p>}
+      <div ref={mapRef} hidden={!apiKey || state === "no-result" || state === "unavailable"}
+        aria-label="Service address on Google Maps" className="h-64 w-full rounded-lg bg-slate-100" />
+    </div>
+  );
 }
 
 export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, maxMarkersPerTechnician, allowedZipCodes, zipCodesReady, toolbarAction }: {

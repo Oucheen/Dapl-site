@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { AddressMapPreview } from "@/components/admin/dispatch-map";
 import type { Draft, Fields } from "@/lib/housecall-voice";
 import type { HcpCustomer, HcpOption, TechnicianTravel } from "@/lib/housecall-voice-dispatch";
 import type { CallAddressValidation } from "@/lib/housecall-address-validation";
@@ -60,8 +61,8 @@ const statuses: Record<Draft["status"], string> = {
   sending: "Awaiting HCP verification", created: "Job created",
 };
 
-export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false, compact = false }: {
-  initialDraftId?: string; showTravel?: boolean; prepareDraft?: boolean; compact?: boolean;
+export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false, compact = false, mapsApiKey }: {
+  initialDraftId?: string; showTravel?: boolean; prepareDraft?: boolean; compact?: boolean; mapsApiKey?: string;
 }) {
   const [rows, setRows] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>();
@@ -70,6 +71,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [travel, setTravel] = useState<TechnicianTravel[]>();
+  const [showAddressMap, setShowAddressMap] = useState(false);
   const [addressValidation, setAddressValidation] = useState<CallAddressValidation | { status: "kept" }>();
   const [customers, setCustomers] = useState<HcpCustomer[]>();
   const [employees, setEmployees] = useState<HcpOption[]>();
@@ -127,6 +129,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     if (next.id !== draft?.id) {
       setNotifyCustomer(false);
       setAddressValidation(undefined);
+      setShowAddressMap(false);
     }
     setDraft(next);
     setFields(next.fields);
@@ -136,7 +139,10 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   function change(changed: Partial<Fields>) {
     const addressChanged = (["address", "street", "unit", "city", "state", "zip"] as const)
       .some((field) => Object.hasOwn(changed, field));
-    if (addressChanged) setAddressValidation(undefined);
+    if (addressChanged) {
+      setAddressValidation(undefined);
+      setShowAddressMap(false);
+    }
     const customerDetailsChanged = prepareDraft &&
       (["customer", "phone", "address", "street", "unit", "city", "state", "zip"] as const)
         .some((field) => Object.hasOwn(changed, field));
@@ -559,15 +565,17 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
             {prepareDraft && <button type="button" className={buttonClass} disabled={!!busy || !mapAddress}
               onClick={checkAddress}>Check address</button>}
-            {mapAddress && <a className={buttonClass}
-              href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapAddress)}
-              target="_blank" rel="noreferrer">View address on map</a>}
+            {mapAddress && <button type="button" className={buttonClass} aria-expanded={showAddressMap}
+              aria-controls={showAddressMap ? "call-address-map" : undefined} onClick={() => setShowAddressMap((open) => !open)}>
+              {showAddressMap ? "Hide address map" : "View address on map"}
+            </button>}
             {showTravel && <button className={buttonClass} disabled={!!busy}
               onClick={() => act("check", "Estimating travel…")}>Estimate drive time</button>}
             <button className={primaryClass} disabled={!!busy || addressValidation?.status === "choose"} onClick={() => act("approve", "Creating job…")}>
               Approve and create job
             </button>
           </div>}
+          {isReview && showAddressMap && mapAddress && <AddressMapPreview key={mapAddress} address={mapAddress} apiKey={mapsApiKey} />}
         </section>
       )}
       {!compact && <section className="rounded-xl border border-border bg-white p-4">

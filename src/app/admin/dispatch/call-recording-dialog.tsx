@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import VoiceReview from "@/app/admin/calls/housecall-voice/voice-review";
 
-export default function CallRecordingDialog() {
+export default function CallRecordingDialog({ mapsApiKey }: { mapsApiKey?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [hasOpened, setHasOpened] = useState(false);
 
@@ -25,7 +25,7 @@ export default function CallRecordingDialog() {
             Close
           </button>
         </div>
-        {hasOpened && <VoiceReview showTravel prepareDraft compact />}
+        {hasOpened && <VoiceReview showTravel prepareDraft compact mapsApiKey={mapsApiKey} />}
       </dialog>
     </>
   );
