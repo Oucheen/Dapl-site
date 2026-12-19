@@ -29,6 +29,27 @@ function error(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
 
+async function providerError(response: Response, model: string) {
+  const body = await response.json().catch(() => null);
+  const safe = (value: unknown) =>
+    typeof value === "string" && /^[a-zA-Z0-9_.[\]-]{1,60}$/.test(value) ? value : "";
+  const code = safe(body?.error?.code);
+  const param = safe(body?.error?.param);
+  const status = response.status;
+  console.error("Pricebook search failed", {
+    model, status, code, param, requestId: response.headers.get("x-request-id"),
+  });
+  const detail = [status, code, param].filter(Boolean).join(" · ");
+  let message = "Market search is temporarily unavailable. Try again later.";
+  if (status === 401) message = "OpenAI rejected the API key. Check OPENAI_API_KEY in Production.";
+  else if (status === 404 || code === "model_not_found") message = "OpenAI model unavailable. Check OPENAI_PRICEBOOK_MODEL and project access.";
+  else if (status === 403) message = "OpenAI denied access. Check the API project's permissions.";
+  else if (code === "insufficient_quota") message = "OpenAI quota exhausted. Check project billing.";
+  else if (status === 429) message = "OpenAI rate limit reached. Try again shortly.";
+  else if (status === 400 || status === 422) message = "OpenAI rejected the market search parameters.";
+  return error(message + " (" + detail + ")", 502);
+}
+
 export async function POST(request: Request) {
   const { user } = await getCurrentAdminPermissions();
   if (!user) return error("Sign in to check market prices.", 401);
@@ -42,19 +63,21 @@ export async function POST(request: Request) {
     return error("Select an appliance and describe the problem without contact information.", 400);
   }
 
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.OPENAI_API_KEY?.trim();
   if (!key) return error("Market search is not configured on this server.", 503);
   const now = Date.now();
   if ((requests.get(user.id) ?? 0) > now) return error("Wait a few seconds before searching again.", 429);
   requests.set(user.id, now + 10000);
 
+  const configured = process.env.OPENAI_PRICEBOOK_MODEL?.trim();
+  const model = !configured || /^gpt-5-mini(-2025-08-07)?$/.test(configured) ? "gpt-6-luna" : configured;
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       signal: AbortSignal.timeout(50000),
       body: JSON.stringify({
-        model: process.env.OPENAI_PRICEBOOK_MODEL || "gpt-5-mini",
+        model,
         store: false,
         reasoning: { effort: "low" },
         tools: [{ type: "web_search", user_location: { type: "approximate", country: "US", region: "North Carolina", city } }],
@@ -71,10 +94,7 @@ export async function POST(request: Request) {
         input: JSON.stringify({ city, device, brand, issue }),
       }),
     });
-    if (!response.ok) {
-      console.error("Pricebook market request failed", response.status, response.headers.get("x-request-id"));
-      return error(response.status === 429 ? "Search limit reached. Check API quota or try later." : "Market search unavailable. Check the API configuration.", 502);
-    }
+    if (!response.ok) return providerError(response, model);
     const result = await response.json();
     if (result.status !== "completed") return error("Search incomplete. Try a more specific repair.", 502);
     return Response.json(marketReport(result.output), { headers: { "Cache-Control": "private, no-store" } });
