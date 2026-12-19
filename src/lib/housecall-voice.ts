@@ -148,31 +148,6 @@ export async function updateDraft(draft: Draft, changes: object) {
   return updated;
 }
 
-export async function reserveCallBooking(draft: Draft, fields: Fields, approvedBy: string) {
-  const { url, headers } = storageConfig();
-  const response = await fetch(url + "/rest/v1/rpc/reserve_housecall_voice_booking", {
-    method: "POST", headers: { ...headers, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      draft_id: draft.id, draft_revision: draft.revision, next_revision: randomUUID(),
-      draft_fields: fields, dispatcher_id: approvedBy, visit_date: fields.date,
-    }),
-    cache: "no-store",
-  });
-  // During rollout only a missing RPC can use the existing single-technician reservation.
-  if (response.status === 404 && !fields.additionalTechnicians?.length &&
-      (await response.json().catch(() => null))?.code === "PGRST202") {
-    return updateDraft(draft, {
-      fields, status: "sending", approved_by: approvedBy,
-      booking_employee: fields.employeeId, booking_date: fields.date,
-    });
-  }
-  if (response.status === 409) throw new Error("Another call draft for a selected technician and date is awaiting Housecall Pro verification.");
-  if (!response.ok) throw new Error("Could not secure the booking. Check the Housecall Voice technician booking migration.");
-  const [pending] = await response.json() as Draft[];
-  if (!pending) throw new Error("Another dispatcher updated this draft. Reload it and try again.");
-  return pending;
-}
-
 export async function recording(draft: Draft, range?: string | null) {
   const { url, headers } = storageConfig();
   return fetch(url + "/storage/v1/object/authenticated/" + objectPath(draft), {

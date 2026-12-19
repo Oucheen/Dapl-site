@@ -18,11 +18,13 @@ Open **Dispatch → Upload call recording** to upload and review a draft in the 
 
 Review the transcript and correct the draft. Select the Housecall Pro employee and verify the technician's DAPL name. Search for the customer by phone or name and select the service address. If needed, select the option to create a new customer or service address on approval.
 
-**Check availability** saves the draft and shows overlaps with DAPL invoice bookings, DAPL manual dispatch jobs and scheduled Housecall Pro jobs. Enter times in Eastern time. A DAPL booking with an exact start and no end or service window occupies two hours for this check. The check also flags DAPL bookings with unspecified times.
+Enter visit times in Eastern time. Use **Check address** to validate the service address. Dispatch shows a green check for a verified address and asks the dispatcher to choose when Google suggests a correction. Use **View address on map** to inspect the address in Google Maps.
 
-In Dispatch, the availability check also estimates drive time from the technician's preceding job on the same date. It uses the previous job's scheduled end and compares the estimated arrival with both ends of the proposed window. To enable routing, enable [Google Maps Routes API](https://developers.google.com/maps/documentation/routes/cloud-setup) in a Google Cloud project with billing and set the server-side `GOOGLE_MAPS_ROUTES_API_KEY` in Vercel Production. Redeploy after adding the variable.
+Enable [Google Address Validation API](https://developers.google.com/maps/documentation/address-validation/cloud-setup) and set the server-side `GOOGLE_MAPS_ADDRESS_VALIDATION_API_KEY` in Vercel Production to enable **Check address**.
 
-**Approve and create job** checks availability again. If the technician can handle the listed overlapping jobs, use **Confirm overlaps and create job**. DAPL asks for another confirmation if a new overlap appears and saves the confirmed overlaps with the returned Job ID. If Housecall Pro leaves an external write unconfirmed, DAPL locks the draft and shows **Awaiting HCP verification**. Verify the customer, address and Job in Housecall Pro before a database administrator reconciles the draft and releases the lock.
+In Dispatch, **Estimate drive time** saves the draft and estimates each selected technician's drive from their preceding job on the same date. It uses the previous job's scheduled end and compares the estimated arrival with both ends of the proposed window. To enable routing, enable [Google Maps Routes API](https://developers.google.com/maps/documentation/routes/cloud-setup) in a Google Cloud project with billing and set the server-side `GOOGLE_MAPS_ROUTES_API_KEY` in Vercel Production. Redeploy after adding the variable.
+
+**Approve and create job** submits the visit to Housecall Pro. If Housecall Pro leaves an external write unconfirmed, DAPL locks the draft and shows **Awaiting HCP verification**. Verify the customer, address and Job in Housecall Pro before a database administrator reconciles the draft and releases the lock.
 
 ## HCP Voice recording access
 

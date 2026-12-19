@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Draft, Fields } from "@/lib/housecall-voice";
 import type { HcpCustomer, HcpOption, TechnicianTravel } from "@/lib/housecall-voice-dispatch";
+import type { CallAddressValidation } from "@/lib/housecall-address-validation";
 
 const endpoint = "/api/admin/housecall-voice";
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm";
@@ -39,9 +40,10 @@ const addressFields = [
 ] as const;
 
 type Result = {
-  drafts?: Draft[]; draft?: Draft; uploadUrl?: string; type?: string; conflicts?: string[];
+  drafts?: Draft[]; draft?: Draft; uploadUrl?: string; type?: string;
   customers?: HcpCustomer[]; employees?: HcpOption[]; teamTravel?: TechnicianTravel[]; error?: string;
   alreadyUploaded?: boolean; retryUpload?: boolean;
+  addressValidation?: CallAddressValidation;
 };
 
 async function request(body?: object): Promise<Result> {
@@ -67,8 +69,8 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [conflicts, setConflicts] = useState<string[]>();
   const [travel, setTravel] = useState<TechnicianTravel[]>();
+  const [addressValidation, setAddressValidation] = useState<CallAddressValidation | { status: "kept" }>();
   const [customers, setCustomers] = useState<HcpCustomer[]>();
   const [employees, setEmployees] = useState<HcpOption[]>();
   const [employeeError, setEmployeeError] = useState("");
@@ -79,6 +81,9 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [showPaste, setShowPaste] = useState(false);
   const [pastedText, setPastedText] = useState("");
   const isReview = draft?.status === "review";
+  const mapAddress = fields.street && fields.city && fields.state
+    ? [fields.street, fields.unit, fields.city, fields.state, fields.zip].filter(Boolean).join(", ")
+    : fields.address?.trim();
   const technicians = fields.employeeId
     ? [{ employeeId: fields.employeeId, technician: fields.technician || fields.employeeId }, ...(fields.additionalTechnicians ?? [])]
     : [];
@@ -96,7 +101,6 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       if (!initial || cancelled) return;
       setDraft(initial);
       setFields(initial.fields);
-      setConflicts(initial.conflicts ?? undefined);
     }).catch((cause: Error) => {
       if (!cancelled) setError(cause.message);
     });
@@ -120,23 +124,29 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
 
   function select(next?: Draft) {
     if (!next) return;
-    if (next.id !== draft?.id) setNotifyCustomer(false);
+    if (next.id !== draft?.id) {
+      setNotifyCustomer(false);
+      setAddressValidation(undefined);
+    }
     setDraft(next);
     setFields(next.fields);
-    setConflicts(next.conflicts ?? undefined);
     setTravel(undefined);
   }
 
   function change(changed: Partial<Fields>) {
+    const addressChanged = (["address", "street", "unit", "city", "state", "zip"] as const)
+      .some((field) => Object.hasOwn(changed, field));
+    if (addressChanged) setAddressValidation(undefined);
     const customerDetailsChanged = prepareDraft &&
       (["customer", "phone", "address", "street", "unit", "city", "state", "zip"] as const)
         .some((field) => Object.hasOwn(changed, field));
     if (customerDetailsChanged) setCustomers(undefined);
     setFields({
       ...fields, ...changed,
+      ...(prepareDraft && Object.hasOwn(changed, "address") && !Object.hasOwn(changed, "street") &&
+        { street: "", unit: "", city: "", state: "", zip: "" }),
       ...(customerDetailsChanged && { customerId: "", addressId: "", intakeReview: "" }),
     });
-    setConflicts(undefined);
     setTravel(undefined);
     setNotice("");
   }
@@ -219,17 +229,17 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       select(created);
       setShowPaste(false);
       setPastedText("");
-      setNotice("Draft created. Review the details before checking availability.");
+      setNotice("Draft created. Review the details before approval.");
     });
   }
 
-  async function act(action: string, label: string, confirmOverlap = false) {
+  async function act(action: string, label: string) {
     if (!draft) return;
     setTravel(undefined);
     await run(label, async () => {
       try {
         const data = await request({
-          action, fields, newCustomer, newAddress, confirmOverlap,
+          action, fields, newCustomer, newAddress,
           ...(prepareDraft && action === "approve" ? { notifyCustomer } : {}),
           ...(prepareDraft && action === "approve" ? {
             resolveCustomer: true,
@@ -252,6 +262,13 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
         }
         throw cause;
       }
+    });
+  }
+
+  async function checkAddress() {
+    await run("Checking address…", async () => {
+      const result = await request({ action: "validate-address", fields });
+      setAddressValidation(result.addressValidation);
     });
   }
 
@@ -435,6 +452,41 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               </div>}
             </fieldset>
           )}
+          {isReview && prepareDraft && addressValidation && (
+            <div role="status" className="space-y-2 rounded-lg border border-border p-3 text-sm">
+              {addressValidation.status === "verified" && (
+                <p className="font-bold text-green-800"><span aria-hidden="true">✓ </span>Address verified by Google</p>
+              )}
+              {addressValidation.status === "kept" && <p>Entered address selected by dispatcher.</p>}
+              {addressValidation.status === "review" && <p className="text-amber-900">{addressValidation.message}</p>}
+              {addressValidation.status === "choose" && (() => {
+                const { original, suggestion, suggestionVerified } = addressValidation;
+                return (
+                  <>
+                    <p className="font-bold">Choose the service address before approval</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="space-y-2 rounded-lg bg-slate-50 p-3">
+                        <p className="font-bold">Entered address</p>
+                        <p>{original}</p>
+                        <button className={buttonClass} type="button" disabled={!!busy}
+                          onClick={() => setAddressValidation({ status: "kept" })}>Keep entered address</button>
+                      </div>
+                      <div className="space-y-2 rounded-lg bg-slate-50 p-3">
+                        <p className="font-bold">Google suggestion</p>
+                        <p>{suggestion.address || [suggestion.street, suggestion.unit, suggestion.city, suggestion.state, suggestion.zip].filter(Boolean).join(", ")}</p>
+                        <button className={buttonClass} type="button" disabled={!!busy} onClick={() => {
+                          change(suggestion);
+                          setAddressValidation(suggestionVerified
+                            ? { status: "verified", original: suggestion.address }
+                            : { status: "review", message: "Google suggestion selected. Review the address before approval." });
+                        }}>Use Google address</button>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          )}
           {isReview && !prepareDraft && (
             <fieldset disabled={!!busy} className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-2">
               <legend className="px-1 text-sm font-bold">Housecall Pro records</legend>
@@ -480,20 +532,6 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                 </div>}
             </fieldset>
           )}
-          {conflicts && (
-            <div role="status" className={conflicts.length ? "rounded-lg bg-amber-50 p-3 text-sm text-amber-900" : "rounded-lg bg-green-50 p-3 text-sm text-green-900"}>
-              {conflicts.length ? (
-                <>
-                  <p className="font-bold">
-                    {draft.status === "created" ? "Overlaps confirmed at approval" :
-                      draft.status === "sending" ? "Overlaps recorded before sending" :
-                      "Schedule overlaps. Review the jobs below before approving."}
-                  </p>
-                  <ul className="list-disc pl-5">{conflicts.map((conflict, index) => <li key={index}>{conflict}</li>)}</ul>
-                </>
-              ) : "No overlapping jobs found."}
-            </div>
-          )}
           {travel?.map(({ employeeId, technician, estimate }) => (
             <div key={employeeId} role="status" className="space-y-1 rounded-lg border border-border bg-slate-50 p-3 text-sm">
               <p className="font-bold">{technician} · Drive and arrival estimate</p>
@@ -519,17 +557,16 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           )}
           {draft.status === "review" && <div className="flex flex-wrap gap-2">
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
-            <button className={buttonClass} disabled={!!busy} onClick={() => act("check", "Checking schedules…")}>Check availability</button>
-            {conflicts?.length ? (
-              <button className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
-                disabled={!!busy} onClick={() => act("approve", "Rechecking confirmed overlaps and creating job…", true)}>
-                Confirm overlaps and create job
-              </button>
-            ) : (
-              <button className={primaryClass} disabled={!!busy} onClick={() => act("approve", "Checking schedules and creating job…")}>
-                Approve and create job
-              </button>
-            )}
+            {prepareDraft && <button type="button" className={buttonClass} disabled={!!busy || !mapAddress}
+              onClick={checkAddress}>Check address</button>}
+            {mapAddress && <a className={buttonClass}
+              href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapAddress)}
+              target="_blank" rel="noreferrer">View address on map</a>}
+            {showTravel && <button className={buttonClass} disabled={!!busy}
+              onClick={() => act("check", "Estimating travel…")}>Estimate drive time</button>}
+            <button className={primaryClass} disabled={!!busy || addressValidation?.status === "choose"} onClick={() => act("approve", "Creating job…")}>
+              Approve and create job
+            </button>
           </div>}
         </section>
       )}

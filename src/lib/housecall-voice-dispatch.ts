@@ -169,66 +169,6 @@ export function assignedCallTechnicians(fields: Fields) {
   return [{ employeeId: fields.employeeId, technician: fields.technician }, ...(fields.additionalTechnicians ?? [])];
 }
 
-export async function scheduleConflicts(fields: Fields, times: ReturnType<typeof visitTimes>) {
-  const technicians = assignedCallTechnicians(fields);
-  const schedules = await Promise.all(technicians.map(async (technician) => {
-    const conflicts = await technicianConflicts({ ...fields, ...technician }, times);
-    return technicians.length > 1 ? conflicts.map((conflict) => technician.technician + " · " + conflict) : conflicts;
-  }));
-  return schedules.flat();
-}
-
-async function technicianConflicts(fields: Fields, times: ReturnType<typeof visitTimes>) {
-  const sameTech = (name?: string | null) => name?.trim().toLowerCase() === fields.technician.toLowerCase();
-  const overlaps = (start: number, end: number) => start < times.end && end > times.start;
-  const [invoices, manualJobs] = await Promise.all([
-    listInvoices(1000, fields.date),
-    listManualDispatchJobs(1000, fields.date),
-  ]);
-  if (invoices.length === 1000 || manualJobs.length === 1000) throw new Error("CRM schedule exceeds the conflict check limit.");
-  const conflicts: string[] = [];
-  for (const invoice of invoices) {
-    if (!sameTech(invoice.assigned_technician)) continue;
-    if (invoice.status === "void" || ["canceled", "reschedule", "completed"].includes(invoice.job_status ?? "")) continue;
-    const [from, to] = (invoice.service_window ?? "").split(/\s+-\s+/).map(minutes);
-    const exact = minutes(invoice.service_time ?? "");
-    // Exact starts have no duration in the CRM. Use the calendar window when available.
-    if (Number.isFinite(from) && Number.isFinite(to) ? overlaps(from, to) :
-        !Number.isFinite(exact) || overlaps(exact, exact + 120)) {
-      conflicts.push("DAPL invoice " + invoice.invoice_number + " · " + (invoice.service_window || invoice.service_time || "time unspecified"));
-    }
-  }
-  for (const job of manualJobs) {
-    if (!sameTech(job.assigned_technician)) continue;
-    const start = (Date.parse(job.scheduled_start) - Date.parse(times.startIso)) / 60_000 + times.start;
-    const end = (Date.parse(job.scheduled_end ?? "") - Date.parse(times.startIso)) / 60_000 + times.start;
-    if (!Number.isFinite(start) || overlaps(start, Number.isFinite(end) ? end : start + 120)) {
-      conflicts.push("DAPL " + job.name + " · " + job.scheduled_start + (job.scheduled_end ? "–" + job.scheduled_end : ""));
-    }
-  }
-  for (let page = 1; page <= 20; page++) {
-    const query = new URLSearchParams({
-      "employee_ids[]": fields.employeeId, scheduled_start_max: times.endIso,
-      scheduled_end_min: times.startIso, page: String(page), page_size: "100",
-    });
-    const response = await hcpRequest("/jobs?" + query);
-    if (!response.ok) throw new Error("Could not verify the technician’s Housecall Pro jobs.");
-    const result = await response.json();
-    if (!Array.isArray(result.jobs)) throw new Error("Unexpected Housecall Pro schedule response.");
-    for (const job of result.jobs) {
-      if (job.deleted_at || /cancel|complete/i.test(job.work_status ?? "")) continue;
-      const start = Date.parse(job.schedule?.scheduled_start ?? "");
-      const end = Date.parse(job.schedule?.scheduled_end ?? "");
-      if (start < Date.parse(times.endIso) && end > Date.parse(times.startIso)) {
-        const format = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", timeStyle: "short" });
-        conflicts.push("Housecall Pro Job " + (job.invoice_number || job.id) + " · " + format.format(start) + "–" + format.format(end));
-      }
-    }
-    if (result.jobs.length < 100 || page >= result.total_pages) return conflicts;
-  }
-  throw new Error("Housecall Pro schedule exceeds the conflict check limit.");
-}
-
 export type TravelEstimate =
   | { unavailable: string }
   | { from: string; departure: string; arrival: string; minutes: number; timing: "by-start" | "within-window" | "after-window" };

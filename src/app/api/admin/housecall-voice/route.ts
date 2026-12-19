@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
+import { validateCallAddress } from "@/lib/housecall-address-validation";
 import {
   audioTypes, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
-  parsePastedCall, readCallDate, readFields, recording, reserveCallBooking, storageConfig, updateDraft,
+  parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
-import { assignedCallTechnicians, CallCustomerChoiceRequired, estimateTechnicianTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, scheduleConflicts, visitTimes, type HcpCustomer, type TechnicianTravel } from "@/lib/housecall-voice-dispatch";
+import { assignedCallTechnicians, CallCustomerChoiceRequired, estimateTechnicianTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, visitTimes, type HcpCustomer, type TechnicianTravel } from "@/lib/housecall-voice-dispatch";
 
 export const maxDuration = 180;
 
@@ -66,6 +67,9 @@ export async function POST(request: Request) {
 
   try {
     const input = await request.json();
+    if (input.action === "validate-address") {
+      return json({ addressValidation: await validateCallAddress(readFields(input.fields)) });
+    }
     if (input.action === "employees") return json({ employees: await listHcpEmployees() });
     if (input.action === "customers") {
       const search = typeof input.search === "string" ? input.search.trim().slice(0, 150) : "";
@@ -118,7 +122,6 @@ export async function POST(request: Request) {
     if (input.action === "prepare") {
       if (draft.audio_type === "text/plain") throw new Error("Select an uploaded recording.");
       const fields = readFields(draft.fields);
-      let conflicts: string[] | null = null;
       let travel: TechnicianTravel[] | undefined;
       let customers: HcpCustomer[] | undefined;
       fields.intakeReview = "";
@@ -138,15 +141,12 @@ export async function POST(request: Request) {
         if (Date.parse(times.startIso) <= Date.now()) {
           throw new Error("This visit is in the past. Confirm a new schedule.");
         }
-        [conflicts, travel] = await Promise.all([
-          scheduleConflicts(fields, times),
-          input.includeTravel === true ? estimateTechnicianTravel(fields, times) : undefined,
-        ]);
+        if (input.includeTravel === true) travel = await estimateTechnicianTravel(fields, times);
       } catch (error) {
         if (error instanceof CallCustomerChoiceRequired) customers = error.customers;
         fields.intakeReview = error instanceof Error ? error.message : "Review the draft before creating a job.";
       }
-      return json({ draft: await updateDraft(draft, { fields, conflicts }), travel: travel?.[0]?.estimate, teamTravel: travel, customers });
+      return json({ draft: await updateDraft(draft, { fields, conflicts: null }), travel: travel?.[0]?.estimate, teamTravel: travel, customers });
     }
 
     const fields = readFields(input.fields);
@@ -171,11 +171,8 @@ export async function POST(request: Request) {
     }
     const times = visitTimes(fields);
     if (input.action === "check") {
-      const [conflicts, travel] = await Promise.all([
-        scheduleConflicts(fields, times),
-        input.includeTravel === true ? estimateTechnicianTravel(fields, times) : undefined,
-      ]);
-      return json({ draft: await updateDraft(draft, { fields, conflicts }), conflicts, travel: travel?.[0]?.estimate, teamTravel: travel });
+      const travel = input.includeTravel === true ? await estimateTechnicianTravel(fields, times) : undefined;
+      return json({ draft: await updateDraft(draft, { fields, conflicts: null }), travel: travel?.[0]?.estimate, teamTravel: travel });
     }
     if (!fields.customerId && ((!resolveCustomer && input.newCustomer !== true) || !fields.customer || !fields.phone)) {
       throw new Error("Select an existing customer or confirm creation of a customer with a name and phone number.");
@@ -185,24 +182,12 @@ export async function POST(request: Request) {
       throw new Error("Select a service address or confirm creation of a service address with street, city, state and ZIP.");
     }
     const technicians = assignedCallTechnicians(fields);
-    let pending = await reserveCallBooking(draft, fields, permissions.user.id);
+    // The revision locks this draft while the Housecall Pro writes are in flight.
+    let pending = await updateDraft(draft, {
+      fields, status: "sending", approved_by: permissions.user.id,
+      booking_employee: null, booking_date: fields.date, conflicts: null,
+    });
     const restoreReview = () => updateDraft(pending, { status: "review" });
-    let conflicts: string[];
-    try {
-      conflicts = await scheduleConflicts(fields, times);
-    } catch (error) {
-      await restoreReview();
-      throw error;
-    }
-    const sameVisit = (["date", "start", "end", "technician", "employeeId"] as const)
-      .every((field) => draft.fields[field] === fields[field]) &&
-      JSON.stringify(draft.fields.additionalTechnicians ?? []) === JSON.stringify(fields.additionalTechnicians ?? []);
-    const confirmedConflicts = new Set(input.confirmOverlap === true && sameVisit ? draft.conflicts : []);
-    if (conflicts.some((conflict) => !confirmedConflicts.has(conflict))) {
-      return json({ draft: await updateDraft(pending, { status: "review", conflicts }), conflicts });
-    }
-    // Preserve the checked overlaps if an external write succeeds or its result is uncertain.
-    pending = await updateDraft(pending, { conflicts });
     if (!fields.customerId) {
       const [firstName, ...lastName] = fields.customer.split(/\s+/);
       fields.customerId = await readHcpWrite(await hcpRequest("/customers", {
