@@ -3,13 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { PricebookEntry } from "@/lib/pricebook";
 import { PricebookSearch } from "./pricebook-search";
+import { PricebookSpend } from "./market-price";
 
 export function CheckPrice() {
-  return <button type="button" onClick={() => window.dispatchEvent(new Event("dapl:prices"))}
+  return <>
+    <PricebookSpend compact />
+    <button type="button" onClick={() => window.dispatchEvent(new Event("dapl:prices"))}
     aria-haspopup="dialog" aria-keyshortcuts="Alt+P" title="Check Price (Alt+P)"
     className="rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground">
     Check Price
-  </button>;
+    </button>
+  </>;
 }
 
 export function DispatchPrices() {

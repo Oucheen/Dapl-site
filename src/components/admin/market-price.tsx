@@ -12,16 +12,43 @@ const dollars = (n: number) => "$" + n.toLocaleString("en-US");
 type Costs = { last?: number | null; today?: number; month?: number; missing?: number; unavailable?: boolean };
 const cost = (n?: number | null) => n == null ? "—" : "$" + n.toFixed(5);
 
-export function MarketPrice(props: Lookup) {
+export function PricebookSpend({ compact = false }: { compact?: boolean }) {
   const [costs, setCosts] = useState<Costs>();
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/admin/pricebook/market", { signal: controller.signal, cache: "no-store" })
-      .then(r => r.json()).then(data => setCosts(previous => previous ?? data.costs)).catch(() => {});
-    return () => controller.abort();
-  }, []);
-  return <>
-    {costs && <aside className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-primary">
+    let controller: AbortController | undefined;
+    function refresh() {
+      controller?.abort();
+      const { signal } = controller = new AbortController();
+      fetch("/api/admin/pricebook/market", { signal, cache: "no-store" })
+        .then(r => r.json()).then(data => {
+          if (!signal.aborted) setCosts(previous => data.costs && { ...data.costs, last: previous?.last });
+        }).catch(() => {});
+    }
+    function update(event: Event) {
+      controller?.abort();
+      setCosts((event as CustomEvent<Costs | undefined>).detail);
+    }
+    refresh();
+    window.addEventListener("dapl:pricebook-costs", update);
+    if (compact) window.addEventListener("focus", refresh);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("dapl:pricebook-costs", update);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [compact]);
+  if (!costs) return null;
+  if (compact) return <aside aria-label="Estimated Pricebook AI spend" title="Estimated Pricebook AI spend · Owner only · Eastern time"
+    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-teal-100 bg-teal-50 px-3 py-2 text-xs tabular-nums text-teal-950">
+    <b>AI spend · est.</b>
+    {costs.last !== undefined && <span>Last <b>{cost(costs.last)}</b></span>}
+    {costs.unavailable ? <span>Totals unavailable</span> : <>
+      <span>Today <b>{cost(costs.today)}</b></span>
+      <span>Month <b>{cost(costs.month)}</b></span>
+      {!!costs.missing && <span>{costs.missing} unpriced</span>}
+    </>}
+  </aside>;
+  return <aside className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-primary">
       <div className="flex justify-between font-semibold"><span>Pricebook AI · estimated spend</span><span>Owner only · ET</span></div>
       <div className="mt-1 flex flex-wrap justify-between gap-1 tabular-nums">
         <span>Last request <b>{cost(costs.last)}</b></span>
@@ -30,8 +57,14 @@ export function MarketPrice(props: Lookup) {
       </div>
       {costs.unavailable && <p>Usage storage unavailable. Totals may be incomplete.</p>}
       {!!costs.missing && <p>Unpriced requests this month: {costs.missing}</p>}
-    </aside>}
-    <Estimate key={JSON.stringify([props.device, props.brand, props.issue])} {...props} onCosts={setCosts} />
+    </aside>;
+}
+
+export function MarketPrice(props: Lookup) {
+  return <>
+    <PricebookSpend />
+    <Estimate key={JSON.stringify([props.device, props.brand, props.issue])} {...props}
+      onCosts={detail => window.dispatchEvent(new CustomEvent("dapl:pricebook-costs", { detail }))} />
   </>;
 }
 
