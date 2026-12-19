@@ -4,7 +4,7 @@ import {
   audioTypes, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
   parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
-import { estimateVisitTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, scheduleConflicts, visitTimes } from "@/lib/housecall-voice-dispatch";
+import { CallCustomerChoiceRequired, estimateVisitTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, scheduleConflicts, visitTimes, type HcpCustomer } from "@/lib/housecall-voice-dispatch";
 
 export const maxDuration = 180;
 
@@ -120,6 +120,7 @@ export async function POST(request: Request) {
       const fields = readFields(draft.fields);
       let conflicts: string[] | null = null;
       let travel: Awaited<ReturnType<typeof estimateVisitTravel>> | undefined;
+      let customers: HcpCustomer[] | undefined;
       fields.intakeReview = "";
       try {
         if (!fields.customer || !fields.street || !fields.city || !fields.state || !/^\d{5}(-\d{4})?$/.test(fields.zip)) {
@@ -142,14 +143,32 @@ export async function POST(request: Request) {
           input.includeTravel === true ? estimateVisitTravel(fields, times) : undefined,
         ]);
       } catch (error) {
+        if (error instanceof CallCustomerChoiceRequired) customers = error.customers;
         fields.intakeReview = error instanceof Error ? error.message : "Review the draft before creating a job.";
       }
-      return json({ draft: await updateDraft(draft, { fields, conflicts }), travel });
+      return json({ draft: await updateDraft(draft, { fields, conflicts }), travel, customers });
     }
 
     const fields = readFields(input.fields);
     if (input.action === "save") return json({ draft: await updateDraft(draft, { fields, conflicts: null }) });
     if (input.action !== "check" && input.action !== "approve") throw new Error("Unknown action.");
+    const resolveCustomer = input.resolveCustomer === true;
+    if (input.action === "approve" && resolveCustomer) {
+      if (!fields.customer || !fields.street || !fields.city || !fields.state || !/^\d{5}(-\d{4})?$/.test(fields.zip)) {
+        throw new Error("Confirm the customer name and complete service address.");
+      }
+      const selected = typeof input.selectedCustomerId === "string" ? input.selectedCustomerId : undefined;
+      fields.customerId = "";
+      fields.addressId = "";
+      try {
+        Object.assign(fields, await resolveCallCustomer(fields, selected));
+        fields.intakeReview = "";
+      } catch (error) {
+        if (!(error instanceof CallCustomerChoiceRequired)) throw error;
+        fields.intakeReview = error.message;
+        return json({ draft: await updateDraft(draft, { fields }), customers: error.customers });
+      }
+    }
     const times = visitTimes(fields);
     if (input.action === "check") {
       const [conflicts, travel] = await Promise.all([
@@ -158,11 +177,11 @@ export async function POST(request: Request) {
       ]);
       return json({ draft: await updateDraft(draft, { fields, conflicts }), conflicts, travel });
     }
-    if (!fields.customerId && (input.newCustomer !== true || !fields.customer || !fields.phone)) {
+    if (!fields.customerId && ((!resolveCustomer && input.newCustomer !== true) || !fields.customer || !fields.phone)) {
       throw new Error("Select an existing customer or confirm creation of a customer with a name and phone number.");
     }
     if (!fields.addressId && (!fields.street || !fields.city || !fields.state || !fields.zip ||
-        (fields.customerId && input.newAddress !== true))) {
+        (fields.customerId && !resolveCustomer && input.newAddress !== true))) {
       throw new Error("Select a service address or confirm creation of a service address with street, city, state and ZIP.");
     }
     let pending = await updateDraft(draft, {
@@ -204,13 +223,28 @@ export async function POST(request: Request) {
       [fields.appliance, fields.model].filter(Boolean).join(" "),
       fields.problem, fields.notes, "DAPL call draft " + draft.id,
     ].filter(Boolean).join("\n");
+    const notifyCustomer = typeof input.notifyCustomer === "boolean" ? input.notifyCustomer : undefined;
     const result = await hcpRequest("/jobs", {
       customer_id: fields.customerId, address_id: fields.addressId,
-      assigned_employee_ids: [fields.employeeId],
-      schedule: { scheduled_start: times.startIso, scheduled_end: times.endIso },
+      ...(notifyCustomer === undefined && {
+        assigned_employee_ids: [fields.employeeId],
+        schedule: { scheduled_start: times.startIso, scheduled_end: times.endIso },
+      }),
       notes,
     });
     const jobId = await readHcpWrite(result, "job creation", restoreReview);
+    if (notifyCustomer !== undefined) {
+      pending = await updateDraft(pending, { job_id: jobId });
+      const scheduled = await hcpRequest("/jobs/" + encodeURIComponent(jobId) + "/schedule", {
+        start_time: times.startIso,
+        end_time: times.endIso,
+        dispatched_employees: [{ employee_id: fields.employeeId }],
+        notify: notifyCustomer,
+      }, "PUT").catch(() => null);
+      if (!scheduled?.ok) {
+        throw new Error("Housecall Pro created job " + jobId + " but did not confirm scheduling. Check that job before taking further action.");
+      }
+    }
     return json({ draft: await updateDraft(pending, { status: "created", job_id: jobId }) });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Could not process this call." }, 400);

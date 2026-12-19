@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AdminRuntimeShell } from "@/components/admin/admin-runtime-shell";
+import { WorkProvider } from "./tasks/client";
 
 export const metadata: Metadata = {
   robots: {
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminRuntimeShell>{children}</AdminRuntimeShell>;
+  return <AdminRuntimeShell><WorkProvider>{children}</WorkProvider></AdminRuntimeShell>;
 }

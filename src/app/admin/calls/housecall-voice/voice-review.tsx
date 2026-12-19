@@ -32,7 +32,7 @@ const editFields: { key: keyof Fields; label: string; type?: string }[] = [
   { key: "model", label: "Model" }, { key: "problem", label: "Reported problem", type: "textarea" },
   { key: "notes", label: "Notes for technician", type: "textarea" },
   { key: "date", label: "Visit date", type: "date" }, { key: "start", label: "Start (ET)", type: "time" },
-  { key: "end", label: "End (ET)", type: "time" }, { key: "technician", label: "Technician name in DAPL" },
+  { key: "end", label: "End (ET)", type: "time" },
 ];
 const addressFields = [
   ["street", "Street"], ["unit", "Unit"], ["city", "City"], ["state", "State"], ["zip", "ZIP"],
@@ -71,10 +71,14 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [travel, setTravel] = useState<TravelEstimate>();
   const [customers, setCustomers] = useState<HcpCustomer[]>();
   const [employees, setEmployees] = useState<HcpOption[]>();
+  const [employeeError, setEmployeeError] = useState("");
+  const [employeeLoadAttempt, setEmployeeLoadAttempt] = useState(0);
   const [newCustomer, setNewCustomer] = useState(false);
   const [newAddress, setNewAddress] = useState(false);
+  const [notifyCustomer, setNotifyCustomer] = useState(false);
   const [showPaste, setShowPaste] = useState(false);
   const [pastedText, setPastedText] = useState("");
+  const isReview = draft?.status === "review";
 
   useEffect(() => {
     if (!compact) request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
@@ -91,8 +95,24 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     return () => { cancelled = true; };
   }, [initialDraftId, compact]);
 
+  useEffect(() => {
+    if (!isReview) return;
+    let cancelled = false;
+    request({ action: "employees" })
+      .then((data) => {
+        if (cancelled) return;
+        setEmployees(data.employees ?? []);
+        setEmployeeError("");
+      })
+      .catch((cause: Error) => {
+        if (!cancelled) setEmployeeError(cause.message);
+      });
+    return () => { cancelled = true; };
+  }, [isReview, employeeLoadAttempt]);
+
   function select(next?: Draft) {
     if (!next) return;
+    if (next.id !== draft?.id) setNotifyCustomer(false);
     setDraft(next);
     setFields(next.fields);
     setConflicts(next.conflicts ?? undefined);
@@ -100,7 +120,14 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   }
 
   function change(changed: Partial<Fields>) {
-    setFields({ ...fields, ...changed });
+    const customerDetailsChanged = prepareDraft &&
+      (["customer", "phone", "address", "street", "unit", "city", "state", "zip"] as const)
+        .some((field) => Object.hasOwn(changed, field));
+    if (customerDetailsChanged) setCustomers(undefined);
+    setFields({
+      ...fields, ...changed,
+      ...(customerDetailsChanged && { customerId: "", addressId: "", intakeReview: "" }),
+    });
     setConflicts(undefined);
     setTravel(undefined);
     setNotice("");
@@ -162,6 +189,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             action: "prepare", id: processed.id, revision: processed.revision, includeTravel: showTravel,
           });
           select(prepared.draft);
+          setCustomers(prepared.customers);
           setTravel(prepared.travel);
           setNotice("Draft ready for dispatcher review.");
         } catch (cause) {
@@ -194,10 +222,16 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       try {
         const data = await request({
           action, fields, newCustomer, newAddress, confirmOverlap,
+          ...(prepareDraft && action === "approve" ? { notifyCustomer } : {}),
+          ...(prepareDraft && action === "approve" ? {
+            resolveCustomer: true,
+            selectedCustomerId: customers && customers.length > 1 ? fields.customerId : undefined,
+          } : {}),
           includeTravel: showTravel && action === "check", id: draft.id, revision: draft.revision,
         });
         select(data.draft);
         setTravel(data.travel);
+        if (data.customers) setCustomers(data.customers);
         if (action === "save") setNotice("Draft saved.");
       } catch (cause) {
         if (action === "approve") {
@@ -275,7 +309,12 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{fields.intakeReview}</p>}
           {draft.status === "review" && !fields.phone && fields.phoneLastFour &&
             <p className="text-sm text-muted">The call confirmed only the last four phone digits ({fields.phoneLastFour}).</p>}
-          {draft.status === "sending" && <p className="rounded-lg bg-amber-50 p-3 text-sm">Check Housecall Pro for a job with the note “DAPL call draft {draft.id}”. This draft is locked to prevent a duplicate.</p>}
+          {draft.status === "sending" && <p className="rounded-lg bg-amber-50 p-3 text-sm">
+            {draft.job_id
+              ? `Housecall Pro job ${draft.job_id} already exists. Verify its schedule before taking further action.`
+              : `Check Housecall Pro for a job with the note “DAPL call draft ${draft.id}”.`}
+            {" This draft is locked to prevent a duplicate."}
+          </p>}
           {draft.audio_type !== "text/plain" && <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />}
           {draft.transcript && <details key={draft.id} className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
           {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", "Transcribing…")}>Transcribe recording</button>}
@@ -306,27 +345,75 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                   {type === "textarea" ? <textarea {...props} rows={3} /> : <input {...props} type={type ?? "text"} />}
                 </label>;
               })}
+              {isReview ? (
+                <div className="space-y-2">
+                  <label className="block text-sm font-bold">Assigned technician
+                    <select className={inputClass} value={fields.employeeId ?? ""} disabled={!employees?.length && !fields.employeeId}
+                      onChange={(event) => {
+                        const employee = employees?.find(({ id }) => id === event.target.value);
+                        change({ employeeId: employee?.id ?? "", technician: employee?.label ?? "" });
+                      }}>
+                      <option value="">{employeeError ? "Technicians unavailable" :
+                        !employees ? "Loading technicians…" : employees.length ? "Select a technician" : "No active technicians"}</option>
+                      {fields.employeeId && !employees?.some(({ id }) => id === fields.employeeId) &&
+                        <option value={fields.employeeId}>{fields.technician || fields.employeeId}</option>}
+                      {employees?.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+                    </select>
+                  </label>
+                  {employeeError && (
+                    <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="text-red-800">{employeeError}</span>
+                      <button type="button" className={buttonClass} onClick={() => {
+                        setEmployeeError("");
+                        setEmployeeLoadAttempt((attempt) => attempt + 1);
+                      }}>Retry</button>
+                    </div>
+                  )}
+                  {fields.employeeId && <details className="text-sm">
+                    <summary className="cursor-pointer text-muted">DAPL schedule name</summary>
+                    <label className="mt-2 block text-sm font-bold">Technician name in DAPL
+                      <input className={inputClass} value={fields.technician ?? ""}
+                        onChange={(event) => change({ technician: event.target.value })} />
+                    </label>
+                  </details>}
+                </div>
+              ) : fields.technician && (
+                <label className="text-sm font-bold">Assigned technician
+                  <input className={inputClass} value={fields.technician} readOnly />
+                </label>
+              )}
             </fieldset>
           )}
-          {draft.status === "review" && (
-            <fieldset disabled={!!busy} className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-2">
-              <legend className="px-1 text-sm font-bold">Housecall Pro records</legend>
-              <div className="space-y-2">
-                <button className={buttonClass} type="button" onClick={() => run("Loading Housecall Pro employees…", async () => {
-                  setEmployees((await request({ action: "employees" })).employees ?? []);
-                })}>Load employees</button>
-                <label className="block text-sm font-bold">Assigned employee
-                  <select className={inputClass} value={fields.employeeId ?? ""} onChange={(event) => {
-                    const employee = employees?.find(({ id }) => id === event.target.value);
-                    change({ employeeId: event.target.value, ...(employee ? { technician: employee.label } : {}) });
-                  }}>
-                    <option value="">Select an employee</option>
-                    {fields.employeeId && !employees?.some(({ id }) => id === fields.employeeId) &&
-                      <option value={fields.employeeId}>{fields.technician || fields.employeeId}</option>}
-                    {employees?.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          {isReview && prepareDraft && (
+            <fieldset disabled={!!busy} className="space-y-3 rounded-lg border border-border p-3">
+              <legend className="px-1 text-sm font-bold">Housecall Pro customer</legend>
+              {customers && customers.length > 1 ? (
+                <label className="block text-sm font-bold">Choose the matching customer
+                  <select className={inputClass} value={fields.customerId ?? ""}
+                    onChange={(event) => change({ customerId: event.target.value, addressId: "", intakeReview: "" })}>
+                    <option value="">Select a customer</option>
+                    {customers.map(({ id, label, addresses }) => (
+                      <option key={id} value={id}>{[label, addresses[0]?.label].filter(Boolean).join(" · ")}</option>
+                    ))}
                   </select>
                 </label>
-              </div>
+              ) : (
+                <p className="text-sm text-muted">{fields.customerId
+                  ? `Existing customer · ${fields.customer}`
+                  : "If no existing customer matches, a new customer will be created on approval."}</p>
+              )}
+              {!fields.addressId && <div className="grid gap-2 sm:grid-cols-2">
+                {addressFields.map(([key, label]) => (
+                  <label key={key} className="text-sm font-bold">{label}
+                    <input className={inputClass} value={fields[key] ?? ""} onChange={(event) => change({ [key]: event.target.value })} />
+                  </label>
+                ))}
+              </div>}
+            </fieldset>
+          )}
+          {isReview && !prepareDraft && (
+            <fieldset disabled={!!busy} className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-2">
+              <legend className="px-1 text-sm font-bold">Housecall Pro records</legend>
               <div className="space-y-2">
                 <button className={buttonClass} type="button" onClick={() => run("Searching Housecall Pro…", async () => {
                   setCustomers((await request({ action: "customers", search: fields.phone || fields.customer })).customers ?? []);
@@ -398,6 +485,13 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                 </>
               )}
             </div>
+          )}
+          {draft.status === "review" && prepareDraft && (
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-0.5" checked={notifyCustomer} disabled={!!busy}
+                onChange={(event) => setNotifyCustomer(event.target.checked)} />
+              <span>Send customer notification <span className="text-muted">(appointment SMS and email)</span></span>
+            </label>
           )}
           {draft.status === "review" && <div className="flex flex-wrap gap-2">
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>

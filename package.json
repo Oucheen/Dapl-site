@@ -20,9 +20,11 @@
     "react-dom": "19.2.4",
     "resend": "^6.12.2",
     "stripe": "^22.4.0",
-    "twilio": "^6.1.0"
+    "twilio": "^6.1.0",
+    "zod": "^4.1.13"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

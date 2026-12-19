@@ -1,11 +1,14 @@
-export const marketCities = ["Charlotte", "Greensboro", "Winston-Salem", "High Point"];
-
+type Repair = { name: string; low: number; high: number };
 type Offer = { company: string; url: string; low: number; high: number };
 export type MarketReport = {
-  repair: string;
-  causes: string[];
+  repairs: Repair[];
+  rationale: string;
+  parts: number;
+  labor: number;
+  confidence: "Low" | "Medium" | "High";
+  quotes: number[];
   offers: Offer[];
-  summary: null | { low: number; high: number; average: number; quotes: number[] };
+
 };
 
 function sourceUrl(raw: string) {
@@ -26,6 +29,13 @@ type SearchOutput = {
   content?: { type: string; text: string; annotations?: { url?: string }[] }[];
 };
 
+function roundPrice(value: number, allowZero = false) {
+  if (!Number.isFinite(value) || value < (allowZero ? 0 : 1) || value > 10000) {
+    throw new Error("Invalid repair estimate");
+  }
+  return Math.max(allowZero ? 0 : 5, Math.round(value / 5) * 5);
+}
+
 export function marketReport(output: SearchOutput[]): MarketReport {
   const sources = new Set<string>();
   let text = "";
@@ -43,7 +53,7 @@ export function marketReport(output: SearchOutput[]): MarketReport {
     }
   }
   const data = JSON.parse(text);
-  if (!Array.isArray(data.offers) || !Array.isArray(data.causes) || typeof data.repair !== "string") {
+  if (!Array.isArray(data.offers) || !Array.isArray(data.repairs) || !data.repairs.length || typeof data.rationale !== "string") {
     throw new Error("Invalid market response");
   }
 
@@ -64,20 +74,24 @@ export function marketReport(output: SearchOutput[]): MarketReport {
     offers.push({ company, url, low: Math.round(row.low), high: Math.round(row.high) });
     if (offers.length === 5) break;
   }
-  const report: MarketReport = {
-    repair: data.repair.slice(0, 100),
-    causes: data.causes.filter((c: unknown) => typeof c === "string").slice(0, 3),
-    offers, summary: null,
+  const repairs: Repair[] = data.repairs.slice(0, 3).map((r: Repair) => {
+    if (typeof r.name !== "string" || !r.name.trim() || r.low > r.high) throw new Error("Invalid repair");
+    return { name: r.name.trim().slice(0, 90), low: roundPrice(r.low), high: roundPrice(r.high) };
+  });
+  const parts = roundPrice(data.parts, true);
+  const labor = roundPrice(data.labor);
+  const standard = parts + labor;
+  const primary = repairs[0];
+  if (standard > 10000) throw new Error("Invalid total");
+  // Keep the estimate inside its range after rounding the two components.
+  if (standard < primary.low - 5 || standard > primary.high + 5) throw new Error("Inconsistent total");
+  primary.low = Math.min(standard, primary.low);
+  primary.high = Math.max(standard, primary.high);
+  const quotes = [roundPrice((primary.low + standard) / 2), standard, roundPrice((primary.high + standard) / 2)];
+  const overlapping = offers.filter(o => o.low <= primary.high && o.high >= primary.low);
+  return {
+    repairs, parts, labor, quotes, offers,
+    rationale: data.rationale.trim().slice(0, 220),
+    confidence: overlapping.length >= 2 ? "High" : overlapping.length ? "Medium" : "Low",
   };
-  if (offers.length < 2) return report;
-
-  const low = Math.min(...offers.map(o => o.low));
-  const high = Math.max(...offers.map(o => o.high));
-  const centers = offers.map(o => (o.low + o.high) / 2).sort((a,b) => a - b);
-  const average = Math.round(centers.reduce((sum, n) => sum + n, 0) / centers.length);
-  const median = (centers[Math.floor((centers.length - 1) / 2)] + centers[Math.floor(centers.length / 2)]) / 2;
-  const quotes = [(low + median) / 2, median, (median + high) / 2]
-    .map(n => Math.max(low, Math.min(high, Math.round(n / 5) * 5)));
-  report.summary = { low, high, average, quotes };
-  return report;
 }

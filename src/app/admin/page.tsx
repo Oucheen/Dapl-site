@@ -1,3 +1,4 @@
+import { MyWidget } from "./tasks/client";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminGlobalSearch } from "@/components/admin/admin-global-search";
@@ -497,6 +498,7 @@ export default async function AdminPage() {
             </div>
           </div>
 
+          <MyWidget />
           <div className="mt-5 grid gap-3 md:grid-cols-5">
             {visibleTodayDashboardCards.map((card) => (
               <Link
