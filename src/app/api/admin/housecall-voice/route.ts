@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import {
   audioTypes, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
-  parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
+  parsePastedCall, readCallDate, readFields, recording, reserveCallBooking, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
-import { CallCustomerChoiceRequired, estimateVisitTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, scheduleConflicts, visitTimes, type HcpCustomer } from "@/lib/housecall-voice-dispatch";
+import { assignedCallTechnicians, CallCustomerChoiceRequired, estimateTechnicianTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, scheduleConflicts, visitTimes, type HcpCustomer, type TechnicianTravel } from "@/lib/housecall-voice-dispatch";
 
 export const maxDuration = 180;
 
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
       if (draft.audio_type === "text/plain") throw new Error("Select an uploaded recording.");
       const fields = readFields(draft.fields);
       let conflicts: string[] | null = null;
-      let travel: Awaited<ReturnType<typeof estimateVisitTravel>> | undefined;
+      let travel: TechnicianTravel[] | undefined;
       let customers: HcpCustomer[] | undefined;
       fields.intakeReview = "";
       try {
@@ -140,13 +140,13 @@ export async function POST(request: Request) {
         }
         [conflicts, travel] = await Promise.all([
           scheduleConflicts(fields, times),
-          input.includeTravel === true ? estimateVisitTravel(fields, times) : undefined,
+          input.includeTravel === true ? estimateTechnicianTravel(fields, times) : undefined,
         ]);
       } catch (error) {
         if (error instanceof CallCustomerChoiceRequired) customers = error.customers;
         fields.intakeReview = error instanceof Error ? error.message : "Review the draft before creating a job.";
       }
-      return json({ draft: await updateDraft(draft, { fields, conflicts }), travel, customers });
+      return json({ draft: await updateDraft(draft, { fields, conflicts }), travel: travel?.[0]?.estimate, teamTravel: travel, customers });
     }
 
     const fields = readFields(input.fields);
@@ -173,9 +173,9 @@ export async function POST(request: Request) {
     if (input.action === "check") {
       const [conflicts, travel] = await Promise.all([
         scheduleConflicts(fields, times),
-        input.includeTravel === true ? estimateVisitTravel(fields, times) : undefined,
+        input.includeTravel === true ? estimateTechnicianTravel(fields, times) : undefined,
       ]);
-      return json({ draft: await updateDraft(draft, { fields, conflicts }), conflicts, travel });
+      return json({ draft: await updateDraft(draft, { fields, conflicts }), conflicts, travel: travel?.[0]?.estimate, teamTravel: travel });
     }
     if (!fields.customerId && ((!resolveCustomer && input.newCustomer !== true) || !fields.customer || !fields.phone)) {
       throw new Error("Select an existing customer or confirm creation of a customer with a name and phone number.");
@@ -184,10 +184,8 @@ export async function POST(request: Request) {
         (fields.customerId && !resolveCustomer && input.newAddress !== true))) {
       throw new Error("Select a service address or confirm creation of a service address with street, city, state and ZIP.");
     }
-    let pending = await updateDraft(draft, {
-      fields, status: "sending", approved_by: permissions.user.id,
-      booking_employee: fields.employeeId, booking_date: fields.date,
-    });
+    const technicians = assignedCallTechnicians(fields);
+    let pending = await reserveCallBooking(draft, fields, permissions.user.id);
     const restoreReview = () => updateDraft(pending, { status: "review" });
     let conflicts: string[];
     try {
@@ -197,7 +195,8 @@ export async function POST(request: Request) {
       throw error;
     }
     const sameVisit = (["date", "start", "end", "technician", "employeeId"] as const)
-      .every((field) => draft.fields[field] === fields[field]);
+      .every((field) => draft.fields[field] === fields[field]) &&
+      JSON.stringify(draft.fields.additionalTechnicians ?? []) === JSON.stringify(fields.additionalTechnicians ?? []);
     const confirmedConflicts = new Set(input.confirmOverlap === true && sameVisit ? draft.conflicts : []);
     if (conflicts.some((conflict) => !confirmedConflicts.has(conflict))) {
       return json({ draft: await updateDraft(pending, { status: "review", conflicts }), conflicts });
@@ -227,7 +226,7 @@ export async function POST(request: Request) {
     const result = await hcpRequest("/jobs", {
       customer_id: fields.customerId, address_id: fields.addressId,
       ...(notifyCustomer === undefined && {
-        assigned_employee_ids: [fields.employeeId],
+        assigned_employee_ids: technicians.map(({ employeeId }) => employeeId),
         schedule: { scheduled_start: times.startIso, scheduled_end: times.endIso },
       }),
       notes,
@@ -238,7 +237,7 @@ export async function POST(request: Request) {
       const scheduled = await hcpRequest("/jobs/" + encodeURIComponent(jobId) + "/schedule", {
         start_time: times.startIso,
         end_time: times.endIso,
-        dispatched_employees: [{ employee_id: fields.employeeId }],
+        dispatched_employees: technicians.map(({ employeeId }) => ({ employee_id: employeeId })),
         notify: notifyCustomer,
       }, "PUT").catch(() => null);
       if (!scheduled?.ok) {

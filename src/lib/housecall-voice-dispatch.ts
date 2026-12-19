@@ -146,7 +146,8 @@ export function visitTimes(fields: Fields) {
   const end = minutes(fields.end);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.date) ||
       !/^\d{2}:\d{2}$/.test(fields.start) || !/^\d{2}:\d{2}$/.test(fields.end) ||
-      !(end > start) || !fields.technician || !fields.employeeId) {
+      !(end > start) || !fields.technician || !fields.employeeId ||
+      fields.additionalTechnicians?.some(({ technician }) => !technician)) {
     throw new Error("Select a technician and enter a valid date and start/end time.");
   }
   if (start % 15 !== 0 || end % 15 !== 0) {
@@ -164,7 +165,20 @@ export function visitTimes(fields: Fields) {
   return { start, end, startIso, endIso };
 }
 
+export function assignedCallTechnicians(fields: Fields) {
+  return [{ employeeId: fields.employeeId, technician: fields.technician }, ...(fields.additionalTechnicians ?? [])];
+}
+
 export async function scheduleConflicts(fields: Fields, times: ReturnType<typeof visitTimes>) {
+  const technicians = assignedCallTechnicians(fields);
+  const schedules = await Promise.all(technicians.map(async (technician) => {
+    const conflicts = await technicianConflicts({ ...fields, ...technician }, times);
+    return technicians.length > 1 ? conflicts.map((conflict) => technician.technician + " · " + conflict) : conflicts;
+  }));
+  return schedules.flat();
+}
+
+async function technicianConflicts(fields: Fields, times: ReturnType<typeof visitTimes>) {
   const sameTech = (name?: string | null) => name?.trim().toLowerCase() === fields.technician.toLowerCase();
   const overlaps = (start: number, end: number) => start < times.end && end > times.start;
   const [invoices, manualJobs] = await Promise.all([
@@ -218,6 +232,15 @@ export async function scheduleConflicts(fields: Fields, times: ReturnType<typeof
 export type TravelEstimate =
   | { unavailable: string }
   | { from: string; departure: string; arrival: string; minutes: number; timing: "by-start" | "within-window" | "after-window" };
+
+export type TechnicianTravel = { employeeId: string; technician: string; estimate: TravelEstimate };
+
+export function estimateTechnicianTravel(fields: Fields, times: ReturnType<typeof visitTimes>): Promise<TechnicianTravel[]> {
+  return Promise.all(assignedCallTechnicians(fields).map(async (technician) => ({
+    ...technician,
+    estimate: await estimateVisitTravel({ ...fields, ...technician }, times),
+  })));
+}
 
 type PreviousStop = { label: string; address: string; start: number; end: number };
 

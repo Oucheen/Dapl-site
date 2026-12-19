@@ -11,7 +11,9 @@ export const fieldNames = [
   "street", "unit", "city", "state", "zip",
   "phoneLastFour", "intakeReview",
 ] as const;
-export type Fields = Record<(typeof fieldNames)[number], string>;
+export type AssignedTechnician = { employeeId: string; technician: string };
+type CallTextFields = Record<(typeof fieldNames)[number], string>;
+export type Fields = CallTextFields & { additionalTechnicians?: AssignedTechnician[] };
 export type Draft = {
   id: string;
   revision: string;
@@ -27,9 +29,22 @@ export type Draft = {
 
 export function readFields(value: unknown): Fields {
   const input = value && typeof value === "object" ? value as Record<string, unknown> : {};
-  return Object.fromEntries(fieldNames.map((key) => [
+  const fields: Fields = Object.fromEntries(fieldNames.map((key) => [
     key, typeof input[key] === "string" ? input[key].trim().slice(0, 3000) : "",
-  ])) as Fields;
+  ])) as CallTextFields;
+  if (Array.isArray(input.additionalTechnicians)) {
+    const assignments = new Map<string, AssignedTechnician>();
+    for (const candidate of input.additionalTechnicians) {
+      if (!candidate || typeof candidate.employeeId !== "string" || typeof candidate.technician !== "string") continue;
+      const employeeId = candidate.employeeId.trim();
+      const technician = candidate.technician.trim().slice(0, 3000);
+      if (/^[\w-]{1,150}$/.test(employeeId) && employeeId !== fields.employeeId) {
+        assignments.set(employeeId, { employeeId, technician });
+      }
+    }
+    if (assignments.size) fields.additionalTechnicians = [...assignments.values()];
+  }
+  return fields;
 }
 
 function calendarDate(value: string) {
@@ -131,6 +146,31 @@ export async function updateDraft(draft: Draft, changes: object) {
   }), "PATCH", { ...changes, revision: randomUUID() });
   if (!updated) throw new Error("Another dispatcher updated this draft. Reload it and try again.");
   return updated;
+}
+
+export async function reserveCallBooking(draft: Draft, fields: Fields, approvedBy: string) {
+  const { url, headers } = storageConfig();
+  const response = await fetch(url + "/rest/v1/rpc/reserve_housecall_voice_booking", {
+    method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      draft_id: draft.id, draft_revision: draft.revision, next_revision: randomUUID(),
+      draft_fields: fields, dispatcher_id: approvedBy, visit_date: fields.date,
+    }),
+    cache: "no-store",
+  });
+  // During rollout only a missing RPC can use the existing single-technician reservation.
+  if (response.status === 404 && !fields.additionalTechnicians?.length &&
+      (await response.json().catch(() => null))?.code === "PGRST202") {
+    return updateDraft(draft, {
+      fields, status: "sending", approved_by: approvedBy,
+      booking_employee: fields.employeeId, booking_date: fields.date,
+    });
+  }
+  if (response.status === 409) throw new Error("Another call draft for a selected technician and date is awaiting Housecall Pro verification.");
+  if (!response.ok) throw new Error("Could not secure the booking. Check the Housecall Voice technician booking migration.");
+  const [pending] = await response.json() as Draft[];
+  if (!pending) throw new Error("Another dispatcher updated this draft. Reload it and try again.");
+  return pending;
 }
 
 export async function recording(draft: Draft, range?: string | null) {

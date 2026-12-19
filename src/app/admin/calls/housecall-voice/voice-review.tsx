@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Draft, Fields } from "@/lib/housecall-voice";
-import type { HcpCustomer, HcpOption, TravelEstimate } from "@/lib/housecall-voice-dispatch";
+import type { HcpCustomer, HcpOption, TechnicianTravel } from "@/lib/housecall-voice-dispatch";
 
 const endpoint = "/api/admin/housecall-voice";
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm";
@@ -26,7 +26,7 @@ const visitTimeOptions = Array.from({ length: 96 }, (_, index) => {
 });
 const visitTimeValues = new Set(visitTimeOptions);
 const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, relativeVisitDate, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD only if the complete visit date is stated. If both parties agree the visit is today or tomorrow, set relativeVisitDate to today or tomorrow and leave date blank. Use 24-hour HH:MM for confirmed times in Eastern Time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
-const editFields: { key: keyof Fields; label: string; type?: string }[] = [
+const editFields: { key: Exclude<keyof Fields, "additionalTechnicians">; label: string; type?: string }[] = [
   { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
   { key: "address", label: "Service address" }, { key: "appliance", label: "Appliance" },
   { key: "model", label: "Model" }, { key: "problem", label: "Reported problem", type: "textarea" },
@@ -40,7 +40,7 @@ const addressFields = [
 
 type Result = {
   drafts?: Draft[]; draft?: Draft; uploadUrl?: string; type?: string; conflicts?: string[];
-  customers?: HcpCustomer[]; employees?: HcpOption[]; travel?: TravelEstimate; error?: string;
+  customers?: HcpCustomer[]; employees?: HcpOption[]; teamTravel?: TechnicianTravel[]; error?: string;
   alreadyUploaded?: boolean; retryUpload?: boolean;
 };
 
@@ -68,7 +68,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [conflicts, setConflicts] = useState<string[]>();
-  const [travel, setTravel] = useState<TravelEstimate>();
+  const [travel, setTravel] = useState<TechnicianTravel[]>();
   const [customers, setCustomers] = useState<HcpCustomer[]>();
   const [employees, setEmployees] = useState<HcpOption[]>();
   const [employeeError, setEmployeeError] = useState("");
@@ -79,6 +79,14 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [showPaste, setShowPaste] = useState(false);
   const [pastedText, setPastedText] = useState("");
   const isReview = draft?.status === "review";
+  const technicians = fields.employeeId
+    ? [{ employeeId: fields.employeeId, technician: fields.technician || fields.employeeId }, ...(fields.additionalTechnicians ?? [])]
+    : [];
+  const technicianOptions = [
+    ...(employees ?? []),
+    ...technicians.filter(({ employeeId }) => !employees?.some(({ id }) => id === employeeId))
+      .map(({ employeeId, technician }) => ({ id: employeeId, label: technician })),
+  ];
 
   useEffect(() => {
     if (!compact) request().then((data) => setRows(data.drafts ?? [])).catch((cause: Error) => setError(cause.message));
@@ -190,7 +198,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           });
           select(prepared.draft);
           setCustomers(prepared.customers);
-          setTravel(prepared.travel);
+          setTravel(prepared.teamTravel);
           setNotice("Draft ready for dispatcher review.");
         } catch (cause) {
           select((await request({ action: "open", id: processed.id })).draft);
@@ -230,7 +238,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           includeTravel: showTravel && action === "check", id: draft.id, revision: draft.revision,
         });
         select(data.draft);
-        setTravel(data.travel);
+        setTravel(data.teamTravel);
         if (data.customers) setCustomers(data.customers);
         if (action === "save") setNotice("Draft saved.");
       } catch (cause) {
@@ -347,19 +355,27 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               })}
               {isReview ? (
                 <div className="space-y-2">
-                  <label className="block text-sm font-bold">Assigned technician
-                    <select className={inputClass} value={fields.employeeId ?? ""} disabled={!employees?.length && !fields.employeeId}
-                      onChange={(event) => {
-                        const employee = employees?.find(({ id }) => id === event.target.value);
-                        change({ employeeId: employee?.id ?? "", technician: employee?.label ?? "" });
-                      }}>
-                      <option value="">{employeeError ? "Technicians unavailable" :
-                        !employees ? "Loading technicians…" : employees.length ? "Select a technician" : "No active technicians"}</option>
-                      {fields.employeeId && !employees?.some(({ id }) => id === fields.employeeId) &&
-                        <option value={fields.employeeId}>{fields.technician || fields.employeeId}</option>}
-                      {employees?.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-                    </select>
-                  </label>
+                  <fieldset className="rounded-lg border border-border p-2">
+                    <legend className="px-1 text-sm font-bold">Assigned technicians</legend>
+                    {technicianOptions.length > 0 ? (
+                      <div className="max-h-40 space-y-1 overflow-y-auto">
+                        {technicianOptions.map(({ id, label }) => {
+                          const selected = technicians.some(({ employeeId }) => employeeId === id);
+                          return <label key={id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-slate-50">
+                            <input type="checkbox" checked={selected} onChange={() => {
+                              const [first, ...additionalTechnicians] = selected
+                                ? technicians.filter(({ employeeId }) => employeeId !== id)
+                                : [...technicians, { employeeId: id, technician: label }];
+                              change({ employeeId: first?.employeeId ?? "", technician: first?.technician ?? "", additionalTechnicians });
+                            }} />
+                            {label}
+                          </label>;
+                        })}
+                      </div>
+                    ) : !employeeError && (
+                      <p className="px-2 text-sm text-muted">{employees ? "No active technicians" : "Loading technicians…"}</p>
+                    )}
+                  </fieldset>
                   {employeeError && (
                     <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="text-red-800">{employeeError}</span>
@@ -369,17 +385,25 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                       }}>Retry</button>
                     </div>
                   )}
-                  {fields.employeeId && <details className="text-sm">
-                    <summary className="cursor-pointer text-muted">DAPL schedule name</summary>
-                    <label className="mt-2 block text-sm font-bold">Technician name in DAPL
-                      <input className={inputClass} value={fields.technician ?? ""}
-                        onChange={(event) => change({ technician: event.target.value })} />
-                    </label>
+                  {technicians.length > 0 && <details className="text-sm">
+                    <summary className="cursor-pointer text-muted">DAPL schedule names</summary>
+                    {technicians.map(({ employeeId, technician }, index) => (
+                      <label key={employeeId} className="mt-2 block text-sm font-bold">
+                        {technicianOptions.find(({ id }) => id === employeeId)?.label ?? employeeId}
+                        <input className={inputClass} value={index === 0 ? fields.technician ?? "" : technician}
+                          onChange={(event) => {
+                            const name = event.target.value;
+                            if (index === 0) change({ technician: name });
+                            else change({ additionalTechnicians: technicians.slice(1).map((assigned) =>
+                              assigned.employeeId === employeeId ? { ...assigned, technician: name } : assigned) });
+                          }} />
+                      </label>
+                    ))}
                   </details>}
                 </div>
               ) : fields.technician && (
-                <label className="text-sm font-bold">Assigned technician
-                  <input className={inputClass} value={fields.technician} readOnly />
+                <label className="text-sm font-bold">Assigned technicians
+                  <input className={inputClass} value={technicians.map(({ technician }) => technician).join(", ") || fields.technician} readOnly />
                 </label>
               )}
             </fieldset>
@@ -470,22 +494,22 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               ) : "No overlapping jobs found."}
             </div>
           )}
-          {travel && (
-            <div role="status" className="space-y-1 rounded-lg border border-border bg-slate-50 p-3 text-sm">
-              <p className="font-bold">Drive and arrival estimate</p>
-              {"unavailable" in travel ? <p>{travel.unavailable}</p> : (
+          {travel?.map(({ employeeId, technician, estimate }) => (
+            <div key={employeeId} role="status" className="space-y-1 rounded-lg border border-border bg-slate-50 p-3 text-sm">
+              <p className="font-bold">{technician} · Drive and arrival estimate</p>
+              {"unavailable" in estimate ? <p>{estimate.unavailable}</p> : (
                 <>
-                  <p className={travel.timing === "by-start" ? "font-bold text-green-800" : "font-bold text-amber-900"}>
-                    {travel.timing === "by-start" ? "Expected by the start of the window" :
-                      travel.timing === "within-window" ? "Expected after the start, within the window" : "Expected after the window ends"}
+                  <p className={estimate.timing === "by-start" ? "font-bold text-green-800" : "font-bold text-amber-900"}>
+                    {estimate.timing === "by-start" ? "Expected by the start of the window" :
+                      estimate.timing === "within-window" ? "Expected after the start, within the window" : "Expected after the window ends"}
                   </p>
-                  <p>{travel.from} · Scheduled departure {travelTime.format(new Date(travel.departure))} ET · {travel.minutes} min drive</p>
-                  <p>Estimated arrival <strong>{travelTime.format(new Date(travel.arrival))} ET</strong></p>
+                  <p>{estimate.from} · Scheduled departure {travelTime.format(new Date(estimate.departure))} ET · {estimate.minutes} min drive</p>
+                  <p>Estimated arrival <strong>{travelTime.format(new Date(estimate.arrival))} ET</strong></p>
                   <p className="text-muted">Assumes the technician leaves when the previous job is scheduled to end. Routing by Google Maps.</p>
                 </>
               )}
             </div>
-          )}
+          ))}
           {draft.status === "review" && prepareDraft && (
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" className="mt-0.5" checked={notifyCustomer} disabled={!!busy}

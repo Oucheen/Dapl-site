@@ -34,6 +34,7 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
   const { rows, brands } = useMemo(() => indexPrices(entries), [entries]);
   const [query, setQuery] = useState(initial);
   const [brand, setBrand] = useState("");
+  const [modelNumber, setModelNumber] = useState("");
   const [device, setDevice] = useState("");
   const [category, setCategory] = useState("");
   const [limit, setLimit] = useState(24);
@@ -83,6 +84,7 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
   if (selectedBrand && selectedBrand !== "All") results.sort((a,b) => Number(!!b[1][0].brandGroup) - Number(!!a[1][0].brandGroup));
 
   function clear() {
+    setModelNumber("");
     setQuery(""); setDevice(""); setBrand(""); setCategory(""); setLimit(24);
     input.current?.focus();
   }
@@ -179,6 +181,9 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
       )}
       {(!category || category === "Repair" || category === "Appliance Repair") && (
         <MarketPrice
+          rows={rows}
+          modelNumber={modelNumber}
+          onModelChange={setModelNumber}
           device={selectedDevice === "All" ? "" : selectedDevice}
           brand={selectedBrand === "All" ? "" : selectedBrand}
           issue={[symptom || (parsed.symptom ? parsed.hint : ""), ...parsed.words].filter(Boolean).join(" ").trim()}
