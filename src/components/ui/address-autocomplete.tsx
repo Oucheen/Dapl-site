@@ -80,7 +80,13 @@ function getZipCode(address: string) {
 
 export function AddressAutocomplete({
   onSelect,
+  onEdit,
+  street,
+  manualInput,
 }: {
+  onEdit: () => void;
+  street: string;
+  manualInput: React.ReactNode;
   onSelect: (values: {
     street: string;
     city: string;
@@ -93,6 +99,7 @@ export function AddressAutocomplete({
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
+  const [manual, setManual] = useState(() => Boolean(street));
   const [selectionError, setSelectionError] = useState(false);
   useEffect(() => {
     if (!key || !host.current) return;
@@ -110,6 +117,7 @@ export function AddressAutocomplete({
       widget.addEventListener("input", () => {
         version++;
         setSelectionError(false);
+        onEdit();
       });
       widget.addEventListener("gmp-error", () => setSelectionError(true));
       widget.addEventListener("gmp-select", async (event) => {
@@ -153,19 +161,35 @@ export function AddressAutocomplete({
       stopped = true;
       widget?.remove();
     };
-  }, [key, onSelect]);
-  if (!key || error) return null;
+  }, [key, onEdit, onSelect]);
+  const showSearch = ready && !error && !manual;
   return (
-    <div className={ready ? "space-y-2" : "hidden"}>
-      <div
-        ref={host}
-        className="rounded-xl border border-border bg-white p-1"
-      />
-      <p className="text-xs text-muted">
-        {selectionError
-          ? "Could not load this address. Try another search or enter it below."
-          : "Choose a suggestion or enter the address below."}
-      </p>
+    <div className="space-y-2">
+      {!showSearch && manualInput}
+      <div hidden={!showSearch}>
+        <label className="mb-2 block text-sm font-semibold">
+          Street address
+        </label>
+        <div
+          ref={host}
+          className="rounded-xl border border-border bg-white p-1"
+        />
+        <p className="text-xs text-muted">
+          {selectionError
+            ? "Could not load this address. Try another search or enter it below."
+            : "Start typing and choose an address."}
+        </p>
+        {showSearch && <input type="hidden" name="street" value={street} />}
+      </div>
+      {ready && !error && (
+        <button
+          type="button"
+          className="text-sm font-semibold underline"
+          onClick={() => setManual(!manual)}
+        >
+          {manual ? "Search for an address" : "Enter address manually"}
+        </button>
+      )}
     </div>
   );
 }

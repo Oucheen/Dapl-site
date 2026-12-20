@@ -30,6 +30,7 @@ export function newUnit(type = "") {
   return {
     type: Object.hasOwn(issues, type) ? type : "",
     problems: [] as string[],
+    insertedSymptoms: [] as string[],
     details: "",
     model: "",
   };

@@ -90,6 +90,9 @@ export function ContactSection({
   const [units, setUnits] = useState(() => [newUnit(defaultAppliance)]);
   const [fields, setFields] = useState(initial);
   const [step, setStep] = useState(1);
+  const clearSelectedStreet = useCallback(() => {
+    setFields((current) => ({ ...current, street: "" }));
+  }, []);
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -429,7 +432,20 @@ export function ContactSection({
                                   aria-pressed={u.type === type}
                                   onClick={() => {
                                     if (u.type !== type)
-                                      change(i, { type, problems: [] });
+                                      change(i, {
+                                        type,
+                                        problems: [],
+                                        insertedSymptoms: [],
+                                        details: u.details
+                                          .split("\n")
+                                          .filter(
+                                            (line) =>
+                                              !u.insertedSymptoms?.includes(
+                                                line,
+                                              ),
+                                          )
+                                          .join("\n"),
+                                      });
                                   }}
                                   className={
                                     "relative flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border p-1 text-center text-[11px] font-semibold transition [overflow-wrap:anywhere] sm:text-sm " +
@@ -476,15 +492,43 @@ export function ContactSection({
                                       key={problem}
                                       aria-pressed={active}
                                       className={choice(active)}
-                                      onClick={() =>
+                                      onClick={() => {
+                                        const lines = u.details.split("\n");
+                                        const added = u.insertedSymptoms ?? [];
+                                        const insert =
+                                          problem !== "Other" &&
+                                          !active &&
+                                          !lines.includes(problem) &&
+                                          u.details.length + problem.length <
+                                            1200;
+                                        const remove =
+                                          active && added.includes(problem);
                                         change(i, {
                                           problems: active
                                             ? u.problems.filter(
                                                 (p) => p !== problem,
                                               )
                                             : [...u.problems, problem],
-                                        })
-                                      }
+                                          details: insert
+                                            ? [u.details, problem]
+                                                .filter(Boolean)
+                                                .join("\n")
+                                            : remove
+                                              ? lines
+                                                  .filter(
+                                                    (line) => line !== problem,
+                                                  )
+                                                  .join("\n")
+                                              : u.details,
+                                          insertedSymptoms: insert
+                                            ? [...added, problem]
+                                            : remove
+                                              ? added.filter(
+                                                  (p) => p !== problem,
+                                                )
+                                              : added,
+                                        });
+                                      }}
                                     >
                                       {problem}
                                     </button>
@@ -504,7 +548,9 @@ export function ContactSection({
                               value={u.details}
                               maxLength={1200}
                               placeholder={
-                                u.problems.some((problem) => problem !== "Other")
+                                u.problems.some(
+                                  (problem) => problem !== "Other",
+                                )
                                   ? "When did it start? Does it happen every time?"
                                   : "What happens when you use it? Any noise, leaks or error codes?"
                               }
@@ -513,27 +559,6 @@ export function ContactSection({
                               }
                             />
                           </label>
-                          {u.problems.some((problem) => problem !== "Other") && (
-                            <button
-                              type="button"
-                              className="rounded-lg border border-primary/25 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/5"
-                              onClick={() => {
-                                const lines = u.problems.filter(
-                                  (problem) =>
-                                    problem !== "Other" &&
-                                    !u.details.split("\n").includes(problem),
-                                );
-                                change(i, {
-                                  details: [u.details.trim(), ...lines]
-                                    .filter(Boolean)
-                                    .join("\n")
-                                    .slice(0, 1200),
-                                });
-                              }}
-                            >
-                              Add selected symptoms to description
-                            </button>
-                          )}
                           <details open={u.model ? true : undefined}>
                             <summary className="cursor-pointer text-sm font-semibold">
                               Model or serial number (optional)
@@ -642,17 +667,21 @@ export function ContactSection({
                           <MapPin size={18} />
                           Service address
                         </legend>
-                        <AddressAutocomplete onSelect={addressSelected} />
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
                           <div className="col-span-2 sm:col-span-4">
-                            {field(
-                              "street",
-                              "Street address",
-                              "address-line1",
-                              "123 Main St",
-                              120,
-                              "[0-9][^,]*",
-                            )}
+                            <AddressAutocomplete
+                              onSelect={addressSelected}
+                              onEdit={clearSelectedStreet}
+                              street={fields.street}
+                              manualInput={field(
+                                "street",
+                                "Street address",
+                                "address-line1",
+                                "123 Main St",
+                                120,
+                                "[0-9][^,]*",
+                              )}
+                            />
                           </div>
                           <div className="col-span-2">
                             {field(
