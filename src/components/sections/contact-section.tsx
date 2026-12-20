@@ -6,36 +6,66 @@ import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { measureOpenAICustomerAction } from "@/lib/openai-pixel";
 import { sendGTMEvent } from "@next/third-parties/google";
-import { useCallback, useMemo, useState } from "react";
-
-const applianceOptions = [
-  "",
-  "Refrigerator",
-  "Washer",
-  "Dryer",
-  "Dishwasher",
-  "Oven",
-  "Cooktop",
-  "Freezer",
-  "Ice Machine",
-  "Wine Cooler",
-  "Commercial Refrigerator",
-  "Other / not sure",
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Refrigerator,
+  WashingMachine,
+  Wind,
+  Utensils,
+  Flame,
+  Heater,
+  Snowflake,
+  IceCreamBowl,
+  Wine,
+  Store,
+  Wrench,
+  Check,
+  Plus,
+  ArrowRight,
+  ChevronDown,
+  MapPin,
+} from "lucide-react";
+import {
+  issues,
+  newUnit,
+  describe,
+  formatPhone,
+  localDate,
+  type Unit,
+} from "./repair-request";
+const icons = [
+  Refrigerator,
+  WashingMachine,
+  Wind,
+  Utensils,
+  Heater,
+  Flame,
+  Snowflake,
+  IceCreamBowl,
+  Wine,
+  Store,
+  Wrench,
 ];
-
-const preferredTimeWindows = [
-  "",
-  "8:00 AM - 10:00 AM",
-  "10:00 AM - 12:00 PM",
-  "12:00 PM - 2:00 PM",
-  "2:00 PM - 4:00 PM",
-  "4:00 PM - 6:00 PM",
-  "6:00 PM - 8:00 PM",
-  "Any time",
-];
-
-type FormStatus = "idle" | "submitting" | "success" | "error";
-
+const input =
+  "mt-2 w-full min-w-0 rounded-xl border border-border bg-white px-3 py-3 text-base font-normal text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
+const choice = (active: boolean) =>
+  "rounded-xl border px-3 py-2.5 text-sm font-medium transition " +
+  (active
+    ? "border-primary bg-primary text-white"
+    : "bg-white border-border text-primary hover:border-primary/60");
+const initial = {
+  phone: "",
+  contact: "",
+  name: "",
+  street: "",
+  city: "",
+  state: "",
+  zip: "",
+  unit: "",
+  email: "",
+  date: "",
+  time: "Any time",
+};
 type ContactSectionProps = {
   eyebrow?: string;
   title?: string;
@@ -57,460 +87,723 @@ export function ContactSection({
   defaultPromoCode = "",
   successMessage = "Thank you — your message was sent. We will contact you soon.",
 }: ContactSectionProps = {}) {
-  const [status, setStatus] = useState<FormStatus>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [step, setStep] = useState<1 | 2>(1);
-  const [stepError, setStepError] = useState("");
-  const [zipCode, setZipCode] = useState("");
-  const [addressResetKey, setAddressResetKey] = useState(0);
-  const handleAddressSelect = useCallback(({ zipCode: selectedZipCode }: { zipCode: string }) => {
-    if (selectedZipCode) {
-      setZipCode(selectedZipCode);
-    }
-  }, []);
-
-  const minDate = useMemo(() => {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }, []);
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const [units, setUnits] = useState(() => [newUnit(defaultAppliance)]);
+  const [fields, setFields] = useState(initial);
+  const [step, setStep] = useState(1);
+  const [sms, setSms] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+  const [draftReady, setDraftReady] = useState(false);
+  const [more, setMore] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const key =
+    "dapl-request:" + source + ":" + defaultAppliance + ":" + defaultPromoCode;
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+        if (
+          saved?.units?.length &&
+          saved.units.every(
+            (u: Unit) =>
+              typeof u.type === "string" &&
+              (!u.type || Object.hasOwn(issues, u.type)) &&
+              Array.isArray(u.problems) &&
+              typeof u.details === "string" &&
+              typeof u.model === "string",
+          )
+        ) {
+          setUnits(saved.units);
+          setFields({ ...initial, ...saved.fields });
+        }
+      } catch {}
+      setDraftReady(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [key]);
+  useEffect(() => {
+    if (!draftReady || success) return;
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ fields, units }));
+    } catch {}
+  }, [fields, units, key, draftReady, success]);
+  const update = (patch: Partial<typeof initial>) => {
+    setFields((f) => ({ ...f, ...patch }));
+    setError("");
+  };
+  const addressSelected = useCallback(
+    (
+      address: Pick<
+        typeof initial,
+        "street" | "city" | "state" | "zip" | "unit"
+      >,
+    ) => {
+      setFields((f) => ({ ...f, ...address, unit: address.unit || f.unit }));
+      setError("");
+    },
+    [],
+  );
+  function change(i: number, patch: Partial<Unit>) {
+    setUnits((list) => list.map((u, j) => (i === j ? { ...u, ...patch } : u)));
+    setError("");
+  }
+  function go(next: number) {
+    setStep(next);
+    setError("");
+    requestAnimationFrame(() => top.current?.focus());
+  }
+  const texting = fields.contact !== "" && fields.contact !== "Call me";
+  const field = (
+    name: keyof typeof initial,
+    label: string,
+    autoComplete: string,
+    placeholder: string,
+    maxLength: number,
+    pattern?: string,
+  ) => (
+    <label className="block min-w-0 text-sm font-semibold">
+      {label}
+      <input
+        className={input}
+        name={name}
+        autoComplete={autoComplete}
+        type={name === "phone" ? "tel" : name === "email" ? "email" : "text"}
+        inputMode={name === "zip" ? "numeric" : undefined}
+        required={!["email", "unit"].includes(name)}
+        value={fields[name]}
+        maxLength={maxLength}
+        pattern={pattern}
+        title={
+          name === "phone"
+            ? "Enter a 10-digit US phone number"
+            : name === "zip"
+              ? "Enter a 5-digit ZIP code"
+              : name === "state"
+                ? "Use a two-letter state code"
+                : undefined
+        }
+        placeholder={placeholder}
+        onChange={(e) =>
+          update({
+            [name]:
+              name === "phone"
+                ? formatPhone(e.target.value)
+                : name === "state"
+                  ? e.target.value.toUpperCase()
+                  : e.target.value,
+          })
+        }
+      />
+    </label>
+  );
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const fd = new FormData(form);
-
+    if (busy) return;
     if (step === 1) {
-      const appliance = String(fd.get("appliance") ?? "").trim();
-      const zipCode = String(fd.get("zipCode") ?? "").trim();
-      const phone = String(fd.get("phone") ?? "").trim();
-      const contactMethod = String(fd.get("contactMethod") ?? "").trim();
-      const smsConsent = String(fd.get("smsConsent") ?? "") === "yes";
-
-      if (!appliance || !zipCode || !phone || !contactMethod) {
-        setStepError("Please add appliance, ZIP code, phone, and preferred contact.");
+      const phone = formatPhone(
+        String(new FormData(e.currentTarget).get("phone") || ""),
+      );
+      if (phone.replace(/\D/g, "").length !== 10)
+        return setError("Enter a 10-digit US phone number.");
+      update({ phone });
+      const missing = units.findIndex(
+        (u) =>
+          !u.type ||
+          (!u.problems.length && !u.details.trim()) ||
+          (u.problems.includes("Other") && !u.details.trim()),
+      );
+      if (missing >= 0) {
+        document
+          .getElementById("unit-" + missing)
+          ?.scrollIntoView({ block: "center" });
+        setError(
+          "Choose an appliance and describe the issue for item " +
+            (missing + 1) +
+            ".",
+        );
         return;
       }
-
-      if ((contactMethod === "Text me" || contactMethod === "Call or text") && !smsConsent) {
-        setStepError("Please check SMS consent if you prefer text messages.");
-        return;
-      }
-
-      setStepError("");
-      setStep(2);
+      if (!fields.contact) return setError("Choose how we should contact you.");
+      if (texting && !sms)
+        return setError("Please agree to service texts or choose Call me.");
+      go(2);
       return;
     }
-
-    const contactMethod = String(fd.get("contactMethod") ?? "").trim();
-    const zipCode = String(fd.get("zipCode") ?? "").trim();
-    const smsConsent = String(fd.get("smsConsent") ?? "") === "yes";
-    const preferredWindow = String(fd.get("preferredWindow") ?? "").trim();
-    const model = String(fd.get("model") ?? "").trim();
-    const symptoms = String(fd.get("message") ?? "").trim();
-
-    const payload = {
-      name: String(fd.get("name") ?? "").trim(),
-      phone: String(fd.get("phone") ?? "").trim(),
-      email: String(fd.get("email") ?? "").trim(),
-      address: String(fd.get("address") ?? "").trim(),
-      appliance: String(fd.get("appliance") ?? "").trim(),
-      promoCode: String(fd.get("promoCode") ?? "").trim(),
-      leadSource: String(fd.get("leadSource") ?? "").trim(),
-      preferredDate: String(fd.get("preferredDate") ?? "").trim(),
-      preferredWindow,
-      zipCode,
-      model,
-      contactMethod,
-      smsConsent,
-      message: [
-        zipCode ? `ZIP code: ${zipCode}` : "",
-        contactMethod ? `Preferred contact: ${contactMethod}` : "",
-        model ? `Model / serial: ${model}` : "",
-        symptoms ? `Symptoms: ${symptoms}` : "",
-        preferredWindow ? `Preferred time window: ${preferredWindow}` : "",
-        smsConsent
-          ? "SMS consent: Customer checked the service SMS consent box on the website form."
-          : "SMS consent: Not checked on the website form.",
-      ].filter(Boolean).join("\n\n"),
-      company: String(fd.get("company") ?? "").trim(),
+    const submitted = new FormData(e.currentTarget);
+    const {
+      name,
+      phone,
+      email,
+      street,
+      city,
+      state,
+      zip,
+      unit,
+      time,
+      date,
+      contact,
+    } = {
+      ...fields,
+      ...Object.fromEntries(
+        ["name", "street", "city", "state", "zip", "unit", "email"].map((n) => [
+          n,
+          String(submitted.get(n) ?? ""),
+        ]),
+      ),
     };
-
-    setStatus("submitting");
-    setErrorMessage("");
-
+    if (!name.trim() || !street.trim() || !city.trim())
+      return setError("Add your name, street and city.");
+    const address = [
+      street.trim() + (unit.trim() ? " Unit " + unit.trim() : ""),
+      city.trim(),
+      state + " " + zip,
+    ].join(", ");
+    const { appliance, model, symptoms } = describe(units);
+    const message = [
+      "ZIP code: " + zip,
+      "Preferred contact: " + contact,
+      model && "Model / serial: " + model,
+      "Symptoms: " + symptoms,
+      "Preferred time window: " + time,
+      sms && texting
+        ? "SMS consent: Customer checked the service SMS consent box on the website form."
+        : "SMS consent: Not checked on the website form.",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    if (message.length > 2800)
+      return setError(
+        "Please shorten the repair descriptions. Go back to edit them.",
+      );
+    const payload = {
+      name: name.trim(),
+      phone,
+      email: email.trim(),
+      address,
+      appliance,
+      promoCode: defaultPromoCode,
+      leadSource: source,
+      preferredDate: date,
+      preferredWindow: time,
+      zipCode: zip,
+      model,
+      contactMethod: contact,
+      smsConsent: sms && texting,
+      message,
+      company: new FormData(e.currentTarget).get("company"),
+    };
+    setBusy(true);
+    setError("");
     try {
-      const res = await fetch("/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-
-      if (!res.ok) {
-        setErrorMessage(data.error ?? "Something went wrong. Please try again.");
-        setStatus("error");
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        setError(
+          data.error || "Could not send your request. Please try again.",
+        );
         return;
       }
-
-      sendGTMEvent({
-        event: "generate_lead",
-        form_name: source,
-        appliance: payload.appliance || "unknown",
-        promo_code: payload.promoCode || "",
-        lead_source: payload.leadSource || source,
-      });
-      measureOpenAICustomerAction("lead_created");
-      setStatus("success");
-      form.reset();
-      setZipCode("");
-      setAddressResetKey((current) => current + 1);
-      setStep(1);
+      setSuccess(true);
+      try {
+        sessionStorage.removeItem(key);
+      } catch {}
+      setUnits([newUnit(defaultAppliance)]);
+      setFields(initial);
+      setSms(false);
+      setMore(false);
+      go(1);
+      try {
+        sendGTMEvent({
+          event: "generate_lead",
+          form_name: source,
+          appliance,
+          promo_code: defaultPromoCode,
+          lead_source: source,
+        });
+        measureOpenAICustomerAction("lead_created");
+      } catch {}
     } catch {
-      setErrorMessage("Network error. Please call us instead.");
-      setStatus("error");
+      setError("Connection problem. Please try again or call us.");
+    } finally {
+      setBusy(false);
     }
   }
-
-  function handleStepOneContinue(e: React.MouseEvent<HTMLButtonElement>) {
-    const form = e.currentTarget.form;
-    if (!form) return;
-
-    const fd = new FormData(form);
-    const appliance = String(fd.get("appliance") ?? "").trim();
-    const zipCode = String(fd.get("zipCode") ?? "").trim();
-    const phone = String(fd.get("phone") ?? "").trim();
-    const contactMethod = String(fd.get("contactMethod") ?? "").trim();
-    const smsConsent = String(fd.get("smsConsent") ?? "") === "yes";
-
-    if (!appliance || !zipCode || !phone || !contactMethod) {
-      setStepError("Please add appliance, ZIP code, phone, and preferred contact.");
-      return;
-    }
-
-    if ((contactMethod === "Text me" || contactMethod === "Call or text") && !smsConsent) {
-      setStepError("Please check SMS consent if you prefer text messages.");
-      return;
-    }
-
-    setStepError("");
-    setStep(2);
-  }
-
-  const fieldClass =
-    "mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-foreground outline-none ring-primary/30 transition focus:border-primary focus:ring-2";
-
   return (
     <section id="contact" className="bg-surface py-20">
       <div className="container-shell">
         <FadeUp>
-          <SectionHeading eyebrow={eyebrow} title={title} description={description} />
+          <SectionHeading
+            eyebrow={eyebrow}
+            title={title}
+            description={description}
+          />
         </FadeUp>
-
-        <FadeUp delay={0.08} className="mx-auto mt-10 max-w-2xl">
-          <form
-            onSubmit={handleSubmit}
-            className="relative rounded-3xl border border-border bg-[#f8fbff] p-6 shadow-sm sm:p-8"
-            noValidate
+        <FadeUp delay={0.08} className="mx-auto mt-9 max-w-2xl">
+          <div
+            ref={top}
+            tabIndex={-1}
+            className="scroll-mt-28 rounded-3xl border border-border bg-[#f8fbff] p-4 text-primary shadow-sm outline-none sm:p-8"
           >
-            <div
-              className="absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
-              aria-hidden="true"
-            >
-              <label htmlFor="contact-company">Company</label>
-              <input id="contact-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
-            </div>
-            <input type="hidden" name="leadSource" value={source} />
-            <input type="hidden" name="promoCode" value={defaultPromoCode} />
-
-            <div className="mb-6 flex items-center gap-3">
-              {[1, 2].map((item) => (
-                <div
-                  key={item}
-                  className={`h-2 flex-1 rounded-full transition ${
-                    step >= item ? "bg-primary" : "bg-border"
-                  }`}
-                  aria-hidden="true"
-                />
-              ))}
-            </div>
-
-            <div className="mb-6 rounded-2xl border border-primary/10 bg-white px-4 py-3">
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-primary">
-                Step {step} of 2
-              </p>
-              <p className="mt-1 text-sm font-semibold text-foreground">
-                {step === 1 ? "Quick repair request" : "Service details"}
-              </p>
-            </div>
-
-            <div className={step === 1 ? "grid gap-5 sm:grid-cols-2" : "hidden"}>
-              <div className="sm:col-span-2">
-                <label htmlFor="contact-appliance" className="text-sm font-semibold text-foreground">
-                  Appliance <span className="text-accent">*</span>
-                </label>
-                <select
-                  id="contact-appliance"
-                  name="appliance"
-                  className={fieldClass}
-                  defaultValue={defaultAppliance}
-                >
-                  {applianceOptions.map((opt) =>
-                    opt === "" ? (
-                      <option key="empty" value="">
-                        Select type
-                      </option>
-                    ) : (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="contact-zip-code" className="text-sm font-semibold text-foreground">
-                  ZIP code <span className="text-accent">*</span>
-                </label>
-                <input
-                  id="contact-zip-code"
-                  name="zipCode"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  placeholder="28227"
-                  value={zipCode}
-                  onChange={(event) => setZipCode(event.target.value)}
-                  className={fieldClass}
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-phone" className="text-sm font-semibold text-foreground">
-                  Phone <span className="text-accent">*</span>
-                </label>
-                <input
-                  id="contact-phone"
-                  name="phone"
-                  type="tel"
-                  required
-                  autoComplete="tel"
-                  placeholder="(980) 555-0100"
-                  className={fieldClass}
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <p className="text-sm font-semibold text-foreground">
-                  Preferred contact <span className="text-accent">*</span>
-                </p>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                  {["Call me", "Text me", "Call or text"].map((method) => (
-                    <label
-                      key={method}
-                      className="flex cursor-pointer items-center justify-center rounded-full border border-border bg-white px-4 py-3 text-sm font-semibold text-foreground transition has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
-                    >
-                      <input
-                        type="radio"
-                        name="contactMethod"
-                        value={method}
-                        className="sr-only"
-                      />
-                      {method}
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <label className="sm:col-span-2 flex gap-3 rounded-2xl border border-border bg-white px-4 py-3 text-xs leading-5 text-muted">
-                <input
-                  type="checkbox"
-                  name="smsConsent"
-                  value="yes"
-                  className="mt-1 h-4 w-4 shrink-0 rounded border-border text-primary focus:ring-primary"
-                />
-                <span>
-                  I agree to receive service-related SMS messages from DAPL Appliance Repair about my
-                  request, appointment updates, invoice links, payment reminders, and customer support.
-                  Message frequency varies. Message and data rates may apply. Reply STOP to opt out or
-                  HELP for help.
-                </span>
-              </label>
-              {defaultPromoCode ? (
-                <p className="sm:col-span-2 rounded-2xl border border-primary/10 bg-white px-4 py-3 text-sm font-semibold text-primary">
-                  Promo code applied: {defaultPromoCode}
-                </p>
-              ) : null}
-              {stepError ? (
-                <p className="sm:col-span-2 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm text-foreground" role="alert">
-                  {stepError}
-                </p>
-              ) : null}
-            </div>
-
-            <div className={step === 2 ? "grid gap-5 sm:grid-cols-2" : "hidden"}>
-              <div className="sm:col-span-2">
-                <label htmlFor="contact-address" className="text-sm font-semibold text-foreground">
-                  Service address <span className="text-accent">*</span>
-                </label>
-                <AddressAutocomplete
-                  key={addressResetKey}
-                  name="address"
-                  placeholder="Start typing your service address"
-                  className={fieldClass}
-                  onSelect={handleAddressSelect}
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-name" className="text-sm font-semibold text-foreground">
-                  Name <span className="text-muted">(optional)</span>
-                </label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  className={fieldClass}
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-email" className="text-sm font-semibold text-foreground">
-                  Email <span className="text-muted">(optional)</span>
-                </label>
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  className={fieldClass}
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="contact-model" className="text-sm font-semibold text-foreground">
-                  Model / serial <span className="text-muted">(optional)</span>
-                </label>
-                <input
-                  id="contact-model"
-                  name="model"
-                  type="text"
-                  autoComplete="off"
-                  placeholder="If you have it"
-                  className={fieldClass}
-                />
-              </div>
-              <div className="min-w-0">
-                <label htmlFor="contact-preferred-date" className="text-sm font-semibold text-foreground">
-                  Preferred service date (optional)
-                </label>
-                <input
-                  id="contact-preferred-date"
-                  name="preferredDate"
-                  type="date"
-                  min={minDate}
-                  className={fieldClass}
-                />
-                <p className="mt-1.5 text-xs text-muted">
-                  We will confirm availability. Same-day and emergency visits when possible.
-                </p>
-              </div>
-              <div className="min-w-0">
-                <label htmlFor="contact-preferred-window" className="text-sm font-semibold text-foreground">
-                  Preferred time window (optional)
-                </label>
-                <select
-                  id="contact-preferred-window"
-                  name="preferredWindow"
-                  className={fieldClass}
-                  defaultValue=""
-                >
-                  {preferredTimeWindows.map((window) =>
-                    window === "" ? (
-                      <option key="empty" value="">
-                        Select window
-                      </option>
-                    ) : (
-                      <option key={window} value={window}>
-                        {window}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="contact-message" className="text-sm font-semibold text-foreground">
-                  Symptoms <span className="text-accent">*</span>
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={5}
-                  className={`${fieldClass} resize-y`}
-                  placeholder="What is the appliance doing?"
-                />
-              </div>
-            </div>
-
-            {status === "success" ? (
-              <p
-                className="mt-5 rounded-xl border border-green-500/35 bg-green-50 px-4 py-3 text-sm font-semibold text-foreground shadow-sm"
-                role="status"
-              >
-                {successMessage}
-              </p>
-            ) : null}
-
-            {status === "error" && errorMessage ? (
-              <p
-                className="mt-5 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm text-foreground"
-                role="alert"
-              >
-                {errorMessage}
-              </p>
-            ) : null}
-
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-              {step === 1 ? (
+            {success ? (
+              <div role="status" className="py-8 text-center">
+                <Check className="mx-auto mb-4 text-green-700" />
+                <h3 className="text-xl font-bold">Request received</h3>
+                <p className="my-4">{successMessage}</p>
                 <button
                   type="button"
-                  onClick={handleStepOneContinue}
-                  className="inline-flex flex-1 items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition hover:brightness-95 sm:flex-none"
+                  className={choice(false)}
+                  onClick={() => setSuccess(false)}
                 >
-                  Continue
+                  Start another request
                 </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStepError("");
-                      setStep(1);
-                    }}
-                    className="inline-flex items-center justify-center rounded-full border border-primary/25 bg-white px-6 py-3 text-center text-sm font-semibold text-primary transition hover:bg-primary/5"
+              </div>
+            ) : (
+              <form autoComplete="on" onSubmit={submit}>
+                <input
+                  className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                  name="company"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  autoComplete="off"
+                />
+                <div className="mb-5 flex gap-2">
+                  {[1, 2].map((n) => (
+                    <div
+                      key={n}
+                      className={
+                        "h-1.5 flex-1 rounded-full " +
+                        (step >= n ? "bg-primary" : "bg-primary/10")
+                      }
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-widest">
+                  <span>Step {step} of 2</span>
+                  {defaultPromoCode && (
+                    <span className="rounded-full bg-green-100 px-3 py-1 text-green-900">
+                      {defaultPromoCode} applied
+                    </span>
+                  )}
+                </div>
+                <h3 className="mb-5 mt-1 text-2xl font-bold tracking-tight">
+                  {step === 1 ? "What needs repair?" : "Service details"}
+                </h3>
+                <fieldset disabled={busy} className="min-w-0 space-y-5">
+                  {step === 1 ? (
+                    <>
+                      {units.map((u, i) => (
+                        <div
+                          key={i}
+                          id={"unit-" + i}
+                          className="space-y-4 rounded-2xl border border-border bg-white p-3 sm:p-5"
+                        >
+                          {units.length > 1 && (
+                            <div className="flex items-center justify-between text-sm font-bold">
+                              Appliance {i + 1}
+                              <button
+                                type="button"
+                                className="text-accent"
+                                onClick={() => {
+                                  setUnits(units.filter((_, j) => i !== j));
+                                  setError("");
+                                }}
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          )}
+                          <div className="grid grid-cols-3 gap-2">
+                            {Object.keys(issues).map((type, j) => {
+                              const Icon = icons[j];
+                              if (j >= 6 && !more && u.type !== type)
+                                return null;
+                              return (
+                                <button
+                                  type="button"
+                                  key={type}
+                                  aria-pressed={u.type === type}
+                                  onClick={() => {
+                                    if (u.type !== type)
+                                      change(i, { type, problems: [] });
+                                  }}
+                                  className={
+                                    "relative flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border p-1 text-center text-[11px] font-semibold transition [overflow-wrap:anywhere] sm:text-sm " +
+                                    (u.type === type
+                                      ? "border-primary bg-primary text-white"
+                                      : "border-border bg-white hover:border-primary/70")
+                                  }
+                                >
+                                  <Icon size={25} strokeWidth={1.65} />
+                                  {type}
+                                  {u.type === type && (
+                                    <Check
+                                      size={14}
+                                      className="absolute right-1 top-1"
+                                    />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <button
+                            type="button"
+                            aria-expanded={more}
+                            className="flex items-center gap-1 text-sm font-semibold"
+                            onClick={() => setMore(!more)}
+                          >
+                            {more ? "Show fewer" : "More appliances"}
+                            <ChevronDown size={16} />
+                          </button>
+                          {u.type && (
+                            <fieldset>
+                              <legend className="mb-2 text-sm font-semibold">
+                                What’s wrong?{" "}
+                                <span className="font-normal text-muted">
+                                  Select all that apply
+                                </span>
+                              </legend>
+                              <div className="flex flex-wrap gap-2">
+                                {[...issues[u.type], "Other"].map((problem) => {
+                                  const active = u.problems.includes(problem);
+                                  return (
+                                    <button
+                                      type="button"
+                                      key={problem}
+                                      aria-pressed={active}
+                                      className={choice(active)}
+                                      onClick={() =>
+                                        change(i, {
+                                          problems: active
+                                            ? u.problems.filter(
+                                                (p) => p !== problem,
+                                              )
+                                            : [...u.problems, problem],
+                                        })
+                                      }
+                                    >
+                                      {problem}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </fieldset>
+                          )}
+                          <label className="block text-sm font-semibold">
+                            Describe the problem{" "}
+                            {u.problems.length > 0 &&
+                              !u.problems.includes("Other") &&
+                              "(optional)"}
+                            <textarea
+                              className={input}
+                              rows={2}
+                              value={u.details}
+                              maxLength={1200}
+                              placeholder={
+                                u.problems.some((problem) => problem !== "Other")
+                                  ? "When did it start? Does it happen every time?"
+                                  : "What happens when you use it? Any noise, leaks or error codes?"
+                              }
+                              onChange={(e) =>
+                                change(i, { details: e.target.value })
+                              }
+                            />
+                          </label>
+                          {u.problems.some((problem) => problem !== "Other") && (
+                            <button
+                              type="button"
+                              className="rounded-lg border border-primary/25 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/5"
+                              onClick={() => {
+                                const lines = u.problems.filter(
+                                  (problem) =>
+                                    problem !== "Other" &&
+                                    !u.details.split("\n").includes(problem),
+                                );
+                                change(i, {
+                                  details: [u.details.trim(), ...lines]
+                                    .filter(Boolean)
+                                    .join("\n")
+                                    .slice(0, 1200),
+                                });
+                              }}
+                            >
+                              Add selected symptoms to description
+                            </button>
+                          )}
+                          <details open={u.model ? true : undefined}>
+                            <summary className="cursor-pointer text-sm font-semibold">
+                              Model or serial number (optional)
+                            </summary>
+                            <input
+                              aria-label="Model or serial number"
+                              className={input}
+                              autoComplete="off"
+                              maxLength={120}
+                              value={u.model}
+                              onChange={(e) =>
+                                change(i, { model: e.target.value })
+                              }
+                            />
+                          </details>
+                        </div>
+                      ))}
+                      <button
+                        className="flex items-center gap-2 text-sm font-bold"
+                        type="button"
+                        onClick={() => {
+                          setUnits([...units, newUnit()]);
+                          setError("");
+                          requestAnimationFrame(() =>
+                            document
+                              .getElementById("unit-" + units.length)
+                              ?.scrollIntoView({ block: "center" }),
+                          );
+                        }}
+                      >
+                        <Plus size={18} />
+                        Add another appliance
+                      </button>
+                      {field(
+                        "phone",
+                        "Phone number",
+                        "tel",
+                        "(980) 555-0100",
+                        24,
+                        "\\([0-9]{3}\\) [0-9]{3}-[0-9]{4}",
+                      )}
+                      <fieldset>
+                        <legend className="mb-2 text-sm font-semibold">
+                          Preferred contact
+                        </legend>
+                        <div className="grid grid-cols-3 gap-2">
+                          {["Call me", "Text me", "Call or text"].map((c) => (
+                            <button
+                              type="button"
+                              key={c}
+                              className={choice(fields.contact === c)}
+                              aria-pressed={fields.contact === c}
+                              onClick={() => {
+                                update({ contact: c });
+                                if (c === "Call me") setSms(false);
+                              }}
+                            >
+                              {c}
+                            </button>
+                          ))}
+                        </div>
+                      </fieldset>
+                      {texting && (
+                        <label className="flex gap-3 text-xs leading-5 text-muted">
+                          <input
+                            type="checkbox"
+                            className="mt-1 size-4 shrink-0"
+                            checked={sms}
+                            onChange={(e) => setSms(e.target.checked)}
+                          />
+                          I agree to receive service-related SMS messages from
+                          DAPL Appliance Repair about my request, appointment
+                          updates, invoice links, payment reminders, and
+                          customer support. Message frequency varies. Message
+                          and data rates may apply. Reply STOP to opt out or
+                          HELP for help.
+                        </label>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-white p-3 text-sm">
+                        <div>
+                          <strong>{describe(units).appliance}</strong>
+                          <div>
+                            {fields.phone} · {fields.contact}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="font-bold underline"
+                          onClick={() => go(1)}
+                        >
+                          Edit
+                        </button>
+                      </div>
+                      {field(
+                        "name",
+                        "Full name",
+                        "name",
+                        "First and last name",
+                        120,
+                      )}
+                      <fieldset className="min-w-0 space-y-3">
+                        <legend className="mb-2 flex items-center gap-2 font-bold">
+                          <MapPin size={18} />
+                          Service address
+                        </legend>
+                        <AddressAutocomplete onSelect={addressSelected} />
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
+                          <div className="col-span-2 sm:col-span-4">
+                            {field(
+                              "street",
+                              "Street address",
+                              "address-line1",
+                              "123 Main St",
+                              120,
+                              "[0-9][^,]*",
+                            )}
+                          </div>
+                          <div className="col-span-2">
+                            {field(
+                              "unit",
+                              "Apt / Unit (optional)",
+                              "address-line2",
+                              "Unit number",
+                              30,
+                              "[^,]*",
+                            )}
+                          </div>
+                          <div className="col-span-2 sm:col-span-3">
+                            {field(
+                              "city",
+                              "City",
+                              "address-level2",
+                              "Charlotte",
+                              80,
+                              "[^,0-9]+",
+                            )}
+                          </div>
+                          {field(
+                            "state",
+                            "State",
+                            "address-level1",
+                            "NC",
+                            2,
+                            "[A-Za-z]{2}",
+                          )}
+                          <div className="sm:col-span-2">
+                            {field(
+                              "zip",
+                              "ZIP code",
+                              "postal-code",
+                              "28227",
+                              10,
+                              "[0-9]{5}(-[0-9]{4})?",
+                            )}
+                          </div>
+                        </div>
+                      </fieldset>
+                      <fieldset>
+                        <legend className="mb-2 text-sm font-semibold">
+                          Preferred date (optional)
+                        </legend>
+                        <div className="flex flex-wrap gap-2">
+                          {["Today", "Tomorrow"].map((day, i) => (
+                            <button
+                              type="button"
+                              key={day}
+                              className={choice(fields.date === localDate(i))}
+                              onClick={() => update({ date: localDate(i) })}
+                            >
+                              {day}
+                            </button>
+                          ))}
+                          <input
+                            type="date"
+                            aria-label="Preferred service date"
+                            min={localDate()}
+                            value={fields.date}
+                            onChange={(e) => update({ date: e.target.value })}
+                            className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-white px-3"
+                          />
+                        </div>
+                      </fieldset>
+                      <fieldset>
+                        <legend className="mb-2 text-sm font-semibold">
+                          Preferred time
+                        </legend>
+                        <div className="flex flex-wrap gap-2">
+                          {["Any time", "Morning", "Afternoon", "Evening"].map(
+                            (t) => (
+                              <button
+                                key={t}
+                                type="button"
+                                className={choice(fields.time === t)}
+                                aria-pressed={fields.time === t}
+                                onClick={() => update({ time: t })}
+                              >
+                                {t}
+                              </button>
+                            ),
+                          )}
+                        </div>
+                        <p className="mt-2 text-xs text-muted">
+                          We’ll contact you to confirm availability before
+                          scheduling.
+                        </p>
+                      </fieldset>
+                      {field(
+                        "email",
+                        "Email (optional)",
+                        "email",
+                        "you@example.com",
+                        254,
+                      )}
+                    </>
+                  )}
+                  {error && (
+                    <p
+                      role="alert"
+                      className="text-sm font-semibold text-accent"
+                    >
+                      {error}
+                    </p>
+                  )}
+                  <div className="flex gap-3">
+                    {step === 2 && (
+                      <button
+                        type="button"
+                        className={choice(false)}
+                        onClick={() => go(1)}
+                      >
+                        Back
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 py-3 font-bold text-white hover:brightness-95 disabled:opacity-60"
+                    >
+                      {step === 1
+                        ? "Continue"
+                        : busy
+                          ? "Sending…"
+                          : "Request service"}
+                      <ArrowRight size={18} />
+                    </button>
+                  </div>
+                </fieldset>
+                <p className="mt-4 text-xs leading-5 text-muted">
+                  By submitting this form, you agree we may contact you about
+                  your request. We do not sell your information. See our{" "}
+                  <Link
+                    href="/privacy-policy"
+                    className="font-semibold text-primary hover:underline"
                   >
-                    Back
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={status === "submitting"}
-                    className="inline-flex flex-1 items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
+                    Privacy Policy
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    href="/terms-and-conditions"
+                    className="font-semibold text-primary hover:underline"
                   >
-                    {status === "submitting" ? "Sending..." : "Send request"}
-                  </button>
-                </>
-              )}
-            </div>
-            <p className="mt-4 text-xs leading-5 text-muted">
-              By submitting this form, you agree we may contact you about your request. We do not
-              sell your information. See our{" "}
-              <Link href="/privacy-policy" className="font-semibold text-primary hover:underline">
-                Privacy Policy
-              </Link>{" "}
-              and{" "}
-              <Link href="/terms-and-conditions" className="font-semibold text-primary hover:underline">
-                Terms
-              </Link>
-              .
-            </p>
-          </form>
+                    Terms
+                  </Link>
+                  .
+                </p>
+              </form>
+            )}
+          </div>
         </FadeUp>
       </div>
     </section>

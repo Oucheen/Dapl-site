@@ -10,6 +10,11 @@ type PlaceAutocompleteElement = HTMLElement & {
 
 type GooglePlace = {
   formattedAddress?: string;
+  addressComponents?: {
+    types: string[];
+    longText: string;
+    shortText: string;
+  }[];
   fetchFields: (options: { fields: string[] }) => Promise<void>;
 };
 
@@ -66,105 +71,95 @@ function loadGoogleMaps(apiKey: string) {
 }
 
 function getZipCode(address: string) {
-  return address.match(/\b[A-Z]{2}\s+(\d{5}(?:-\d{4})?)(?:,\s*(?:USA|United States))?\s*$/i)?.[1] ?? "";
+  return (
+    address.match(
+      /\b[A-Z]{2}\s+(\d{5}(?:-\d{4})?)(?:,\s*(?:USA|United States))?\s*$/i,
+    )?.[1] ?? ""
+  );
 }
 
 export function AddressAutocomplete({
-  name,
-  placeholder,
-  className,
-  resetKey = 0,
   onSelect,
 }: {
-  name: string;
-  placeholder?: string;
-  className?: string;
-  resetKey?: number;
-  onSelect?: (selection: { address: string; zipCode: string }) => void;
+  onSelect: (values: {
+    street: string;
+    city: string;
+    state: string;
+    zip: string;
+    unit: string;
+  }) => void;
 }) {
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
-  const widgetHostRef = useRef<HTMLDivElement>(null);
-  const [value, setValue] = useState("");
-  const [loadFailed, setLoadFailed] = useState(false);
-
+  const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
+  const host = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(false);
   useEffect(() => {
-    if (!apiKey || !widgetHostRef.current) {
-      return;
-    }
-
-    let cancelled = false;
-    let widget: PlaceAutocompleteElement | null = null;
-
-    loadGoogleMaps(apiKey)
-      .then(async () => {
-        const places = await getGoogleMaps()?.importLibrary("places");
-
-        if (cancelled || !places?.PlaceAutocompleteElement || !widgetHostRef.current) {
-          return;
-        }
-
-        widget = new places.PlaceAutocompleteElement();
-        widget.placeholder = placeholder || "Start typing your service address";
-        widget.includedRegionCodes = ["us"];
-        widgetHostRef.current.replaceChildren(widget);
-
-        widget.addEventListener("input", () => {
-          setValue(widget?.value || "");
-        });
-
-        widget.addEventListener("gmp-select", async (event) => {
-          const selected = event as PlaceSelectEvent;
-          const place = selected.placePrediction?.toPlace();
-
-          if (!place) {
-            return;
-          }
-
-          await place.fetchFields({ fields: ["formattedAddress"] });
-          const address = place.formattedAddress || widget?.value || "";
-          const zipCode = getZipCode(address);
-
-          setValue(address);
-          onSelect?.({ address, zipCode });
-        });
-
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLoadFailed(true);
+    if (!key || !host.current) return;
+    let stopped = false;
+    let widget: PlaceAutocompleteElement | undefined;
+    let version = 0;
+    async function setup() {
+      await loadGoogleMaps(key!);
+      const places = await getGoogleMaps()?.importLibrary("places");
+      if (stopped || !places?.PlaceAutocompleteElement || !host.current) return;
+      widget = new places.PlaceAutocompleteElement();
+      widget.placeholder = "Search by street address";
+      widget.includedRegionCodes = ["us"];
+      widget.setAttribute("aria-label", "Search for a service address");
+      widget.addEventListener("input", () => {
+        version++;
+      });
+      widget.addEventListener("gmp-select", async (event) => {
+        const place = (event as PlaceSelectEvent).placePrediction?.toPlace();
+        if (!place) return;
+        const selected = ++version;
+        try {
+          await place.fetchFields({
+            fields: ["addressComponents", "formattedAddress"],
+          });
+          if (stopped || selected !== version) return;
+          const part = (type: string) =>
+            place.addressComponents?.find((c) => c.types.includes(type));
+          const get = (type: string) => part(type)?.longText || "";
+          const street = [get("street_number"), get("route")]
+            .filter(Boolean)
+            .join(" ");
+          if (!street) throw Error();
+          onSelect({
+            street,
+            city:
+              get("locality") ||
+              get("postal_town") ||
+              get("sublocality_level_1"),
+            state: part("administrative_area_level_1")?.shortText || "",
+            zip: get("postal_code") || getZipCode(place.formattedAddress || ""),
+            unit: get("subpremise"),
+          });
+        } catch {
+          if (!stopped) setError(true);
         }
       });
-
+      host.current.replaceChildren(widget);
+      setReady(true);
+    }
+    setup().catch(() => {
+      if (!stopped) setError(true);
+    });
     return () => {
-      cancelled = true;
+      stopped = true;
       widget?.remove();
     };
-  }, [apiKey, onSelect, placeholder, resetKey]);
-
-  if (!apiKey || loadFailed) {
-    return (
-      <input
-        id={`${name}-input`}
-        name={name}
-        type="text"
-        autoComplete="street-address"
-        placeholder={placeholder || "Street address, city, ZIP"}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        className={className}
-      />
-    );
-  }
-
+  }, [key, onSelect]);
+  if (!key || error) return null;
   return (
-    <>
+    <div className={ready ? "space-y-2" : "hidden"}>
       <div
-        ref={widgetHostRef}
-        className="min-h-[50px] overflow-hidden rounded-xl border border-border bg-white px-1 py-1 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
-        aria-label="Service address with Google suggestions"
-        aria-busy="true"
+        ref={host}
+        className="rounded-xl border border-border bg-white p-1"
       />
-      <input type="hidden" name={name} value={value} />
-    </>
+      <p className="text-xs text-muted">
+        Choose a suggestion or enter the address below.
+      </p>
+    </div>
   );
 }

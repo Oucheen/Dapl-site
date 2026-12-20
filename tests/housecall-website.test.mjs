@@ -239,3 +239,29 @@ test("five-digit street numbers never replace the postal code in new or saved fo
   fields.message = "ZIP code: 99999";
   assert.equal((await run({ job: true, fields })).status, "address");
 });
+
+test("a repair request keeps each oven and cooktop with its own model and symptoms in HCP", async () => {
+  const source = fs.readFileSync("src/components/sections/repair-request.ts", "utf8");
+  const form = {};
+  new Function("exports", ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText)(form);
+  assert.equal(form.formatPhone("+1 704-555-0183"), "(704) 555-0183");
+  assert.equal(form.formatPhone("7045550183"), "(704) 555-0183");
+  const appliances = [
+    { ...form.newUnit("Oven"), problems: ["Not heating"], model: "TOP" },
+    { ...form.newUnit("Oven"), details: "Lower oven runs hot", model: "LOWER" },
+    { ...form.newUnit("Cooktop"), problems: ["Installation"], model: "C123" },
+  ];
+  const { appliance, symptoms, model } = form.describe(appliances);
+  assert.equal(appliance, "2 × Oven, Cooktop");
+  assert.equal(model, "");
+  assert.equal(form.describe([appliances[0]]).model, "TOP");
+  const fields = { ...jobFields, appliance, message: "ZIP code: 20001\n\nSymptoms: " + symptoms };
+  const result = await run({ fields });
+  assert.equal(result.writes.length, 1);
+  const note = result.writes[0].note;
+  assert.match(note, /1\. Oven · Model: TOP\nNot heating/);
+  assert.match(note, /2\. Oven · Model: LOWER\nLower oven runs hot/);
+  assert.match(note, /3\. Cooktop · Model: C123\nInstallation/);
+});
