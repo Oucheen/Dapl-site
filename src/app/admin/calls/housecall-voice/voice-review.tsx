@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AddressMapPreview } from "@/components/admin/dispatch-map";
 import DispatchAddressInput from "./dispatch-address-input";
 import type { Draft, Fields } from "@/lib/housecall-voice";
@@ -85,6 +85,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [allowMissingPhone, setAllowMissingPhone] = useState(false);
   const [showPaste, setShowPaste] = useState(false);
   const [pastedText, setPastedText] = useState("");
+  const jobCreatedDialog = useRef<HTMLDialogElement>(null);
   const isReview = draft?.status === "review";
   const mapAddress = fields.street && fields.city && fields.state
     ? [fields.street, fields.unit, fields.city, fields.state, fields.zip].filter(Boolean).join(", ")
@@ -274,6 +275,9 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
         if (data.customers) setCustomers(data.customers);
         if (action === "process" && prepareDraft && data.draft) await prepareRecordingDraft(data.draft);
         if (action === "save") setNotice("Draft saved.");
+        if (prepareDraft && action === "approve" && data.draft?.status === "created" && data.draft.job_id) {
+          jobCreatedDialog.current?.showModal();
+        }
       } catch (cause) {
         if (action === "approve") {
           const current = (await request({ action: "open", id: draft.id }).catch(() => undefined))?.draft;
@@ -619,6 +623,21 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           </div>}
           {isReview && showAddressMap && mapAddress && <AddressMapPreview key={mapAddress} address={mapAddress} apiKey={mapsApiKey} />}
         </section>
+      )}
+      {prepareDraft && (
+        <dialog ref={jobCreatedDialog} aria-labelledby="dispatch-job-created-title"
+          aria-describedby="dispatch-job-created-details"
+          className="fixed inset-0 m-auto w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-border bg-white p-6 text-foreground shadow-xl backdrop:bg-black/50">
+          <h2 id="dispatch-job-created-title" className="text-lg font-bold text-primary">Job created</h2>
+          <p id="dispatch-job-created-details" className="mt-2 break-all text-sm text-muted">
+            The job was created in Housecall Pro.{draft?.job_id && <> Job ID: {draft.job_id}</>}
+          </p>
+          <div className="mt-5 flex justify-end">
+            <button type="button" autoFocus className={primaryClass} onClick={() => jobCreatedDialog.current?.close()}>
+              Done
+            </button>
+          </div>
+        </dialog>
       )}
       {!compact && <section className="rounded-xl border border-border bg-white p-4">
         <h2 className="font-bold text-primary">Recent call drafts</h2>
