@@ -1,5 +1,5 @@
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
-import { marketReport } from "@/lib/market-prices";
+import { finalOutput, marketReport } from "@/lib/market-prices";
 import { canSeeCosts, recordCost, totals, usageRow } from "@/lib/pricebook-usage";
 import { pricebookEntries } from "@/lib/pricebook";
 import { appliances, indexPrices } from "@/lib/pricebook-search";
@@ -170,15 +170,17 @@ export async function POST(request: Request) {
     const costs = await recordCost(usageRow(result, model, ask ? "questions" : "search"), canSeeCosts(user));
     if (result.status !== "completed") return error("Search incomplete. Try a more specific repair.", 502);
     if (ask) {
-      const message = result.output.find((o: { type: string }) => o.type === "message");
-      const text = message?.content.find((c: { type: string }) => c.type === "output_text")?.text;
-      const questions = Array.from(new Set<string>(JSON.parse(text).questions))
+      const questions = Array.from(new Set<string>(finalOutput(result.output).questions))
         .filter(q => typeof q === "string" && q.trim() && q.length <= 120).slice(0, 3);
       if (!questions.length) return error("Try a more specific symptom.", 502);
       return Response.json({ questions, costs }, privateResponse);
     }
     return Response.json({ ...marketReport(result.output, modelNumber), costs }, privateResponse);
-  } catch {
+  } catch (cause) {
+    if (cause instanceof SyntaxError) return error("Invalid estimate format. Retry the search.", 502);
+    if (cause instanceof Error && ["Missing final answer", "Invalid repair", "Invalid repair estimate", "Invalid total", "Invalid market response"].includes(cause.message)) {
+      return error(cause.message + ". Retry with a more specific symptom.", 502);
+    }
     return error("Market search could not finish. Try again shortly.", 502);
   }
 }

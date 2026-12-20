@@ -90,23 +90,29 @@ function partListings(rows: unknown, model: string, sources: Set<string>, labor:
     (a.price + (a.shipping ?? 0)) - (b.price + (b.shipping ?? 0)));
 }
 
+export function finalOutput(output: SearchOutput[]) {
+  // Web search may emit progress messages before the structured final answer.
+  const message = output.findLast(item => item.type === "message");
+  const text = message?.content?.filter(p => p.type === "output_text").map(p => p.text).join("");
+  if (!text) throw new Error("Missing final answer");
+  return JSON.parse(text);
+}
+
 export function marketReport(output: SearchOutput[], modelNumber = ""): MarketReport {
   const sources = new Set<string>();
-  let text = "";
   for (const item of output) {
     if (item.type === "web_search_call") {
       for (const source of item.action?.sources ?? []) sources.add(sourceUrl(source.url));
     }
     if (item.type === "message") {
       for (const part of item.content ?? []) {
-        if (part.type === "output_text") text += part.text;
         for (const citation of part.annotations ?? []) {
           if (citation.url) sources.add(sourceUrl(citation.url));
         }
       }
     }
   }
-  const data = JSON.parse(text);
+  const data = finalOutput(output);
   if (!Array.isArray(data.offers) || !Array.isArray(data.repairs) || !data.repairs.length || typeof data.rationale !== "string") {
     throw new Error("Invalid market response");
   }
@@ -128,8 +134,12 @@ export function marketReport(output: SearchOutput[], modelNumber = ""): MarketRe
     offers.push({ company, url, low: Math.round(row.low), high: Math.round(row.high) });
     if (offers.length === 5) break;
   }
-  const repairs: Repair[] = data.repairs.slice(0, 3).map((r: Repair) => {
-    if (typeof r.name !== "string" || !r.name.trim() || r.low > r.high) throw new Error("Invalid repair");
+  const repairs: Repair[] = data.repairs.slice(0, 3).filter((r: Repair, index: number) => {
+    const valid = typeof r?.name === "string" && r.name.trim() && Number.isFinite(r.low) &&
+      Number.isFinite(r.high) && r.low >= 1 && r.low <= r.high && r.high <= 10000;
+    if (!valid && !index) throw new Error("Invalid repair");
+    return valid;
+  }).map((r: Repair) => {
     return { name: r.name.trim().slice(0, 90), low: roundPrice(r.low), high: roundPrice(r.high) };
   });
   const parts = roundPrice(data.parts, true);
@@ -138,7 +148,7 @@ export function marketReport(output: SearchOutput[], modelNumber = ""): MarketRe
   const primary = repairs[0];
   if (standard > 10000) throw new Error("Invalid total");
   // Keep the estimate inside its range after rounding the two components.
-  if (standard < primary.low - 5 || standard > primary.high + 5) throw new Error("Inconsistent total");
+  const inconsistent = standard < primary.low - 5 || standard > primary.high + 5;
   primary.low = Math.min(standard, primary.low);
   primary.high = Math.max(standard, primary.high);
   const quotes = [roundPrice((primary.low + standard) / 2), standard, roundPrice((primary.high + standard) / 2)];
@@ -152,7 +162,7 @@ export function marketReport(output: SearchOutput[], modelNumber = ""): MarketRe
   const overlapping = offers.filter(o => o.low <= primary.high && o.high >= primary.low);
   const questions = Array.isArray(data.questions) ? Array.from(new Set<string>(data.questions
     .filter((q: unknown) => typeof q === "string" && q.trim() && q.length <= 120))).slice(0, 3) : [];
-  const needsDiagnosis = data.needsDiagnosis !== false || primary.high > primary.low * 2;
+  const needsDiagnosis = inconsistent || data.needsDiagnosis !== false || primary.high > primary.low * 2;
   const strongEvidence = overlapping.length >= 2 && (!parts || oem?.shipping != null);
   const partsRange = parts && !listings.length && Number.isFinite(range?.low) && Number.isFinite(range?.high) &&
     range.low >= 1 && range.high >= range.low && range.high <= 10000
@@ -160,7 +170,7 @@ export function marketReport(output: SearchOutput[], modelNumber = ""): MarketRe
   return {
     listings, partsRange, questions, needsDiagnosis,
     repairs, parts, labor, quotes, offers,
-    rationale: data.rationale.trim().slice(0, 220),
+    rationale: inconsistent ? "Parts and labor fall outside the initial range. Verify costs before quoting." : data.rationale.trim().slice(0, 220),
     repairAdvice: typeof data.repairAdvice === "string" ? data.repairAdvice.trim().slice(0, 200) : "",
     confidence: needsDiagnosis ? "Low" : strongEvidence ? "High" : overlapping.length || oem ? "Medium" : "Low",
   };
