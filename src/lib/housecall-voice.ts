@@ -13,7 +13,8 @@ export const fieldNames = [
 ] as const;
 export type AssignedTechnician = { employeeId: string; technician: string };
 type CallTextFields = Record<(typeof fieldNames)[number], string>;
-export type Fields = CallTextFields & { additionalTechnicians?: AssignedTechnician[] };
+export type CallService = { name: string; description: string; quantity: string; price: string; taxable: boolean };
+export type Fields = CallTextFields & { additionalTechnicians?: AssignedTechnician[]; services?: CallService[] };
 export type Draft = {
   id: string;
   revision: string;
@@ -44,7 +45,29 @@ export function readFields(value: unknown): Fields {
     }
     if (assignments.size) fields.additionalTechnicians = [...assignments.values()];
   }
+  if (Array.isArray(input.services)) {
+    fields.services = input.services.map((service): CallService => ({
+      name: typeof service?.name === "string" ? service.name.trim().slice(0, 200) : "",
+      description: typeof service?.description === "string" ? service.description.trim().slice(0, 3000) : "",
+      quantity: typeof service?.quantity === "string" ? service.quantity.trim() : "",
+      price: typeof service?.price === "string" ? service.price.trim() : "",
+      taxable: service?.taxable === true,
+    }));
+  }
   return fields;
+}
+
+export function callServiceLineItems(services: CallService[] = []) {
+  return services.map(({ name, description, quantity, price, taxable }, index) => {
+    if (!name || !/^\d{1,6}(\.\d{1,2})?$/.test(quantity) || Number(quantity) <= 0 ||
+        !/^\d{1,7}(\.\d{1,2})?$/.test(price)) {
+      throw new Error(`Service ${index + 1}: enter a name, a quantity greater than zero, and a valid unit price.`);
+    }
+    return {
+      name, description, quantity: Number(quantity), unit_price: Math.round(Number(price) * 100),
+      unit_cost: 0, kind: "labor", taxable,
+    };
+  });
 }
 
 function calendarDate(value: string) {

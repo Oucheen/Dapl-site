@@ -8,6 +8,7 @@ export type PricebookEntry = {
   name: string;
   description: string;
   price: string;
+  taxable: boolean;
 };
 
 function cleanValue(value: string) {
@@ -26,4 +27,5 @@ export const pricebookEntries: PricebookEntry[] = rawPricebook.map((entry, index
   name: cleanValue(entry.name || "Unnamed pricebook item"),
   description: cleanValue(entry.description || ""),
   price: cleanValue(entry.price || "$0.00"),
+  taxable: entry.taxable === "true",
 }));

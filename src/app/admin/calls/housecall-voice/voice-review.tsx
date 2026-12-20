@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AddressMapPreview } from "@/components/admin/dispatch-map";
 import DispatchAddressInput from "./dispatch-address-input";
-import type { Draft, Fields } from "@/lib/housecall-voice";
+import type { CallService, Draft, Fields } from "@/lib/housecall-voice";
 import type { HcpCustomer, HcpOption, TechnicianTravel } from "@/lib/housecall-voice-dispatch";
 import type { CallAddressValidation } from "@/lib/housecall-address-validation";
+import type { PricebookEntry } from "@/lib/pricebook";
 
 const endpoint = "/api/admin/housecall-voice";
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm";
@@ -29,7 +30,7 @@ const visitTimeOptions = Array.from({ length: 96 }, (_, index) => {
 });
 const visitTimeValues = new Set(visitTimeOptions);
 const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, relativeVisitDate, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD only if the complete visit date is stated. If both parties agree the visit is today or tomorrow, set relativeVisitDate to today or tomorrow and leave date blank. Use 24-hour HH:MM for confirmed times in Eastern Time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
-const editFields: { key: Exclude<keyof Fields, "additionalTechnicians">; label: string; type?: string }[] = [
+const editFields: { key: Exclude<keyof Fields, "additionalTechnicians" | "services">; label: string; type?: string }[] = [
   { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
   { key: "address", label: "Service address" }, { key: "appliance", label: "Appliance" },
   { key: "model", label: "Model" }, { key: "problem", label: "Reported problem", type: "textarea" },
@@ -40,6 +41,22 @@ const editFields: { key: Exclude<keyof Fields, "additionalTechnicians">; label: 
 const addressFields = [
   ["street", "Street"], ["unit", "Unit"], ["city", "City"], ["state", "State"], ["zip", "ZIP"],
 ] as const;
+const emptyService: CallService = { name: "", description: "", quantity: "1", price: "", taxable: false };
+const serviceCall: CallService = {
+  ...emptyService,
+  name: "Service Call & Diagnostic Fee",
+  description: "Our service call includes an on-site appliance diagnosis and a repair estimate. If you decide to proceed with the repair, the diagnostic fee will be applied toward the repair cost.",
+  price: "78.00",
+};
+const favoriteServices: CallService[] = [
+  {
+    ...serviceCall,
+    name: "Commercial Appliance Service Call & Diagnostic Fee",
+    description: "Our service call includes an on-site diagnosis of commercial equipment and a repair estimate. If you decide to proceed with the repair, the diagnostic fee will be applied toward the repair cost.",
+    price: "100.00",
+  },
+  serviceCall,
+];
 
 type Result = {
   drafts?: Draft[]; draft?: Draft; uploadUrl?: string; type?: string;
@@ -86,7 +103,20 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [showPaste, setShowPaste] = useState(false);
   const [pastedText, setPastedText] = useState("");
   const jobCreatedDialog = useRef<HTMLDialogElement>(null);
+  const [serviceSearch, setServiceSearch] = useState("");
+  const [serviceLimit, setServiceLimit] = useState(12);
+  const [catalog, setCatalog] = useState<PricebookEntry[] | "loading" | "error">();
   const isReview = draft?.status === "review";
+  const services = fields.services ?? [];
+  const serviceTerms = serviceSearch.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matchingFavorites = favoriteServices.filter(({ name }) =>
+    serviceTerms.every((word) => name.toLowerCase().includes(word)));
+  const matchingServices = serviceTerms.length && Array.isArray(catalog)
+    ? catalog.filter((entry) => {
+        const searchable = [entry.name, entry.category, entry.subcategory, entry.brandGroup, entry.description].join(" ").toLowerCase();
+        return serviceTerms.every((word) => searchable.includes(word));
+      })
+    : [];
   const mapAddress = fields.street && fields.city && fields.state
     ? [fields.street, fields.unit, fields.city, fields.state, fields.zip].filter(Boolean).join(", ")
     : fields.address?.trim();
@@ -131,6 +161,8 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   function select(next?: Draft) {
     if (!next) return;
     if (next.id !== draft?.id) {
+      setServiceSearch("");
+      setServiceLimit(12);
       setNotifyCustomer(false);
       setAllowMissingPhone(false);
       setAddressValidation(undefined);
@@ -164,6 +196,23 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     setTravel(undefined);
     setError("");
     setNotice("");
+  }
+
+  function changeService(index: number, changed: Partial<CallService>) {
+    change({ services: services.map((service, position) => position === index ? { ...service, ...changed } : service) });
+  }
+
+  async function loadServiceCatalog() {
+    if (catalog && catalog !== "error") return;
+    setCatalog("loading");
+    try {
+      const response = await fetch("/api/admin/pricebook");
+      if (!response.ok) throw new Error("Pricebook unavailable");
+      const { entries } = await response.json() as { entries: PricebookEntry[] };
+      setCatalog(entries);
+    } catch {
+      setCatalog("error");
+    }
   }
 
   async function run(label: string, operation: () => Promise<void>) {
@@ -591,6 +640,96 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               )}
             </div>
           ))}
+          {prepareDraft && (isReview || services.length > 0) && (
+            <fieldset disabled={!!busy || !isReview} className="space-y-3 rounded-lg border border-border p-3">
+              <legend className="px-1 text-sm font-bold">Services</legend>
+              {isReview && <>
+                <details className="rounded-lg border border-border bg-white p-3"
+                  onToggle={(event) => { if (event.currentTarget.open) void loadServiceCatalog(); }}>
+                  <summary className="cursor-pointer text-sm font-bold text-primary">Add from Pricebook</summary>
+                  <div className="mt-3 space-y-3">
+                    <label className="block text-sm font-bold">Search services
+                      <input type="search" className={inputClass} value={serviceSearch}
+                        onChange={(event) => { setServiceSearch(event.target.value); setServiceLimit(12); }} />
+                    </label>
+                    {matchingFavorites.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-bold text-muted">Favorites</p>
+                        {matchingFavorites.map((service) => (
+                          <button key={service.name} type="button" className={`${buttonClass} flex w-full justify-between gap-3 text-left`}
+                            onClick={() => change({ services: [...services, service] })}>
+                            <span>{service.name}</span><span>${service.price}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {serviceTerms.length > 0 && (
+                      <div className="space-y-2">
+                        {catalog === "loading" && <p role="status" className="text-sm text-muted">Loading Pricebook…</p>}
+                        {catalog === "error" && <button type="button" className={buttonClass} onClick={() => void loadServiceCatalog()}>
+                          Retry loading Pricebook
+                        </button>}
+                        {Array.isArray(catalog) && matchingServices.length === 0 && matchingFavorites.length === 0 &&
+                          <p className="text-sm text-muted">No matching services.</p>}
+                        {matchingServices.slice(0, serviceLimit).map((entry) => (
+                          <button key={entry.id} type="button" className={`${buttonClass} flex w-full justify-between gap-3 text-left`}
+                            onClick={() => change({ services: [...services, {
+                              ...emptyService,
+                              name: entry.name,
+                              description: entry.description,
+                              price: entry.price.replace(/[$,]/g, ""),
+                              taxable: entry.taxable,
+                            }] })}>
+                            <span>{entry.name}<span className="block text-xs font-normal text-muted">
+                              {[entry.category, entry.brandGroup].filter(Boolean).join(" · ")}
+                            </span></span>
+                            <span>{entry.price}</span>
+                          </button>
+                        ))}
+                        {matchingServices.length > serviceLimit && <button type="button" className={buttonClass}
+                          onClick={() => setServiceLimit(serviceLimit + 12)}>Show more</button>}
+                      </div>
+                    )}
+                  </div>
+                </details>
+                <button type="button" className={buttonClass} onClick={() => change({ services: [...services, emptyService] })}>
+                  Add custom service
+                </button>
+              </>}
+              {services.map((service, index) => (
+                <fieldset key={index} className="space-y-2 rounded-lg border border-border p-3">
+                  <legend className="px-1 text-xs font-bold">Service {index + 1}</legend>
+                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]">
+                    <label className="text-sm font-bold">Service name
+                      <input className={inputClass} maxLength={200} value={service.name}
+                        onChange={(event) => changeService(index, { name: event.target.value })} />
+                    </label>
+                    <label className="text-sm font-bold">Quantity
+                      <input className={inputClass} inputMode="decimal" value={service.quantity}
+                        onChange={(event) => changeService(index, { quantity: event.target.value })} />
+                    </label>
+                    <label className="text-sm font-bold">Unit price ($)
+                      <input className={inputClass} inputMode="decimal" value={service.price}
+                        onChange={(event) => changeService(index, { price: event.target.value })} />
+                    </label>
+                  </div>
+                  <label className="block text-sm font-bold">Description
+                    <textarea className={inputClass} maxLength={3000} rows={2} value={service.description}
+                      onChange={(event) => changeService(index, { description: event.target.value })} />
+                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={service.taxable}
+                        onChange={(event) => changeService(index, { taxable: event.target.checked })} />
+                      Taxable
+                    </label>
+                    {isReview && <button type="button" className={buttonClass} aria-label={`Remove service ${index + 1}`}
+                      onClick={() => change({ services: services.filter((_, position) => position !== index) })}>Remove</button>}
+                  </div>
+                </fieldset>
+              ))}
+            </fieldset>
+          )}
           {draft.status === "review" && prepareDraft && (
             <div className="space-y-2">
               {!fields.phone?.trim() && !fields.customerId && (

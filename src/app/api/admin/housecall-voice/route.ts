@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import { validateCallAddress, type CallAddressValidation } from "@/lib/housecall-address-validation";
 import {
-  audioTypes, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
+  audioTypes, callServiceLineItems, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
   parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
 import { assignedCallTechnicians, CallCustomerChoiceRequired, estimateTechnicianTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, visitTimes, type HcpCustomer, type TechnicianTravel } from "@/lib/housecall-voice-dispatch";
@@ -160,6 +160,7 @@ export async function POST(request: Request) {
     const fields = readFields(input.fields);
     if (input.action === "save") return json({ draft: await updateDraft(draft, { fields, conflicts: null }) });
     if (input.action !== "check" && input.action !== "approve") throw new Error("Unknown action.");
+    const lineItems = input.action === "approve" ? callServiceLineItems(fields.services) : [];
     const resolveCustomer = input.resolveCustomer === true;
     const allowMissingPhone = resolveCustomer && input.allowMissingPhone === true && !fields.phone;
     if (input.action === "approve" && resolveCustomer) {
@@ -223,6 +224,7 @@ export async function POST(request: Request) {
     ].filter(Boolean).join("\n");
     const result = await hcpRequest("/jobs", {
       customer_id: fields.customerId, address_id: fields.addressId,
+      ...(lineItems.length > 0 && { line_items: lineItems }),
       ...(notifyCustomer === undefined && {
         assigned_employee_ids: technicians.map(({ employeeId }) => employeeId),
         schedule: { scheduled_start: times.startIso, scheduled_end: times.endIso },
