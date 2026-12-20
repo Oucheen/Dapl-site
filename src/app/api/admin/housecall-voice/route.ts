@@ -192,6 +192,8 @@ export async function POST(request: Request) {
       throw new Error("Select a service address or confirm creation of a service address with street, city, state and ZIP.");
     }
     const technicians = assignedCallTechnicians(fields);
+    const notifyCustomer = allowMissingPhone && !fields.phone ? false
+      : typeof input.notifyCustomer === "boolean" ? input.notifyCustomer : undefined;
     // The revision locks this draft while the Housecall Pro writes are in flight.
     let pending = await updateDraft(draft, {
       fields, status: "sending", approved_by: permissions.user.id,
@@ -202,7 +204,8 @@ export async function POST(request: Request) {
       const [firstName, ...lastName] = fields.customer.split(/\s+/);
       fields.customerId = await readHcpWrite(await hcpRequest("/customers", {
         first_name: firstName, last_name: lastName.join(" "),
-        ...(fields.phone ? { mobile_number: fields.phone } : { notifications_enabled: false }),
+        ...(fields.phone && { mobile_number: fields.phone }),
+        ...(resolveCustomer && { notifications_enabled: notifyCustomer === true }),
       }), "customer creation", restoreReview);
       pending = await updateDraft(pending, { fields });
     }
@@ -218,8 +221,6 @@ export async function POST(request: Request) {
       [fields.appliance, fields.model].filter(Boolean).join(" "),
       fields.problem, fields.notes, "DAPL call draft " + draft.id,
     ].filter(Boolean).join("\n");
-    const notifyCustomer = allowMissingPhone && !fields.phone ? false
-      : typeof input.notifyCustomer === "boolean" ? input.notifyCustomer : undefined;
     const result = await hcpRequest("/jobs", {
       customer_id: fields.customerId, address_id: fields.addressId,
       ...(notifyCustomer === undefined && {
