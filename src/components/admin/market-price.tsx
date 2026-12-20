@@ -5,7 +5,7 @@ import { Sparkles } from "lucide-react";
 import { partKinds, type MarketReport } from "@/lib/market-prices";
 import { normalize, type indexPrices } from "@/lib/pricebook-search";
 
-type Lookup = { rows: ReturnType<typeof indexPrices>["rows"]; device: string; brand: string; issue: string; modelNumber: string; onModelChange: (value: string) => void };
+type Lookup = { rows?: ReturnType<typeof indexPrices>["rows"]; device: string; brand: string; issue: string; modelNumber: string; onModelChange: (value: string) => void };
 
 const dollars = (n: number) => "$" + n.toLocaleString("en-US");
 
@@ -62,7 +62,6 @@ export function PricebookSpend({ compact = false }: { compact?: boolean }) {
 
 export function MarketPrice(props: Lookup) {
   return <>
-    <PricebookSpend />
     <Estimate key={JSON.stringify([props.device, props.brand, props.issue])} {...props}
       onCosts={detail => window.dispatchEvent(new CustomEvent("dapl:pricebook-costs", { detail }))} />
   </>;
@@ -73,7 +72,7 @@ function serviceKey(name: string) {
     .replace(/\b(?:assm|assy)\b/g, "assembly").replace(/\s+/g, " ").trim();
 }
 
-function Comparison({ rows, device, brand, report }: Pick<Lookup, "rows" | "device" | "brand"> & { report: MarketReport }) {
+function Comparison({ rows, device, brand, report }: Required<Pick<Lookup, "rows" | "device" | "brand">> & { report: MarketReport }) {
   const [choice, setChoice] = useState<string>();
   const repair = report.repairs[0];
   const target = serviceKey(repair.name);
@@ -183,7 +182,7 @@ function Estimate({ rows, device, brand, issue, modelNumber, onModelChange, onCo
 
   return <section aria-label="AI repair estimate" className="space-y-3 rounded-2xl border border-teal-200 bg-teal-50/50 p-3 text-primary">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <label className="min-w-0 flex-1 text-xs font-bold text-teal-900">
+      {rows && <label className="min-w-0 flex-1 text-xs font-bold text-teal-900">
         Model Number <span className="font-normal text-muted">(optional)</span>
         <input value={modelNumber} maxLength={48} autoComplete="off" spellCheck={false}
           onChange={e => {
@@ -196,9 +195,9 @@ function Estimate({ rows, device, brand, issue, modelNumber, onModelChange, onCo
           }}
           className="mt-1 block w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm text-primary focus:ring-2 focus:ring-teal-700"
           placeholder="e.g. WF45T6000AW" />
-      </label>
+      </label>}
       {!questions.length && <button type="button" disabled={!ready || loading} onClick={search}
-        className="flex items-center justify-center gap-2 self-end rounded-lg bg-teal-800 px-3 py-2.5 text-sm font-bold text-white hover:bg-teal-900 disabled:opacity-60">
+        className="flex grow items-center justify-center gap-2 self-end rounded-lg bg-teal-800 px-3 py-2.5 text-sm font-bold text-white hover:bg-teal-900 disabled:opacity-60">
         <Sparkles size={16} />{loading ? "Preparing…" : "Get questions"}
       </button>}
     </div>
@@ -223,12 +222,13 @@ function Estimate({ rows, device, brand, issue, modelNumber, onModelChange, onCo
         <div className="space-y-2 rounded-xl border border-teal-200 bg-white p-3">
           <div className="flex flex-wrap justify-between gap-1 font-bold">
             <span>{report.needsDiagnosis ? "Diagnosis needed · internal range only" : "Recommended range · NC"}</span>
-            <span className={report.confidence === "Low" ? "text-amber-800" : "text-teal-800"}>{report.confidence} price confidence</span>
+            <span className={report.confidence === "Low" ? "text-red-800" : report.confidence === "Medium" ? "text-amber-800" : "text-teal-800"}>{report.confidence} price confidence</span>
           </div>
           <strong className="block text-2xl font-black text-teal-900">{range}</strong>
           <p className="font-bold">{primary.name} · Parts and labor before tax</p>
           <p className="leading-4 text-muted">{report.rationale}</p>
-          <Comparison rows={rows} device={device} brand={brand} report={report} />
+          {rows && <Comparison rows={rows} device={device} brand={brand} report={report} />}
+          {!rows && report.repairAdvice && <p><b>Repair or replace? </b>{report.repairAdvice}</p>}
           <div className="flex items-center justify-between border-t border-teal-100 pt-2 font-bold">
             What to say
             <button type="button" onClick={() => copy(reply, 4)} className="rounded-lg bg-teal-50 px-2 py-1 text-teal-900">{copied === 4 ? "Copied" : "Copy reply"}</button>
@@ -246,8 +246,8 @@ function Estimate({ rows, device, brand, issue, modelNumber, onModelChange, onCo
                 {item ? <>
                   <p>Part ${item.price.toFixed(2)} &middot; {item.shipping === null ? "Shipping excluded" : item.shipping ? "+" + dollars(item.shipping) + " shipping" : "Free shipping"}</p>
                   <p className="break-words text-muted">Warranty: {item.warranty || "not listed"}</p>
-                  <a className="break-all text-teal-800 underline" href={item.url} target="_blank" rel="noopener noreferrer">{item.partNumber} &#8599;</a>
-                  {item.fitUrl !== item.url && <a className="ml-2 text-teal-800 underline" href={item.fitUrl} target="_blank" rel="noopener noreferrer">Model fit &#8599;</a>}
+                  {rows ? <a className="break-all text-teal-800 underline" href={item.url} target="_blank" rel="noopener noreferrer">{item.partNumber} &#8599;</a> : <span>{item.partNumber}</span>}
+                  {rows && item.fitUrl !== item.url && <a className="ml-2 text-teal-800 underline" href={item.fitUrl} target="_blank" rel="noopener noreferrer">Model fit &#8599;</a>}
                 </> : <p className="text-muted">No matching offer found</p>}
               </div>
               {item && <button type="button" onClick={() => copy(item.total,i)} title="Copy repair total"
@@ -268,7 +268,7 @@ function Estimate({ rows, device, brand, issue, modelNumber, onModelChange, onCo
               <span>{dollars(report.partsRange.low)} – {dollars(report.partsRange.high)}</span></p>}
 
         </div>}
-        {!report.needsDiagnosis && <div className="grid grid-cols-3 gap-1.5">
+        {rows && !report.needsDiagnosis && <div className="grid grid-cols-3 gap-1.5">
           {report.quotes.map((n, i) => <button type="button" key={i} title="Copy price" onClick={() => copy(n, i)}
             className={"rounded-xl border py-2 text-[11px] font-semibold sm:text-xs " + (i === 1 ? "border-teal-800 bg-teal-800 text-white" : "border-teal-200 bg-white hover:bg-teal-100")}>
             {["Competitive", "Standard", "Premium"][i]}
@@ -282,7 +282,7 @@ function Estimate({ rows, device, brand, issue, modelNumber, onModelChange, onCo
             <span>{r.name}</span><b className="shrink-0">{dollars(r.low)} – {dollars(r.high)}</b>
           </div>)}
         </div>}
-        {report.offers.length ? <div className="space-y-1 border-t border-teal-200 pt-2">
+        {!rows ? <p>{report.offers.length ? `Comparable NC repair prices found: ${report.offers.length}` : "AI estimate · No comparable NC prices found."}</p> : report.offers.length ? <div className="space-y-1 border-t border-teal-200 pt-2">
           <h4 className="font-bold">Published NC prices · {primary.name}</h4>
           {report.offers.map(o => <div key={o.url} className="flex items-center justify-between gap-2">
             <a href={o.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-800 underline underline-offset-2">{o.company} ↗</a>

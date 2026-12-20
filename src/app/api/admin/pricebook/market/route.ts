@@ -9,7 +9,7 @@ const { brands } = indexPrices(pricebookEntries);
 const requests = new Map<string, number>();
 const string = { type: "string" };
 const schema = {
-  type: "object", additionalProperties: false, required: ["needsDiagnosis", "repairs", "parts", "labor", "rationale", "offers", "listings", "partsRange"],
+  type: "object", additionalProperties: false, required: ["needsDiagnosis", "repairs", "parts", "labor", "rationale", "repairAdvice", "offers", "listings", "partsRange"],
   properties: {
     needsDiagnosis: { type: "boolean" },
     listings: {
@@ -39,6 +39,7 @@ const schema = {
     parts: { type: "number" },
     labor: { type: "number" },
     rationale: string,
+    repairAdvice: string,
     offers: {
       type: "array", items: {
         type: "object", additionalProperties: false,
@@ -157,6 +158,7 @@ export async function POST(request: Request) {
           "List one to three distinct plausible repairs in repairs, most likely first. Give each a realistic end-customer USD low and high including parts and labor. Use multiples of 5.",
           "For the FIRST repair only, give a recommended parts charge (zero if none) and labor charge including overhead. Their sum MUST be inside its range. Do not add tax, diagnostics or arbitrary surcharges.",
           "Write one short rationale for the first estimate with the main cost driver and uncertainty. No company names, links or prices in prose.",
+          "In repairAdvice give one short conditional repair vs replacement suggestion based on reported age, symptoms and expected cost. Do not assume age, replacement price or diagnosis. Defer to inspection when uncertain.",
           "In offers include only published NC prices from independent repair companies for the FIRST repair including parts and labor. Exclude aggregators, DAPL, starting prices and guesses. Use exact source URLs, up to five companies. For fixed prices low equals high. Return [] when unsupported.",
         ].join(" "),
         input: JSON.stringify({ device, brand, issue, modelNumber, observations }),

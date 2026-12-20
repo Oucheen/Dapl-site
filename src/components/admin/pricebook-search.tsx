@@ -92,7 +92,7 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
   const context = [selectedBrand, selectedDevice].filter(v => v && v !== "All").join(" · ");
   const home = compact && !query.trim() && !context && !category;
   const options = symptomOptions[selectedDevice] || [];
-  const symptom = options.find(label => parseLookup(label, brands).symptom === parsed.symptom);
+  const symptom = parsed.symptom && options.find(label => parseLookup(label, brands).symptom === parsed.symptom);
   const matching = results.flatMap(([, items]) => items);
   const estimates = selectedDevice && selectedDevice !== "All" && selectedBrand && selectedBrand !== "All" && symptom
     ? matching.filter(e => e.category === "Repair" && e.brandGroup && !/install|clean|diagnostic|additional|add.on/i.test(e.name))
@@ -103,7 +103,7 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
   function chooseSymptom(label: string) {
     setBrand(selectedBrand);
     setDevice(selectedDevice);
-    setCategory("");
+    setCategory("Repair");
     setQuery(label === symptom ? "" : label);
     setLimit(24);
   }
@@ -130,7 +130,7 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
                 if (next.device) setDevice("");
                 if (next.brand) setBrand("");
               } }}
-            placeholder="LG washer not draining" className="w-full min-w-0 bg-transparent py-3 font-semibold outline-none" />
+            placeholder={options.length ? "Select a symptom or type another issue" : "LG washer not draining"} className="w-full min-w-0 bg-transparent py-3 font-semibold outline-none" />
           {!compact && <kbd className="hidden shrink-0 text-xs text-muted sm:block">Ctrl K</kbd>}
         </label>
         <div className={compact ? "grid grid-cols-2 gap-2 min-[410px]:grid-cols-3" : "flex flex-wrap gap-2"}>
@@ -140,6 +140,7 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
             return <button key={item} type="button" aria-pressed={selectedDevice === item}
               onClick={() => {
                 if (compact && parsed.symptom) { setQuery(""); setBrand(selectedBrand); }
+                setModelNumber("");
                 setDevice(selectedDevice === item ? "All" : item);
               }}
               className={`${pill} flex grow items-center justify-center gap-1.5 ${selectedDevice === item ? active : "border-slate-200"}`}>
@@ -205,7 +206,9 @@ export function PricebookSearch({ entries, initial = "", compact = false }: {
         <button type="button" onClick={clear} className="shrink-0 text-primary underline">Clear all</button>
       </div>}
       {!compact && parsed.symptom && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">Possible matches only. Confirm the repair with a technician before quoting.</p>}
-      {!results.length && <p className="rounded-xl bg-white p-6 text-center">No matches. Try a part name or clear the filters.</p>}
+      {!results.length && <p className="rounded-xl bg-white p-6 text-center">{compact && symptom
+        ? "No DAPL price for this symptom. Use the AI questions above for an estimate."
+        : "No matches. Try a part name or clear the filters."}</p>}
       <div className={compact ? "divide-y divide-slate-200 border-y border-slate-200" : "divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white"}>
         {results.slice(0, limit).map(([key, items]) => {
           const first = items[0];

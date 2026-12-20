@@ -18,17 +18,30 @@ const machines = {
 export const appliances = Object.keys(machines);
 export const symptomOptions: Record<string, string[]> = {
   Washer: ["Not draining", "Not spinning", "Leaking", "No power", "Loud noise", "Not filling"],
-  Dryer: ["No heat", "Not starting", "Not spinning", "Overheating", "Loud noise"],
-  Refrigerator: ["Not cooling", "Leaking", "No ice", "Loud noise", "No power"],
+  Dryer: ["No heat", "Not starting", "Not spinning", "Overheating", "Loud noise", "Slow drying"],
+  Refrigerator: ["Not cooling", "Leaking", "No ice", "Loud noise", "No power", "Frost buildup"],
+  Dishwasher: ["Not draining", "Not cleaning", "Leaking", "Not starting", "Not filling", "Not drying"],
+  Oven: ["No heat", "Uneven heat", "Burner not lighting", "Overheating", "No power", "Door stuck"],
+  Freezer: ["Not freezing", "Frost buildup", "Leaking", "Loud noise", "No power", "Door not sealing"],
 };
 
 const symptoms: [RegExp, RegExp][] = [
+  [/slow drying|takes too long to dry/, /vent|duct|blower|heater|element|moisture sensor/],
+  [/frost buildup|ice build ?up/, /defrost|gasket|door seal|evap fan/],
+  [/not freezing|wont freeze/, /compressor|evap fan|thermostat|defrost/],
+  [/door not sealing/, /gasket|door seal|hinge/],
+  [/not cleaning|poor cleaning/, /spray arm|circulation pump|wash pump|filter/],
+  [/not drying/, /heater|heating element|vent|drying fan/],
+  [/uneven heat(?:ing)?/, /element|temperature sensor|convection fan|thermostat/],
+  [/burner not lighting/, /burner|spark|ignit/],
+  [/door stuck/, /door lock|latch|hinge/],
   [/\b(?:(?:not|wont|doesnt|no) drain(?:ing)?|5c|5e)\b|не слива[а-яё]*/, /drain pump|drain hose/],
   [/\b(?:no|not|wont|doesnt) heat(?:ing)?\b|не греет/, /heater|heating|element|fuse|ignit/],
   [/\b(?:no|not|wont|doesnt) cool(?:ing)?\b|не холод[а-яё]*|не охлаж[а-яё]*/, /compressor|evap fan|condenser fan/],
   [/\bleak(?:ing|s)?\b|теч[её]т/, /gasket|door seal|hose|inlet valve|bellows|valve water fill|water filter housing|drain line/],
   [/\b(?:no|not|wont|doesnt) spin(?:ning)?\b|не отжима[а-яё]*/, /belt|drive motor|lid switch|clutch|door lid lock/],
-  [/no power|not starting|wont start|не включается/, /control board|board control|board control pcb|power supply|fuse|door switch|lid switch|control electronic/],
+  [/no power|не включается/, /control board|board control|power supply|fuse|door switch|lid switch|control electronic/],
+  [/not starting|wont start/, /control board|board control|power supply|fuse|door switch|lid switch|control electronic|start switch|drive motor/],
   [/loud noise|noisy|шумит/, /pulley|puley|bearing|rollers|suspension|fan motor|idler|blower|clutch/],
   [/not filling|wont fill|не набирает воду/, /valve water fill|inlet valve|pressure sensor/],
   [/overheating|перегрев/, /thermostat|thermistor|fuse/],

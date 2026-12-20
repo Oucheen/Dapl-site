@@ -6,6 +6,7 @@ type Listing = {
   shipping: number | null; warranty: string; total: number;
 };
 export type MarketReport = {
+  repairAdvice?: string;
   questions: string[];
   needsDiagnosis: boolean;
   listings: Listing[];
@@ -160,6 +161,7 @@ export function marketReport(output: SearchOutput[], modelNumber = ""): MarketRe
     listings, partsRange, questions, needsDiagnosis,
     repairs, parts, labor, quotes, offers,
     rationale: data.rationale.trim().slice(0, 220),
+    repairAdvice: typeof data.repairAdvice === "string" ? data.repairAdvice.trim().slice(0, 200) : "",
     confidence: needsDiagnosis ? "Low" : strongEvidence ? "High" : overlapping.length || oem ? "Medium" : "Low",
   };
 }
