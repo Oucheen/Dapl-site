@@ -206,7 +206,7 @@ export async function POST(request: Request) {
       fields.customerId = await readHcpWrite(await hcpRequest("/customers", {
         first_name: firstName, last_name: lastName.join(" "),
         ...(fields.phone && { mobile_number: fields.phone }),
-        ...(resolveCustomer && { notifications_enabled: notifyCustomer === true }),
+        ...(resolveCustomer && { notifications_enabled: !allowMissingPhone && input.enableCustomerNotifications === true }),
       }), "customer creation", restoreReview);
       pending = await updateDraft(pending, { fields });
     }

@@ -101,6 +101,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [newCustomer, setNewCustomer] = useState(false);
   const [newAddress, setNewAddress] = useState(false);
   const [notifyCustomer, setNotifyCustomer] = useState(false);
+  const [enableCustomerNotifications, setEnableCustomerNotifications] = useState(false);
   const [allowMissingPhone, setAllowMissingPhone] = useState(false);
   const [showPaste, setShowPaste] = useState(false);
   const [pastedText, setPastedText] = useState("");
@@ -166,6 +167,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       setServiceSearch("");
       setServiceLimit(12);
       setNotifyCustomer(false);
+      setEnableCustomerNotifications(false);
       setAllowMissingPhone(false);
       setAddressValidation(undefined);
       setAddressSuggestionQuery(undefined);
@@ -317,6 +319,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             resolveCustomer: true,
             allowMissingPhone,
             notifyCustomer: notifyCustomer && !allowMissingPhone,
+            enableCustomerNotifications: enableCustomerNotifications && !allowMissingPhone,
             selectedCustomerId: customers && customers.length > 1 ? fields.customerId : undefined,
           } : {}),
           includeTravel: showTravel && action === "check", id: draft.id, revision: draft.revision,
@@ -740,7 +743,8 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </fieldset>
           )}
           {draft.status === "review" && prepareDraft && (
-            <div className="space-y-2">
+            <fieldset className="space-y-2 rounded-lg border border-border p-3">
+              <legend className="px-1 text-sm font-bold">Customer notifications</legend>
               {!fields.phone?.trim() && !fields.customerId && (
                 <label className="flex items-start gap-2 text-sm">
                   <input type="checkbox" className="mt-0.5" checked={allowMissingPhone} disabled={!!busy}
@@ -748,12 +752,17 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                   <span>No callback number available</span>
                 </label>
               )}
+              {!fields.customerId && <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-0.5" checked={enableCustomerNotifications && !allowMissingPhone}
+                  disabled={!!busy || allowMissingPhone} onChange={(event) => setEnableCustomerNotifications(event.target.checked)} />
+                <span>Profile notifications</span>
+              </label>}
               <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" className="mt-0.5" checked={notifyCustomer && !allowMissingPhone} disabled={!!busy || allowMissingPhone}
                   onChange={(event) => setNotifyCustomer(event.target.checked)} />
-                <span>Send customer notification <span className="text-muted">(appointment SMS and email)</span></span>
+                <span>Send visit confirmation</span>
               </label>
-            </div>
+            </fieldset>
           )}
           {draft.status === "review" && <div className="flex flex-wrap gap-2">
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
