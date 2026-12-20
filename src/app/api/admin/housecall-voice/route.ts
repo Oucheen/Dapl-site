@@ -161,6 +161,7 @@ export async function POST(request: Request) {
     if (input.action === "save") return json({ draft: await updateDraft(draft, { fields, conflicts: null }) });
     if (input.action !== "check" && input.action !== "approve") throw new Error("Unknown action.");
     const resolveCustomer = input.resolveCustomer === true;
+    const allowMissingPhone = resolveCustomer && input.allowMissingPhone === true && !fields.phone;
     if (input.action === "approve" && resolveCustomer) {
       if (!fields.customer || !fields.street || !fields.city || !fields.state || !/^\d{5}(-\d{4})?$/.test(fields.zip)) {
         throw new Error("Confirm the customer name and complete service address.");
@@ -169,7 +170,7 @@ export async function POST(request: Request) {
       fields.customerId = "";
       fields.addressId = "";
       try {
-        Object.assign(fields, await resolveCallCustomer(fields, selected));
+        Object.assign(fields, await resolveCallCustomer(fields, selected, allowMissingPhone));
         fields.intakeReview = "";
       } catch (error) {
         if (!(error instanceof CallCustomerChoiceRequired)) throw error;
@@ -182,7 +183,8 @@ export async function POST(request: Request) {
       const travel = input.includeTravel === true ? await estimateTechnicianTravel(fields, times) : undefined;
       return json({ draft: await updateDraft(draft, { fields, conflicts: null }), travel: travel?.[0]?.estimate, teamTravel: travel });
     }
-    if (!fields.customerId && ((!resolveCustomer && input.newCustomer !== true) || !fields.customer || !fields.phone)) {
+    if (!fields.customerId && ((!resolveCustomer && input.newCustomer !== true) ||
+        !fields.customer || (!fields.phone && !allowMissingPhone))) {
       throw new Error("Select an existing customer or confirm creation of a customer with a name and phone number.");
     }
     if (!fields.addressId && (!fields.street || !fields.city || !fields.state || !fields.zip ||
@@ -199,7 +201,8 @@ export async function POST(request: Request) {
     if (!fields.customerId) {
       const [firstName, ...lastName] = fields.customer.split(/\s+/);
       fields.customerId = await readHcpWrite(await hcpRequest("/customers", {
-        first_name: firstName, last_name: lastName.join(" "), mobile_number: fields.phone,
+        first_name: firstName, last_name: lastName.join(" "),
+        ...(fields.phone ? { mobile_number: fields.phone } : { notifications_enabled: false }),
       }), "customer creation", restoreReview);
       pending = await updateDraft(pending, { fields });
     }
@@ -215,7 +218,8 @@ export async function POST(request: Request) {
       [fields.appliance, fields.model].filter(Boolean).join(" "),
       fields.problem, fields.notes, "DAPL call draft " + draft.id,
     ].filter(Boolean).join("\n");
-    const notifyCustomer = typeof input.notifyCustomer === "boolean" ? input.notifyCustomer : undefined;
+    const notifyCustomer = allowMissingPhone && !fields.phone ? false
+      : typeof input.notifyCustomer === "boolean" ? input.notifyCustomer : undefined;
     const result = await hcpRequest("/jobs", {
       customer_id: fields.customerId, address_id: fields.addressId,
       ...(notifyCustomer === undefined && {

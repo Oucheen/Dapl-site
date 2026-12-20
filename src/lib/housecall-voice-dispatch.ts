@@ -65,7 +65,9 @@ export class CallCustomerChoiceRequired extends Error {
   }
 }
 
-export async function resolveCallCustomer(fields: Fields, selectedCustomerId?: string): Promise<Partial<Fields>> {
+export async function resolveCallCustomer(
+  fields: Fields, selectedCustomerId?: string, allowMissingPhone = false,
+): Promise<Partial<Fields>> {
   const digits = phoneDigits(fields.phone);
   const fullPhone = /^[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? digits : "";
   const suffix = fields.phoneLastFour || (/^\d{4}$/.test(digits) ? digits : "");
@@ -101,7 +103,11 @@ export async function resolveCallCustomer(fields: Fields, selectedCustomerId?: s
   }
   const customer = selected ?? matches[0];
   if (!customer) {
-    if (!fullPhone) throw new Error("Enter a valid 10-digit US callback number to create a new customer, for example (704) 555-0123.");
+    if (!fullPhone && !(allowMissingPhone && !fields.phone)) {
+      throw new Error(fields.phone
+        ? "Enter a valid 10-digit US callback number, or clear the Phone field if no number is available."
+        : "Enter a callback number, or confirm that the customer has no callback number.");
+    }
     if (possibleMatches.length) {
       throw new Error("A similar customer already exists. Check the name, callback number and address.");
     }

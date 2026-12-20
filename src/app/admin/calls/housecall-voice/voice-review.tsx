@@ -82,6 +82,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [newCustomer, setNewCustomer] = useState(false);
   const [newAddress, setNewAddress] = useState(false);
   const [notifyCustomer, setNotifyCustomer] = useState(false);
+  const [allowMissingPhone, setAllowMissingPhone] = useState(false);
   const [showPaste, setShowPaste] = useState(false);
   const [pastedText, setPastedText] = useState("");
   const isReview = draft?.status === "review";
@@ -130,6 +131,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     if (!next) return;
     if (next.id !== draft?.id) {
       setNotifyCustomer(false);
+      setAllowMissingPhone(false);
       setAddressValidation(undefined);
       setAddressSuggestionQuery(undefined);
       setShowAddressMap(false);
@@ -151,6 +153,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       (["customer", "phone", "address", "street", "unit", "city", "state", "zip"] as const)
         .some((field) => Object.hasOwn(changed, field));
     if (customerDetailsChanged) setCustomers(undefined);
+    if (Object.hasOwn(changed, "customer") || Object.hasOwn(changed, "phone")) setAllowMissingPhone(false);
     setFields({
       ...fields, ...changed,
       ...(prepareDraft && Object.hasOwn(changed, "address") && !Object.hasOwn(changed, "street") &&
@@ -258,9 +261,10 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       try {
         const data = await request({
           action, fields, newCustomer, newAddress,
-          ...(prepareDraft && action === "approve" ? { notifyCustomer } : {}),
           ...(prepareDraft && action === "approve" ? {
             resolveCustomer: true,
+            allowMissingPhone,
+            notifyCustomer: notifyCustomer && !allowMissingPhone,
             selectedCustomerId: customers && customers.length > 1 ? fields.customerId : undefined,
           } : {}),
           includeTravel: showTravel && action === "check", id: draft.id, revision: draft.revision,
@@ -584,11 +588,20 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </div>
           ))}
           {draft.status === "review" && prepareDraft && (
-            <label className="flex items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-0.5" checked={notifyCustomer} disabled={!!busy}
-                onChange={(event) => setNotifyCustomer(event.target.checked)} />
-              <span>Send customer notification <span className="text-muted">(appointment SMS and email)</span></span>
-            </label>
+            <div className="space-y-2">
+              {!fields.phone?.trim() && !fields.customerId && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" className="mt-0.5" checked={allowMissingPhone} disabled={!!busy}
+                    onChange={(event) => setAllowMissingPhone(event.target.checked)} />
+                  <span>No callback number available</span>
+                </label>
+              )}
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-0.5" checked={notifyCustomer && !allowMissingPhone} disabled={!!busy || allowMissingPhone}
+                  onChange={(event) => setNotifyCustomer(event.target.checked)} />
+                <span>Send customer notification <span className="text-muted">(appointment SMS and email)</span></span>
+              </label>
+            </div>
           )}
           {draft.status === "review" && <div className="flex flex-wrap gap-2">
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
