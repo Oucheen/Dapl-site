@@ -93,6 +93,7 @@ export function AddressAutocomplete({
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
+  const [selectionError, setSelectionError] = useState(false);
   useEffect(() => {
     if (!key || !host.current) return;
     let stopped = false;
@@ -108,11 +109,14 @@ export function AddressAutocomplete({
       widget.setAttribute("aria-label", "Search for a service address");
       widget.addEventListener("input", () => {
         version++;
+        setSelectionError(false);
       });
+      widget.addEventListener("gmp-error", () => setSelectionError(true));
       widget.addEventListener("gmp-select", async (event) => {
         const place = (event as PlaceSelectEvent).placePrediction?.toPlace();
         if (!place) return;
         const selected = ++version;
+        setSelectionError(false);
         try {
           await place.fetchFields({
             fields: ["addressComponents", "formattedAddress"],
@@ -136,7 +140,7 @@ export function AddressAutocomplete({
             unit: get("subpremise"),
           });
         } catch {
-          if (!stopped) setError(true);
+          if (!stopped && selected === version) setSelectionError(true);
         }
       });
       host.current.replaceChildren(widget);
@@ -158,7 +162,9 @@ export function AddressAutocomplete({
         className="rounded-xl border border-border bg-white p-1"
       />
       <p className="text-xs text-muted">
-        Choose a suggestion or enter the address below.
+        {selectionError
+          ? "Could not load this address. Try another search or enter it below."
+          : "Choose a suggestion or enter the address below."}
       </p>
     </div>
   );
