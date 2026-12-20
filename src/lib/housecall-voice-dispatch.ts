@@ -101,7 +101,7 @@ export async function resolveCallCustomer(fields: Fields, selectedCustomerId?: s
   }
   const customer = selected ?? matches[0];
   if (!customer) {
-    if (!fullPhone) throw new Error("Enter a full callback number to create a new customer.");
+    if (!fullPhone) throw new Error("Enter a valid 10-digit US callback number to create a new customer, for example (704) 555-0123.");
     if (possibleMatches.length) {
       throw new Error("A similar customer already exists. Check the name, callback number and address.");
     }

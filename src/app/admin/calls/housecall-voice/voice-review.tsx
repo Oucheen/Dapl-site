@@ -158,6 +158,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       ...(customerDetailsChanged && { customerId: "", addressId: "", intakeReview: "" }),
     });
     setTravel(undefined);
+    setError("");
     setNotice("");
   }
 
@@ -273,10 +274,9 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
         if (action === "approve") {
           const current = (await request({ action: "open", id: draft.id }).catch(() => undefined))?.draft;
           if (current) {
-            setDraft(current);
             if (current.status !== "review") select(current);
-            // A validation error leaves the saved revision unchanged. Keep the form edits.
-            else if (current.revision !== draft.revision) setFields({ ...fields, ...current.fields });
+            // Refresh the draft status without restoring saved form values after a failed approval.
+            else setDraft(current);
           }
         }
         throw cause;
