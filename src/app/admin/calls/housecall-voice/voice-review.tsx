@@ -29,6 +29,8 @@ const visitTimeOptions = Array.from({ length: 96 }, (_, index) => {
   return String(hour).padStart(2, "0") + ":" + minute;
 });
 const visitTimeValues = new Set(visitTimeOptions);
+const dispatchVisitTimeOptions = visitTimeOptions.filter((time) => time >= "07:00" && time <= "20:00");
+const dispatchVisitTimeValues = new Set(dispatchVisitTimeOptions);
 const chatGptPrompt = "Transcribe the attached appliance repair call. Return one JSON object with string fields transcript, customer, phone, address, street, unit, city, state, zip, appliance, model, problem, notes, date, relativeVisitDate, start, and end. Put the complete transcript in transcript. Use YYYY-MM-DD only if the complete visit date is stated. If both parties agree the visit is today or tomorrow, set relativeVisitDate to today or tomorrow and leave date blank. Use 24-hour HH:MM for confirmed times in Eastern Time. Leave unknown fields blank. Include only facts stated in the call and omit payment credentials.";
 const editFields: { key: Exclude<keyof Fields, "additionalTechnicians" | "services">; label: string; type?: string }[] = [
   { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
@@ -433,15 +435,22 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               {editFields.map(({ key, label, type }) => {
                 if (key === "address" && isReview && prepareDraft) return null;
                 if (type === "time") {
+                  const options = prepareDraft ? dispatchVisitTimeOptions : visitTimeOptions;
+                  const optionValues = prepareDraft ? dispatchVisitTimeValues : visitTimeValues;
                   const value = fields[key] ?? "";
                   return (
                     <label key={key} className="text-sm font-bold">{label}
                       <select value={value} className={inputClass}
                         onChange={(event) => change({ [key]: event.target.value })}>
                         <option value="">Select a time</option>
-                        {value && !visitTimeValues.has(value) &&
-                          <option value={value} disabled>{formatVisitTime(value)} — select a 15-minute time</option>}
-                        {visitTimeOptions.map((option) => (
+                        {value && !optionValues.has(value) && (
+                          <option value={value} disabled>
+                            {formatVisitTime(value)}{isReview && (prepareDraft
+                              ? " — select a 15-minute time from 7:00 AM to 8:00 PM"
+                              : " — select a 15-minute time")}
+                          </option>
+                        )}
+                        {options.map((option) => (
                           <option key={option} value={option}>{formatVisitTime(option)}</option>
                         ))}
                       </select>
