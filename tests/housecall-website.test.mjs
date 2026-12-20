@@ -224,3 +224,18 @@ test("uncertain job response requires review without another write", async () =>
   assert.equal(result.paths.length, 3);
   assert.equal(result.links.length, 0);
 });
+
+test("five-digit street numbers never replace the postal code in new or saved forms", async () => {
+  const source = fs.readFileSync("src/components/ui/address-autocomplete.tsx", "utf8");
+  const fn = source.match(/function getZipCode\([^]*?\n\}/)[0];
+  const zip = new Function(ts.transpile(fn) + "\nreturn getZipCode;")();
+  const street = "12345 Example St, Charlotte, NC";
+  assert.equal(zip(street), "");
+  assert.equal(zip(street + " 28202-1234, USA"), "28202-1234");
+  const fields = { service_address: street + " 28202, USA", message: "ZIP code: 12345" };
+  const result = await run({ job: true, fields, statuses: [201, 201, 201] });
+  assert.equal(result.writes[1].zip, "28202");
+  assert.equal(result.writes[1].street, "12345 Example St");
+  fields.message = "ZIP code: 99999";
+  assert.equal((await run({ job: true, fields })).status, "address");
+});

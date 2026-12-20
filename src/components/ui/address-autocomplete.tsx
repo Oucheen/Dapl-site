@@ -66,7 +66,7 @@ function loadGoogleMaps(apiKey: string) {
 }
 
 function getZipCode(address: string) {
-  return address.match(/\b\d{5}(?:-\d{4})?\b/)?.[0] ?? "";
+  return address.match(/\b[A-Z]{2}\s+(\d{5}(?:-\d{4})?)(?:,\s*(?:USA|United States))?\s*$/i)?.[1] ?? "";
 }
 
 export function AddressAutocomplete({

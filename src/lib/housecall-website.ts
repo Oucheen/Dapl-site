@@ -38,7 +38,9 @@ function serviceAddress(value: string, zip: string) {
   const match = /^(\d[^,]*),\s*([^,\d]+),\s*([A-Z]{2})(?:\s+(\d{5}(?:-\d{4})?))?(?:,\s*USA)?$/i.exec(value);
   if (!match) return;
   const [, street, city, state, embedded] = match;
-  if (embedded && zip && embedded.slice(0, 5) !== zip.slice(0, 5)) return;
+  // Older autocomplete copied the first five-digit number, including house numbers.
+  const copiedHouseNumber = /^\d{5}$/.test(zip) && street.startsWith(zip + " ");
+  if (embedded && zip && embedded.slice(0, 5) !== zip.slice(0, 5) && !copiedHouseNumber) return;
   const postal = embedded || zip;
   if (!/^\d{5}(-\d{4})?$/.test(postal)) return;
   return { street: street.trim(), city: city.trim(), state: state.toUpperCase(), zip: postal, country: "US" };
