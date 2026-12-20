@@ -178,7 +178,7 @@ const issueOptionsByAppliance: Record<string, string[]> = {
   ],
 };
 
-function ChatIcon(props: SVGProps<SVGSVGElement>) {
+function BotIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -190,7 +190,8 @@ function ChatIcon(props: SVGProps<SVGSVGElement>) {
       aria-hidden="true"
       {...props}
     >
-      <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+      <rect x="4" y="7" width="16" height="13" rx="4" />
+      <path d="M12 7V3M2 13h2m16 0h2M9 13h.01M15 13h.01" />
     </svg>
   );
 }
@@ -298,8 +299,9 @@ export function ChatLeadWidget() {
   }, [isAdminRoute]);
 
   useEffect(() => {
-    if (isOpen) {
-      window.setTimeout(() => inputRef.current?.focus(), 80);
+    if (isOpen && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 80);
+      return () => window.clearTimeout(focusTimer);
     }
   }, [isOpen, step]);
 
@@ -523,18 +525,15 @@ export function ChatLeadWidget() {
   const showTextInput = ["issue", "name", "phone", "email", "address", "date"].includes(step);
 
   return (
-    <div className="pointer-events-auto fixed bottom-[14rem] right-3 z-[1400] flex w-[calc(100vw-1.5rem)] max-w-[22rem] flex-col items-end sm:bottom-40 sm:right-5 sm:w-[calc(100vw-2rem)]">
-      {!isOpen && !showInvite ? (
-        <span className="pointer-events-none absolute bottom-3 right-16 whitespace-nowrap rounded-full border border-accent/15 bg-white/95 px-2.5 py-1 text-[0.65rem] font-bold text-primary shadow-[0_8px_20px_rgba(15,42,86,0.12)] sm:text-xs">
-          AI assistant
-        </span>
-      ) : null}
+    <div className={`pointer-events-none fixed bottom-[14rem] right-3 flex w-[calc(100vw-1.5rem)] max-w-[22rem] flex-col items-end sm:bottom-40 sm:right-5 sm:z-[1400] sm:w-[calc(100vw-2rem)] ${
+      isOpen ? "z-[1420]" : "z-[1400]"
+    }`}>
       {isOpen ? (
         <section
-          className="mb-3 w-full overflow-hidden rounded-2xl border border-border bg-white shadow-[0_22px_60px_rgba(15,42,86,0.2)]"
+          className="pointer-events-auto fixed inset-x-0 top-0 flex h-dvh flex-col overflow-hidden bg-white shadow-[0_22px_60px_rgba(15,42,86,0.2)] sm:static sm:mb-3 sm:h-auto sm:max-h-[calc(100dvh-15rem)] sm:w-full sm:rounded-2xl sm:border sm:border-border"
           aria-label="Service request chat"
         >
-          <div className="flex items-center justify-between bg-primary px-4 py-3 text-white">
+          <div className="flex shrink-0 items-center justify-between bg-primary px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-white">
             <div>
               <p className="text-sm font-bold">DAPL assistant</p>
               <p className="text-xs text-white/75">Automated assistant · bot</p>
@@ -543,13 +542,13 @@ export function ChatLeadWidget() {
               type="button"
               onClick={closeChat}
               aria-label="Close chat"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/18"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/18"
             >
               <CloseIcon className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="max-h-[60vh] space-y-4 overflow-y-auto px-4 py-4">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
             <div className="rounded-2xl rounded-tl-sm bg-slate-100 px-4 py-3 text-sm leading-6 text-foreground">
               {currentQuestion}
             </div>
@@ -781,6 +780,13 @@ export function ChatLeadWidget() {
                 >
                   Call +1 (980) 393-6588
                 </a>
+                <button
+                  type="button"
+                  onClick={resetChat}
+                  className="w-full rounded-full border border-border bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5"
+                >
+                  New chat
+                </button>
               </div>
             ) : null}
 
@@ -791,14 +797,14 @@ export function ChatLeadWidget() {
             ) : null}
           </div>
 
-          <div className="border-t border-border px-4 py-3 text-xs leading-5 text-muted">
+          <div className="shrink-0 border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-xs leading-5 text-muted">
             By sending, you agree we may contact you about your request.
           </div>
         </section>
       ) : null}
 
       {showInvite && !isOpen ? (
-        <div className="mb-3 mr-1 flex max-w-[18rem] items-start gap-3 rounded-2xl rounded-br-sm border border-border bg-white px-4 py-3 text-sm leading-6 text-foreground shadow-[0_14px_36px_rgba(15,42,86,0.16)]">
+        <div className="pointer-events-auto mb-3 mr-1 flex max-w-[18rem] items-start gap-3 rounded-2xl rounded-br-sm border border-border bg-white px-4 py-3 text-sm leading-6 text-foreground shadow-[0_14px_36px_rgba(15,42,86,0.16)]">
           <button
             type="button"
             onClick={openChat}
@@ -821,24 +827,17 @@ export function ChatLeadWidget() {
         type="button"
         onClick={isOpen ? closeChat : openChat}
         aria-expanded={isOpen}
-        aria-label={isOpen ? "Close service request chat" : "Open service request chat"}
-        className="relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_16px_34px_rgba(207,36,49,0.26)] transition hover:-translate-y-0.5 hover:brightness-95"
+        aria-label={isOpen ? "Close automated assistant" : "Open automated assistant"}
+        title={isOpen ? "Close automated assistant" : "Automated assistant"}
+        className={`pointer-events-auto relative h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_16px_34px_rgba(207,36,49,0.26)] transition hover:-translate-y-0.5 hover:brightness-95 ${
+          isOpen ? "hidden sm:inline-flex" : "inline-flex"
+        }`}
       >
         {showInvite && !isOpen ? (
           <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-primary" />
         ) : null}
-        {isOpen ? <CloseIcon className="h-5 w-5" /> : <ChatIcon className="h-5 w-5" />}
+        {isOpen ? <CloseIcon className="h-5 w-5" /> : <BotIcon className="h-6 w-6" />}
       </button>
-
-      {status === "success" ? (
-        <button
-          type="button"
-          onClick={resetChat}
-          className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-primary shadow-sm"
-        >
-          New chat
-        </button>
-      ) : null}
     </div>
   );
 }
