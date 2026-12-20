@@ -93,6 +93,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [travel, setTravel] = useState<TechnicianTravel[]>();
   const [showAddressMap, setShowAddressMap] = useState(false);
   const [addressValidation, setAddressValidation] = useState<CallAddressValidation | { status: "kept" }>();
+  const [editingAddress, setEditingAddress] = useState(false);
   const [addressSuggestionQuery, setAddressSuggestionQuery] = useState<string>();
   const [customers, setCustomers] = useState<HcpCustomer[]>();
   const [employees, setEmployees] = useState<HcpOption[]>();
@@ -123,6 +124,20 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const mapAddress = fields.street && fields.city && fields.state
     ? [fields.street, fields.unit, fields.city, fields.state, fields.zip].filter(Boolean).join(", ")
     : fields.address?.trim();
+  const verifiedAddress = addressValidation?.status === "verified" && !!mapAddress;
+  const hasCustomerChoices = !!customers && customers.length > 1;
+  const missingDetails = [
+    !fields.customer?.trim() && "Customer name",
+    !fields.phone?.trim() && !fields.customerId && !allowMissingPhone && !hasCustomerChoices && "Phone or no callback number",
+    (!fields.street?.trim() || !fields.city?.trim() || !fields.state?.trim() ||
+      !/^\d{5}(-\d{4})?$/.test(fields.zip?.trim() ?? "")) && "Complete service address",
+    addressValidation?.status === "choose" && "Choose a service address",
+    hasCustomerChoices && !fields.customerId && "Choose a customer",
+    !fields.date && "Visit date",
+    (!fields.start || !fields.end) && "Start and end time",
+    fields.start && fields.end && fields.end <= fields.start && "End time after start time",
+    !fields.employeeId && "Assigned technician",
+  ].filter(Boolean);
   const technicians = fields.employeeId
     ? [{ employeeId: fields.employeeId, technician: fields.technician || fields.employeeId }, ...(fields.additionalTechnicians ?? [])]
     : [];
@@ -170,6 +185,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       setEnableCustomerNotifications(false);
       setAllowMissingPhone(false);
       setAddressValidation(undefined);
+      setEditingAddress(false);
       setAddressSuggestionQuery(undefined);
       setShowAddressMap(false);
     }
@@ -347,6 +363,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   }
 
   function showAddressResult(result?: CallAddressValidation) {
+    if (result?.status === "verified") setEditingAddress(false);
     if (result?.status === "verified" && result.normalized) {
       const normalized = result.normalized;
       setFields((current) => ({ ...current, ...normalized }));
@@ -420,6 +437,14 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
         <section className="space-y-4 rounded-xl border border-border bg-white p-4">
           <h2 className="text-lg font-bold text-primary">{draft.recording_name}</h2>
           <p className="text-sm">{statuses[draft.status]}{draft.job_id && " · " + draft.job_id}</p>
+          {isReview && prepareDraft && missingDetails.length > 0 && (
+            <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+              <p className="font-bold">Needs your review</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                {missingDetails.map((detail) => <li key={String(detail)}>{detail}</li>)}
+              </ul>
+            </div>
+          )}
           {draft.status === "review" && fields.intakeReview &&
             <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{fields.intakeReview}</p>}
           {draft.status === "review" && !fields.phone && fields.phoneLastFour &&
@@ -526,12 +551,22 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           {isReview && prepareDraft && (
             <fieldset disabled={!!busy} className="space-y-3 rounded-lg border border-border p-3">
               <legend className="px-1 text-sm font-bold">Housecall Pro customer</legend>
-              <DispatchAddressInput key={draft.id} className={inputClass} apiKey={mapsApiKey}
+              {verifiedAddress && !editingAddress ? (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="min-w-0 truncate text-sm" title={mapAddress}>
+                    <span role="img" aria-label="Address verified by Google" className="mr-2 font-bold text-green-800">✓</span>
+                    {mapAddress}
+                  </p>
+                  <button type="button" className={`${buttonClass} shrink-0`} onClick={() => setEditingAddress(true)}>
+                    Edit address
+                  </button>
+                </div>
+              ) : <DispatchAddressInput key={draft.id} className={inputClass} apiKey={mapsApiKey}
                 value={fields.address ?? ""} retryQuery={addressSuggestionQuery}
                 onChange={(address) => change({ address })} onSelect={(address) => {
                   change(address);
                   void checkAddress({ ...fields, ...address });
-                }} />
+                }} />}
               {customers && customers.length > 1 ? (
                 <label className="block text-sm font-bold">Choose the matching customer
                   <select className={inputClass} value={fields.customerId ?? ""}
@@ -547,7 +582,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                   ? `Existing customer · ${fields.customer}`
                   : "If no existing customer matches, a new customer will be created on approval."}</p>
               )}
-              {!fields.addressId && <div className="grid gap-2 sm:grid-cols-2">
+              {(!verifiedAddress || editingAddress) && (!fields.addressId || editingAddress) && <div className="grid gap-2 sm:grid-cols-2">
                 {addressFields.map(([key, label]) => (
                   <label key={key} className="text-sm font-bold">{label}
                     <input className={inputClass} value={fields[key] ?? ""} onChange={(event) => change({ [key]: event.target.value })} />
@@ -556,11 +591,8 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               </div>}
             </fieldset>
           )}
-          {isReview && prepareDraft && addressValidation && (
+          {isReview && prepareDraft && addressValidation && addressValidation.status !== "verified" && (
             <div role="status" className="space-y-2 rounded-lg border border-border p-3 text-sm">
-              {addressValidation.status === "verified" && (
-                <p className="font-bold text-green-800"><span aria-hidden="true">✓ </span>Address verified by Google</p>
-              )}
               {addressValidation.status === "kept" && <p>Entered address selected by dispatcher.</p>}
               {addressValidation.status === "review" && <p className="text-amber-900">{addressValidation.message}</p>}
               {addressValidation.status === "choose" && (() => {
@@ -580,6 +612,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                         <p>{suggestion.address || [suggestion.street, suggestion.unit, suggestion.city, suggestion.state, suggestion.zip].filter(Boolean).join(", ")}</p>
                         <button className={buttonClass} type="button" disabled={!!busy} onClick={() => {
                           change(suggestion);
+                          setEditingAddress(false);
                           setAddressValidation(suggestionVerified
                             ? { status: "verified", original: suggestion.address }
                             : { status: "review", message: "Google suggestion selected. Review the address before approval." });
@@ -764,7 +797,10 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               </label>
             </fieldset>
           )}
-          {draft.status === "review" && <div className="flex flex-wrap gap-2">
+          {isReview && showAddressMap && mapAddress && <AddressMapPreview key={mapAddress} address={mapAddress} apiKey={mapsApiKey} />}
+          {draft.status === "review" && <div className={prepareDraft
+            ? "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-white py-3"
+            : "flex flex-wrap gap-2"}>
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
             {prepareDraft && <button type="button" className={buttonClass} disabled={!!busy || !mapAddress}
               onClick={() => void checkAddress()}>Check address</button>}
@@ -774,11 +810,11 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </button>}
             {showTravel && <button className={buttonClass} disabled={!!busy}
               onClick={() => act("check", "Estimating travel…")}>Estimate drive time</button>}
-            <button className={primaryClass} disabled={!!busy || addressValidation?.status === "choose"} onClick={() => act("approve", "Creating job…")}>
+            <button className={prepareDraft ? `${primaryClass} w-full sm:ml-auto sm:w-auto` : primaryClass}
+              disabled={!!busy || addressValidation?.status === "choose"} onClick={() => act("approve", "Creating job…")}>
               Approve and create job
             </button>
           </div>}
-          {isReview && showAddressMap && mapAddress && <AddressMapPreview key={mapAddress} address={mapAddress} apiKey={mapsApiKey} />}
         </section>
       )}
       {prepareDraft && (
