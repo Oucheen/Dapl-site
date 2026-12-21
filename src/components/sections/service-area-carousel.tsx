@@ -1,0 +1,156 @@
+"use client";
+
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, MapPin, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import styles from "./service-area-carousel.module.css";
+
+type Area = { city: string; label: string; slug: string; region: string; zips: string[] };
+const filters = [
+  ["all", "All areas"],
+  ["charlotte", "Greater Charlotte, NC"],
+  ["sc", "South Carolina"],
+  ["triad", "Piedmont Triad"],
+];
+
+export function ServiceAreaCarousel({ areas }: { areas: Area[] }) {
+  const [region, setRegion] = useState("all");
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reduce, setReduce] = useState(false);
+  const deck = useRef<HTMLDivElement>(null);
+  const start = useRef(0);
+  const swiped = useRef(false);
+  const term = query.trim().toLowerCase();
+  const matches = areas.filter(a =>
+    (region === "all" || a.region === region) &&
+    (a.label.toLowerCase().includes(term) || a.zips.some(zip => zip.startsWith(term)))
+  );
+  const count = matches.length;
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduce(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(deck.current!);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!visible || reduce || paused || hover || term || count < 2) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setDirection(1);
+      setIndex(i => (i + 1) % count);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [visible, reduce, paused, hover, term, count, region]);
+
+  function move(delta: number) {
+    if (count < 2) return;
+    setPaused(true);
+    setDirection(delta);
+    setIndex(i => (i + delta + count) % count);
+  }
+
+  function filter(group: string, text: string) {
+    setDirection(0);
+    setIndex(0);
+    setRegion(group);
+    setQuery(text);
+  }
+
+  return (
+    <div className={styles.panel} role="region" aria-label="Browse service areas">
+      <div className={styles.heading}>
+        <div>
+          <span className={styles.eyebrow}><span aria-hidden>★ ★ ★</span> Service areas</span>
+          <h3>Find appliance repair near you</h3>
+        </div>
+        <input type="search" aria-label="Search by city or ZIP code" placeholder="Search by city or ZIP code"
+          value={query} onChange={e => filter("all", e.target.value)} />
+      </div>
+      <div className={styles.tools}>
+        <div className={styles.filters} role="group" aria-label="Filter by service region">
+          {filters.map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={region === key} onClick={() => filter(key, "")}>
+              {label} · {key === "all" ? areas.length : areas.filter(a => a.region === key).length}
+            </button>
+          ))}
+        </div>
+        {!reduce && !term && (
+          <button type="button" className={styles.control} onClick={() => setPaused(!paused)}
+            aria-label={paused ? "Play carousel" : "Pause carousel"}>
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        )}
+      </div>
+      <span className="sr-only" role="status">{count} service areas found</span>
+      <div className={styles.deck} ref={deck}
+        onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+        onKeyDown={e => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          if (e.target instanceof HTMLAnchorElement) deck.current?.querySelector("button")?.focus();
+          move(e.key === "ArrowLeft" ? -1 : 1);
+        }}>
+        <button type="button" className={styles.control} disabled={count < 2} aria-label="Previous city" onClick={() => move(-1)}>
+          <ChevronLeft size={20} />
+        </button>
+        <div className={styles.stage}
+          onFocus={() => setPaused(true)}
+          onPointerDown={e => { start.current = e.clientX; swiped.current = false; }}
+          onPointerUp={e => {
+            const distance = e.clientX - start.current;
+            if (Math.abs(distance) > 35) {
+              swiped.current = true;
+              move(distance < 0 ? 1 : -1);
+            }
+          }}
+          onClickCapture={e => { if (swiped.current && e.detail) e.preventDefault(); }}>
+          {!count && <p>No match. Try another city or ZIP code.</p>}
+          {matches.map((area, i) => {
+            // Wrap at the ends without duplicating links or sliding distant cards across the center.
+            let offset = (i - index + count) % count;
+            if (offset > Math.floor(count / 2)) offset -= count;
+            const active = offset === 0;
+            return (
+              <Link key={area.slug} href={"/" + area.slug} prefetch={false} draggable={false}
+                className={styles.card} data-active={active} data-distance={Math.min(3, Math.abs(offset))}
+                style={{ "--slot": offset } as CSSProperties}>
+                <span className={styles.badge} aria-hidden><MapPin size={20} fill="#326bb0" stroke="white" /></span>
+                <strong>{area.label}</strong>
+                <span>View local service　→</span>
+              </Link>
+            );
+          })}
+          {count > 0 && (
+            <div key={matches[index].slug} aria-hidden className={styles.flight} data-moving={!!direction}
+              style={{ "--direction": direction || 1 } as CSSProperties}>
+              <svg className={styles.trail} viewBox="0 0 200 60" preserveAspectRatio="none">
+                <path d="M0 55 Q95 -25 200 55" fill="none" stroke="#df283b" strokeWidth="2.5" pathLength="1" />
+              </svg>
+              <svg className={styles.pin} viewBox="0 0 48 58">
+                <circle cx="24" cy="35" r="22" fill="#ff5260" opacity=".22" />
+                <path d="M24 43 Q7 27 7 19 A17 17 0 1 1 41 19 Q41 27 24 43Z" fill="#d62435" stroke="white" strokeWidth="2" />
+                <circle cx="24" cy="19" r="6" fill="white" />
+              </svg>
+            </div>
+          )}
+        </div>
+        <button type="button" className={styles.control} disabled={count < 2} aria-label="Next city" onClick={() => move(1)}>
+          <ChevronRight size={20} />
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -28,6 +28,13 @@ export const triadZips = {
   Kernersville: ["27284"],
   Advance: ["27006"],
   Jamestown: ["27282"],
+  "Cleveland": ["27013"],
+  "Woodleaf": ["27054"],
+  "Colfax": ["27235"],
+  "Linwood": ["27299"],
+  "Pleasant Garden": ["27313"],
+  "Mount Ulla": ["28125"],
+  "Spencer": ["28159"],
 };
 export type TriadCity = keyof typeof triadZips;
 export function isTriadCity(city: string): city is TriadCity {

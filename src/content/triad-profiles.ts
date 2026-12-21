@@ -177,4 +177,130 @@ export const triadProfiles = {
     answer:
       "Describe the residue, which rack is affected and whether the unit drains fully. Mention any recent change in detergent or wash settings when you book.",
   },
+  "Cleveland": {
+    area: "Rowan County",
+    nearby: ["Woodleaf", "Mount Ulla", "Salisbury"],
+    description:
+      "Schedule washer, dryer or kitchen appliance repair in Cleveland, NC 27013. DAPL confirms appointment times for Rowan County addresses.",
+    intro:
+      "For service in Cleveland, enter the street address where the appliance is installed. If a washer stops mid-cycle, tell us which setting you used and whether the door stayed locked.",
+    notes: {
+      index: 1,
+      tip: "Include the washer model and the last cycle that finished normally.",
+    },
+    problem: "Washer drains but leaves clothes soaking wet",
+    detail:
+      "A load that stays wet after the water drains is different from a tub full of water. Tell us whether the drum reached its usual spin speed or repeatedly paused to redistribute the load.",
+    question: "What if my washer only struggles with towels or bedding?",
+    answer:
+      "Include the type of load and any balance message in your request. Mention whether ordinary clothing still comes out spun dry. You can book without repeating the cycle.",
+  },
+  "Woodleaf": {
+    area: "Rowan County",
+    nearby: ["Cleveland", "Mocksville", "Salisbury"],
+    description:
+      "Book refrigerator and kitchen appliance repair in Woodleaf, NC 27054. DAPL also handles freezer, washer and dryer service requests.",
+    intro:
+      "If you have more than one refrigerator at your Woodleaf address, identify the unit that needs attention. A photo of its model label helps us distinguish similar models before the visit.",
+    notes: {
+      index: 0,
+      tip: "Note whether water appears inside the refrigerator or on the floor.",
+    },
+    problem: "Water collects beneath the produce drawers",
+    detail:
+      "Water inside the cabinet can follow a different path from a leak behind the unit. Describe where you first saw moisture and whether the freezer floor also has a sheet of ice.",
+    question: "Do I need to move the refrigerator before the appointment?",
+    answer:
+      "Leave the refrigerator in place. Let us know if it is built into cabinetry or has a water connection, and describe any space restrictions around it.",
+  },
+  "Colfax": {
+    area: "Guilford County",
+    nearby: ["Kernersville", "High Point", "Greensboro"],
+    description:
+      "Request dryer, washer and kitchen appliance repair in Colfax, NC 27235. Share your appliance model and symptoms with DAPL to arrange a visit.",
+    intro:
+      "For a Colfax laundry appointment, describe the installation as well as the symptom. A stacked pair, a single laundry center and two side-by-side machines have different access requirements.",
+    notes: {
+      index: 2,
+      tip: "Include a photo of the control panel if the cycle names are hard to describe.",
+    },
+    problem: "Dryer ends a sensor cycle while clothes are still damp",
+    detail:
+      "If you have noticed a difference between timed drying and automatic cycles, tell us how long each ran. A short cycle with damp clothes gives a different clue from a full cycle with no heat.",
+    question: "Which model number should I send for a stacked dryer?",
+    answer:
+      "For separate machines, send the dryer model if you can see it. For a one-piece laundry center, send the shared model number. A photo of the full setup is useful if the label is out of reach.",
+  },
+  "Linwood": {
+    area: "Davidson County",
+    nearby: ["Lexington", "Spencer", "Salisbury"],
+    description:
+      "Arrange dishwasher, refrigerator or laundry appliance repair in Linwood, NC 27299. DAPL confirms service windows using your street address.",
+    intro:
+      "When requesting a dishwasher visit in Linwood, tell us whether the issue appeared after installation, sink work or a change to the disposal. Include any flashing light pattern from the controls.",
+    notes: {
+      index: 3,
+      tip: "Describe how high the water sits relative to the bottom of the tub.",
+    },
+    problem: "Water returns to the dishwasher after the cycle",
+    detail:
+      "Some water can remain down in the filter well. Water covering the floor of the tub, especially if it appears later, is a useful detail to include when you schedule.",
+    question: "Should I mention a kitchen sink that also drains slowly?",
+    answer:
+      "Yes. Tell us if water backs up when the sink is in use or only when the dishwasher runs. This helps us discuss whether the problem may involve the shared drain.",
+  },
+  "Pleasant Garden": {
+    area: "Guilford County",
+    nearby: ["Greensboro", "Jamestown", "High Point"],
+    description:
+      "Schedule appliance repair in Pleasant Garden, NC 27313. DAPL helps with oven temperature problems, cooktop faults and kitchen or laundry repairs.",
+    intro:
+      "For an oven visit in Pleasant Garden, tell us whether you have a freestanding range, a wall oven or a double oven. On a double oven, identify which cavity has the problem.",
+    notes: {
+      index: 4,
+      tip: "Include the cooking mode and any temperature shown when the fault appeared.",
+    },
+    problem: "Oven preheats but baking results are uneven",
+    detail:
+      "Describe whether food consistently browns on one side, takes longer than usual or cooks differently in convection mode. Mention whether the preheat signal still sounds at the usual time.",
+    question: "Can I book an oven repair if the cooktop still works?",
+    answer:
+      "Yes. On a range, the oven and surface elements can behave differently. Tell us which functions still work and whether the display shows a fault code.",
+  },
+  "Mount Ulla": {
+    area: "Rowan County",
+    nearby: ["Cleveland", "Woodleaf", "Salisbury"],
+    description:
+      "Request freezer, refrigerator and laundry appliance repair in Mount Ulla, NC 28125. DAPL checks route availability for your service address.",
+    intro:
+      "For a freezer visit in Mount Ulla, include the location of the unit and any access details for a separate building. If two units are affected, list the symptoms for each one.",
+    notes: {
+      index: 5,
+      tip: "Note whether the freezer is upright, chest-style or part of a refrigerator.",
+    },
+    problem: "Frost keeps forming along one edge of the freezer",
+    detail:
+      "A narrow strip of frost near the lid or door looks different from a heavy layer across the rear wall. A photo showing the pattern helps us prepare for the inspection.",
+    question: "Can I request service for a freezer in a detached garage?",
+    answer:
+      "Yes. Include the street address, directions to the correct building and the freezer model if available. We will confirm access and scheduling details before the visit.",
+  },
+  "Spencer": {
+    area: "Rowan County",
+    nearby: ["Salisbury", "Linwood", "Lexington"],
+    description:
+      "Book appliance repair in Spencer, NC 28159 with DAPL. Request help with a refrigerator ice maker, water dispenser, dishwasher, washer or dryer.",
+    intro:
+      "For a Spencer refrigerator appointment, describe whether the issue affects ice production, dispensing or both. If your mailing address uses another city name, include the ZIP where the appliance is located.",
+    notes: {
+      index: 0,
+      tip: "Mention any recent filter replacement and whether water flow changed afterward.",
+    },
+    problem: "Ice maker fills the bin but the dispenser will not deliver ice",
+    detail:
+      "Ice in the bin tells us the unit has made ice recently. Note whether the dispenser is silent, makes a motor sound or releases only crushed ice when cubes are selected.",
+    question: "How do I book a problem with a built-in ice maker?",
+    answer:
+      "For an ice maker inside the refrigerator, provide the refrigerator model. For a separate undercounter machine, send its own model and mention whether it has a drain pump.",
+  },
 } satisfies Record<Exclude<TriadCity, "Greensboro" | "Winston-Salem">, Profile>;
