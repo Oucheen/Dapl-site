@@ -1,3 +1,4 @@
+import { CalendarCheck, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -148,7 +149,7 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
                 ))}
               </div>
 
-              <div className="mt-9 grid max-w-2xl gap-3 sm:grid-cols-[1fr_0.72fr_1.08fr]">
+              <div className="mt-9 grid max-w-2xl gap-2 sm:flex sm:flex-wrap sm:[&>*]:grow">
                 <TrackedAnchor
                   href="#contact"
                   gtmEvent={{
@@ -157,14 +158,15 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
                     brand: page.name,
                   }}
                   aria-label={`Schedule ${page.name} repair`}
-                  className="inline-flex min-h-[54px] items-center justify-center rounded-full bg-accent px-6 py-3 text-center text-sm font-semibold leading-tight text-accent-foreground shadow-lg shadow-accent/20 transition hover:-translate-y-0.5 hover:brightness-95"
+                  className="depth-btn depth-schedule"
                 >
+                  <CalendarCheck size={18} aria-hidden="true" />
                   Schedule repair
                 </TrackedAnchor>
                 <BookOnlineButton
                   location={page.slug}
                   gtmEvent={{ brand: page.name }}
-                  className="inline-flex min-h-[54px] items-center justify-center rounded-full border border-primary/20 bg-white px-5 py-3 text-center text-sm font-semibold leading-tight text-primary transition hover:-translate-y-0.5 hover:bg-primary/5"
+                  className="depth-btn depth-book"
                 />
                 <TrackedAnchor
                   href="tel:+19803936588"
@@ -174,8 +176,9 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
                     link_type: "brand_hero",
                     brand: page.name,
                   }}
-                  className="inline-flex min-h-[54px] items-center justify-center whitespace-nowrap rounded-full border border-primary/20 bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                  className="depth-btn depth-call"
                 >
+                  <Phone size={18} aria-hidden="true" />
                   Call +1 (980) 393-6588
                 </TrackedAnchor>
               </div>

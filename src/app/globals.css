@@ -1,5 +1,98 @@
 @import "tailwindcss";
 
+@layer components {
+  .depth-btn {
+    --depth-shadow: #0f2a5628;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 8px 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(var(--depth-top), var(--depth-base));
+    color: white;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: inset 0 1px #ffffff55, inset 0 -2px #0001, 0 5px 12px var(--depth-shadow);
+  }
+
+  .depth-schedule {
+    --depth-top: #ea3545;
+    --depth-base: #b90e22;
+    --depth-shadow: #c7293740;
+  }
+  .depth-book {
+    --depth-top: #168bea;
+    --depth-base: #075bb0;
+  }
+  .depth-call {
+    --depth-top: #204778;
+    --depth-base: #09214b;
+  }
+  .depth-header {
+    min-height: 42px;
+    padding-inline: 15px;
+    font-size: 13px;
+  }
+  .depth-sticky {
+    min-height: 48px;
+    padding-inline: 4px;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 750;
+  }
+  .depth-btn > svg {
+    flex-shrink: 0;
+  }
+  @media (max-width: 375px) {
+    .depth-sticky > svg { display: none; }
+  }
+  @media (min-width: 640px) {
+    .depth-btn {
+      --depth-shadow: #0f2a561e;
+    }
+    .depth-schedule {
+      --depth-shadow: #c7293730;
+    }
+    .depth-btn:not(.depth-header, .depth-sticky) {
+      min-height: 46px;
+      padding-inline: 16px;
+    }
+    header .depth-header {
+      min-height: 38px;
+      padding-inline: 13px;
+    }
+    .depth-btn > svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+  .depth-btn:focus-visible {
+    outline: 3px solid #177dcc;
+    outline-offset: 3px;
+  }
+  .depth-btn:disabled { cursor: wait; }
+  @media (prefers-reduced-motion: no-preference) {
+    .depth-btn { transition: translate 180ms ease, filter 180ms ease; }
+    @media (hover: hover) {
+      .depth-btn:not(:disabled):hover {
+        translate: 0 -2px;
+        filter: drop-shadow(0 3px 4px var(--depth-shadow));
+      }
+    }
+    .depth-btn:not(:disabled):active {
+      translate: 0 1px;
+      filter: brightness(.94);
+    }
+  }
+}
+
 :root {
   --background: #f8fafc;
   --surface: #ffffff;

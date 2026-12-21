@@ -47,14 +47,14 @@ export default function NewCustomerOfferPage() {
               <TrackedAnchor
                 href="#contact"
                 gtmEvent={{ event: "offer_claim_click", location: "new_customer_offer", promo_code: "NEW15" }}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition hover:brightness-110"
+                className="depth-btn depth-schedule"
               >
                 Request Service with NEW15 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </TrackedAnchor>
               <TrackedAnchor
                 href="tel:+19803936588"
                 gtmEvent={{ event: "call_click", location: "new_customer_offer", promo_code: "NEW15" }}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary/20 bg-white px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5"
+                className="depth-btn depth-call"
               >
                 <Phone className="h-4 w-4 shrink-0" aria-hidden="true" /> Call (980) 393-6588
               </TrackedAnchor>

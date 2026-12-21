@@ -1,3 +1,4 @@
+import { CalendarCheck, Phone } from "lucide-react";
 import Link from "next/link";
 import { Footer } from "@/components/sections/footer";
 import { Header } from "@/components/sections/header";
@@ -25,7 +26,7 @@ export default function NotFound() {
         <section className="relative overflow-hidden bg-surface pb-16 pt-16 sm:pb-20 sm:pt-20">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(15,42,86,0.11),_transparent_35%),radial-gradient(circle_at_bottom_left,_rgba(207,36,49,0.08),_transparent_30%)]" />
           <div className="container-shell relative">
-            <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 lg:grid-cols-[1.05fr_0.95fr]">
               <FadeUp>
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary/80">
                   Error 404
@@ -50,16 +51,17 @@ export default function NotFound() {
                   ))}
                 </div>
 
-                <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <Link
                     href="/booking"
-                    className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-lg shadow-accent/20 transition hover:-translate-y-0.5 hover:brightness-95"
+                    className="depth-btn depth-schedule"
                   >
+                    <CalendarCheck size={18} aria-hidden="true" />
                     Schedule Service
                   </Link>
                   <BookOnlineButton
                     location="not_found_hero"
-                    className="inline-flex items-center justify-center rounded-full border border-primary/15 bg-white px-6 py-3 text-sm font-semibold text-primary transition hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/5"
+                    className="depth-btn depth-book"
                   />
                   <Link
                     href="/"
@@ -69,8 +71,9 @@ export default function NotFound() {
                   </Link>
                   <a
                     href="tel:+19803936588"
-                    className="inline-flex items-center justify-center rounded-full border border-primary/20 bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                    className="depth-btn depth-call"
                   >
+                    <Phone size={18} aria-hidden="true" />
                     Call +1 (980) 393-6588
                   </a>
                 </div>

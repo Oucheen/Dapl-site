@@ -801,7 +801,7 @@ export function ContactSection({
                     )}
                     <button
                       type="submit"
-                      className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 py-3 font-bold text-white hover:brightness-95 disabled:opacity-60"
+                      className="depth-btn depth-schedule flex-1 disabled:opacity-60"
                     >
                       {step === 1
                         ? "Continue"

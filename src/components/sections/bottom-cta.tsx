@@ -1,3 +1,4 @@
+import { Phone } from "lucide-react";
 import { FadeUp } from "@/components/ui/fade-up";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
 
@@ -16,13 +17,14 @@ export function BottomCtaSection() {
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a
                 href="tel:+19803936588"
-                className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition hover:brightness-95"
+                className="depth-btn depth-call"
               >
+                <Phone size={18} aria-hidden="true" />
                 Call +1 (980) 393-6588
               </a>
               <BookOnlineButton
                 location="bottom_cta"
-                className="inline-flex items-center justify-center rounded-full border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-white/20"
+                className="depth-btn depth-book"
               />
               <a
                 href="mailto:dapl.appliance.repair@gmail.com"

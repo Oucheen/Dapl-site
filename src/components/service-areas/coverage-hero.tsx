@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MapPin, Layers, X } from "lucide-react";
+import { ArrowRight, MapPin, Layers, X } from "lucide-react";
 import { isTriadCity, triadZips } from "@/content/triad";
 import { charlotteZips, poBoxZips } from "@/content/charlotte-zips";
 import codes from "@/content/coverage.json";
@@ -461,7 +461,9 @@ export function CoverageHero({
               aria-invalid={result === "invalid"}
               aria-describedby="coverage-status"
             />
-            <button>Check coverage</button>
+            <button className="depth-btn depth-call depth-header">
+              Check coverage <ArrowRight size={18} aria-hidden="true" />
+            </button>
           </div>
           <div
             id="coverage-status"

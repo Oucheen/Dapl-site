@@ -1,6 +1,7 @@
 "use client";
 
 import { sendGTMEvent } from "@next/third-parties/google";
+import { Clock3 } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { housecallProBookingToken, housecallProOrgName } from "@/components/ui/housecall-pro-config";
 import { measureOpenAICustomEvent } from "@/lib/openai-pixel";
@@ -20,7 +21,7 @@ type BookOnlineButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export function BookOnlineButton({
-  children = "Book Online",
+  children,
   className = "",
   gtmEvent,
   location,
@@ -59,7 +60,12 @@ export function BookOnlineButton({
       }}
       className={`hcp-button ${className}`}
     >
-      {children}
+      {children ?? (
+        <>
+          <Clock3 size={18} aria-hidden="true" className="in-[header]:hidden" />
+          Book Online
+        </>
+      )}
     </button>
   );
 }

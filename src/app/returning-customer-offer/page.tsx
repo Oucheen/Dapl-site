@@ -1,3 +1,4 @@
+import { Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ContactSection } from "@/components/sections/contact-section";
@@ -59,10 +60,10 @@ export default function ReturningCustomerOfferPage() {
                 </p>
               </div>
 
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a
                   href="#contact"
-                  className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-lg shadow-accent/20 transition hover:-translate-y-0.5 hover:brightness-95"
+                  className="depth-btn depth-schedule"
                 >
                   <span className="mr-2 inline-flex h-2.5 w-2.5 rounded-full bg-white/90 shadow-[0_0_0_6px_rgba(255,255,255,0.12)]" />
                   Claim Your Offer
@@ -70,12 +71,13 @@ export default function ReturningCustomerOfferPage() {
                 <BookOnlineButton
                   location="returning_customer_offer"
                   gtmEvent={{ promo_code: "RETURN15" }}
-                  className="inline-flex items-center justify-center rounded-full border border-primary/20 bg-white px-6 py-3 text-sm font-semibold text-primary transition hover:-translate-y-0.5 hover:bg-primary/5"
+                  className="depth-btn depth-book"
                 />
                 <a
                   href="tel:+19803936588"
-                  className="inline-flex items-center justify-center rounded-full border border-primary/20 bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                  className="depth-btn depth-call"
                 >
+                  <Phone size={18} aria-hidden="true" />
                   Call +1 (980) 393-6588
                 </a>
               </div>

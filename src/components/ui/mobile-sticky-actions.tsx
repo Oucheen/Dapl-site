@@ -1,7 +1,7 @@
 "use client";
 
 import { sendGTMEvent } from "@next/third-parties/google";
-import { ArrowUp, CalendarCheck, ClipboardList, Phone } from "lucide-react";
+import { ArrowUp, CalendarCheck, Clock3, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { TrackedAnchor } from "@/components/ui/tracked-anchor";
@@ -54,16 +54,16 @@ export function MobileStickyActions() {
             location: "mobile_sticky_bar",
             link_type: "sticky_cta",
           }}
-          className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-primary px-2 text-xs font-black text-white shadow-sm shadow-primary/20"
+          className="depth-btn depth-call depth-sticky"
         >
           <Phone className="h-4 w-4" aria-hidden="true" />
           Call Now
         </TrackedAnchor>
         <BookOnlineButton
           location="mobile_sticky_bar"
-          className="!inline-flex !h-12 !min-h-0 !items-center !justify-center !gap-1.5 !rounded-full !border-0 !bg-[#177dcc] !px-2 !py-0 !text-xs !font-black !uppercase !leading-none !text-white !shadow-sm !shadow-[#177dcc]/20"
+          className="depth-btn depth-book depth-sticky"
         >
-          <ClipboardList className="h-4 w-4" aria-hidden="true" />
+          <Clock3 className="h-4 w-4" aria-hidden="true" />
           Book Online
         </BookOnlineButton>
         <TrackedAnchor
@@ -72,7 +72,7 @@ export function MobileStickyActions() {
             event: "schedule_click",
             location: "mobile_sticky_bar",
           }}
-          className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-accent px-2 text-xs font-black text-white shadow-sm shadow-accent/20"
+          className="depth-btn depth-schedule depth-sticky"
         >
           <CalendarCheck className="h-4 w-4" aria-hidden="true" />
           Schedule

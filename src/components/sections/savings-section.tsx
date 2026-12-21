@@ -1,4 +1,4 @@
-import { HeartHandshake, Medal, RotateCcw } from "lucide-react";
+import { Phone, HeartHandshake, Medal, RotateCcw } from "lucide-react";
 
 import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 import { FadeUp } from "@/components/ui/fade-up";
@@ -61,14 +61,15 @@ export function SavingsSection() {
                     <TrackedAnchor
                       href="/new-customer-offer"
                       gtmEvent={{ event: "offer_claim_click", location: "savings_section", promo_code: "NEW15" }}
-                      className="inline-flex items-center justify-center rounded-full bg-[#b31942] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#b31942]/20 transition hover:brightness-95 sm:px-6"
+                      className="depth-btn depth-schedule"
                     >
                       Claim $15 Offer
                     </TrackedAnchor>
                     <a
                       href="tel:+19803936588"
-                      className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-[#12366f] sm:px-6"
+                      className="depth-btn depth-call"
                     >
+                      <Phone size={18} aria-hidden="true" />
                       Call +1 (980) 393-6588
                     </a>
                   </div>

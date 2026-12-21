@@ -192,13 +192,13 @@ export function Header({ logoHref }: HeaderProps = {}) {
             )}
             <a
               href="tel:+19803936588"
-              className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:brightness-95"
+              className="depth-btn depth-schedule depth-header"
             >
               Schedule Your Repair
             </a>
             <BookOnlineButton
               location="site_header"
-              className="rounded-full border border-primary/20 bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+              className="depth-btn depth-book depth-header"
             />
           </nav>
 
@@ -306,14 +306,14 @@ export function Header({ logoHref }: HeaderProps = {}) {
                 <a
                   href="tel:+19803936588"
                   onClick={closeMenu}
-                  className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-5 text-sm font-bold text-accent-foreground shadow-lg shadow-accent/20"
+                  className="depth-btn depth-schedule"
                 >
                   Schedule Your Repair
                 </a>
                 <BookOnlineButton
                   location="mobile_header"
                   onClick={closeMenu}
-                  className="inline-flex h-12 items-center justify-center rounded-full border border-primary/20 bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20"
+                  className="depth-btn depth-book"
                 />
               </div>
             </nav>

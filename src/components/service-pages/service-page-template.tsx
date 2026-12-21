@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { CalendarCheck, Phone, ArrowRight, MapPin } from "lucide-react";
 import { ContactSection } from "@/components/sections/contact-section";
 import { Footer } from "@/components/sections/footer";
 import { Header } from "@/components/sections/header";
@@ -304,14 +304,15 @@ export function ServicePageTemplate({
                     appliance: page.applianceName,
                   }}
                   aria-label={`Schedule ${serviceLabel}`}
-                  className="inline-flex min-h-[50px] items-center justify-center rounded-full bg-accent px-5 py-2.5 text-center text-sm font-semibold leading-tight text-accent-foreground shadow-lg shadow-accent/20 transition hover:-translate-y-0.5 hover:brightness-95"
+                  className="depth-btn depth-schedule"
                 >
+                  <CalendarCheck size={18} aria-hidden="true" />
                   Schedule repair
                 </TrackedAnchor>
                 <BookOnlineButton
                   location={page.slug}
                   gtmEvent={{ appliance: page.applianceName }}
-                  className="inline-flex min-h-[50px] items-center justify-center rounded-full border border-primary/20 bg-white px-4 py-2.5 text-center text-sm font-semibold leading-tight text-primary transition hover:-translate-y-0.5 hover:bg-primary/5"
+                  className="depth-btn depth-book"
                 />
                 <TrackedAnchor
                   href="tel:+19803936588"
@@ -321,8 +322,9 @@ export function ServicePageTemplate({
                     link_type: "primary_cta",
                     appliance: page.applianceName,
                   }}
-                  className="inline-flex min-h-[50px] items-center justify-center whitespace-nowrap rounded-full border border-primary/20 bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                  className="depth-btn depth-call"
                 >
+                  <Phone size={18} aria-hidden="true" />
                   Call +1 (980) 393-6588
                 </TrackedAnchor>
               </div>

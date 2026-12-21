@@ -1,4 +1,4 @@
-import { MapPin, Phone, Clock3 } from "lucide-react";
+import { CalendarCheck, MapPin, Phone, Clock3 } from "lucide-react";
 import { CoverageHero, CoverageList } from "./coverage-hero";
 import { isTriadCity, triadZips } from "@/content/triad";
 import type { Metadata } from "next";
@@ -169,14 +169,15 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
                 service_area: cityLabel,
               }}
               aria-label={`Schedule service in ${cityLabel}`}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 py-3 text-center text-sm font-semibold leading-tight text-accent-foreground shadow-lg shadow-accent/20 transition hover:-translate-y-0.5 hover:brightness-95"
+              className="depth-btn depth-schedule"
             >
+              <CalendarCheck size={18} aria-hidden="true" />
               Schedule service
             </TrackedAnchor>
             <BookOnlineButton
               location={page.slug}
               gtmEvent={{ service_area: cityLabel }}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#177dcc] px-5 py-3 text-sm font-bold uppercase text-white shadow-sm transition hover:brightness-90"
+              className="depth-btn depth-book"
             />
             <TrackedAnchor
               href="tel:+19803936588"
@@ -186,8 +187,9 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
                 link_type: "service_area_hero",
                 service_area: cityLabel,
               }}
-              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-primary/20 bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+              className="depth-btn depth-call"
             >
+              <Phone size={18} aria-hidden="true" />
               Call +1 (980) 393-6588
             </TrackedAnchor>
           </div>

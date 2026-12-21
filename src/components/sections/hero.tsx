@@ -3,7 +3,7 @@ import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { GoogleReviewsBadge } from "@/components/ui/google-reviews-badge";
 import { MobileStickyActions } from "@/components/ui/mobile-sticky-actions";
 import { TrackedAnchor } from "@/components/ui/tracked-anchor";
-import { CheckCircle2, Phone } from "lucide-react";
+import { CalendarCheck, CheckCircle2, Phone } from "lucide-react";
 import Image from "next/image";
 
 const highlights = [
@@ -71,13 +71,14 @@ export function Hero({
                 event: "schedule_click",
                 location: "homepage_hero",
               }}
-              className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-lg shadow-accent/20 transition hover:brightness-95"
+              className="depth-btn depth-schedule"
             >
+              <CalendarCheck size={18} aria-hidden="true" />
               Schedule Your Repair
             </TrackedAnchor>
             <BookOnlineButton
               location="homepage_hero"
-              className="inline-flex items-center justify-center rounded-full bg-[#177dcc] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#177dcc]/20 transition hover:brightness-95"
+              className="depth-btn depth-book"
             />
             <TrackedAnchor
               href="tel:+19803936588"
@@ -86,7 +87,7 @@ export function Hero({
                 location: "homepage_hero",
                 link_type: "primary_cta",
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition hover:bg-primary/90"
+              className="depth-btn depth-call"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
               Call +1 (980) 393-6588
