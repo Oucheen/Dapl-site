@@ -1,3 +1,8 @@
+import { triadZips } from "./triad";
+import { triadProfiles } from "./triad-profiles";
+import { charlotteProfiles } from "./charlotte-profiles";
+import { charlotteZips, poBoxZips } from "./charlotte-zips";
+
 export type ServiceAreaPageContent = {
   slug: string;
   city: string;
@@ -81,6 +86,37 @@ function buildLocalFaqs(city: string, state: "NC" | "SC", nearbyArea: string) {
         "We help with many common refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration issues.",
     },
   ];
+}
+
+const profiles = { ...triadProfiles, ...charlotteProfiles };
+const regionalZips = { ...triadZips, ...charlotteZips };
+
+function regionalPage(city: keyof typeof profiles): ServiceAreaPageContent {
+  const { area, nearby, description, intro, notes, question, answer, problem, detail } = profiles[city];
+  const zips = regionalZips[city].filter(zip => !poBoxZips.includes(zip)).join(", ");
+  const region = Object.hasOwn(triadProfiles, city) ? "Triad" : "Greater Charlotte";
+  const heroTitle = `Appliance Repair in ${city}, NC`;
+  const commonNeeds = buildLocalCommonNeeds(city);
+  commonNeeds.splice(notes.index, 1);
+  commonNeeds.unshift({ title: problem, text: detail });
+  return {
+    city, state: "NC", countyOrArea: area, heroTitle,
+    slug: "appliance-repair-" + city.toLowerCase().replaceAll(" ", "-") + "-nc",
+    heroDescription: description,
+    metaTitle: heroTitle + " | DAPL Appliance Repair",
+    metaDescription: description,
+    keywords: ["appliance repair", "refrigerator repair", "washer repair", "dryer repair"].map(service => `${service} ${city} NC`),
+    introTitle: `Planning your ${city} service visit`,
+    introText: intro,
+    localNotes: [`Local ZIP coverage: ${zips}`, notes.tip, "Call with your service address to confirm an appointment window."],
+    commonNeeds, serviceHighlights: sharedHighlights,
+    nearbyCities: nearby, nearbyLabel: nearby.join(", "),
+    faqs: [
+      {question: `Which ZIP codes do you serve in ${city}, NC?`, answer: `Our ${city} service list includes ${zips}. If your mailing city differs, check your ZIP above or call with the full street address.`},
+      {question, answer},
+      {question: `Can I schedule same-day appliance repair in ${city}?`, answer: `Same-day appointments depend on the ${region} route and available time slots. Call with your ZIP code and appliance details to check today's schedule.`},
+    ],
+  };
 }
 
 export const serviceAreaPages: ServiceAreaPageContent[] = [
@@ -1290,6 +1326,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       },
     ],
   },
+  ...(Object.keys(profiles) as (keyof typeof profiles)[]).map(regionalPage),
 ];
 
 export const serviceAreaPagesDirectory = serviceAreaPages.map((area) => ({

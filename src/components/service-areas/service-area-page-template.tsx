@@ -1,3 +1,6 @@
+import { MapPin, Phone, Clock3 } from "lucide-react";
+import { CoverageHero, CoverageList } from "./coverage-hero";
+import { isTriadCity, triadZips } from "@/content/triad";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
@@ -22,28 +25,7 @@ type ServiceAreaPageTemplateProps = {
   page: ServiceAreaPageContent;
 };
 
-const expandedNearbyCities = [
-  "Mint Hill",
-  "Matthews",
-  "Charlotte",
-  "Indian Trail",
-  "Harrisburg",
-  "Concord",
-  "Huntersville",
-  "Cornelius",
-  "Davidson",
-  "Weddington",
-  "Waxhaw",
-  "Stallings",
-  "Monroe",
-  "Fort Mill",
-  "Tega Cay",
-  "Indian Land",
-  "Steele Creek",
-  "Rock Hill",
-  "Greensboro",
-  "Winston-Salem",
-];
+const expandedNearbyCities = serviceAreaPagesDirectory.map(area => area.city);
 
 function jsonLd(data: Record<string, unknown>) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
@@ -68,7 +50,11 @@ export function buildServiceAreaMetadata(page: ServiceAreaPageContent): Metadata
 
 export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) {
   const cityLabel = `${page.city}, ${page.state}`;
-  const relatedAreaNames = [...page.nearbyCities, ...expandedNearbyCities].filter(
+  const triad = isTriadCity(page.city);
+  const regionalCities = triad ? Object.keys(triadZips) : expandedNearbyCities;
+  const relatedAreaNames = [...page.nearbyCities, ...regionalCities].filter(
+    (city) => isTriadCity(city) === triad,
+  ).filter(
     (city, index, areas) => city !== page.city && areas.indexOf(city) === index,
   );
   const relatedAreas = relatedAreaNames
@@ -158,95 +144,54 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
           ]}
         />
 
-        <section className="relative overflow-hidden bg-surface py-16 sm:py-20 lg:py-24">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(15,42,86,0.11),_transparent_35%),radial-gradient(circle_at_bottom_left,_rgba(207,36,49,0.08),_transparent_30%)]" />
-          <div className="container-shell relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-            <FadeUp>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary/80">
-                Service Area
-              </p>
-              <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-                {page.heroTitle}
-              </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-                {page.heroDescription}
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                <div className="inline-flex items-center rounded-full border border-primary/10 bg-white px-4 py-2 text-sm font-medium text-foreground shadow-sm">
-                  <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-accent" />
-                  {page.countyOrArea}
-                </div>
-                <div className="inline-flex items-center rounded-full border border-primary/10 bg-white px-4 py-2 text-sm font-medium text-foreground shadow-sm">
-                  <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-accent" />
-                  Same-day service when available
-                </div>
-                <div className="inline-flex items-center rounded-full border border-primary/10 bg-white px-4 py-2 text-sm font-medium text-foreground shadow-sm">
-                  <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-accent" />
-                  Call to confirm route availability
-                </div>
-              </div>
-
-              <div className="mt-9 grid max-w-2xl gap-3 sm:grid-cols-[1fr_0.72fr_1.08fr]">
-                <TrackedAnchor
-                  href="#contact"
-                  gtmEvent={{
-                    event: "schedule_click",
-                    location: page.slug,
-                    service_area: cityLabel,
-                  }}
-                  aria-label={`Schedule service in ${cityLabel}`}
-                  className="inline-flex min-h-[54px] items-center justify-center rounded-full bg-accent px-6 py-3 text-center text-sm font-semibold leading-tight text-accent-foreground shadow-lg shadow-accent/20 transition hover:-translate-y-0.5 hover:brightness-95"
-                >
-                  Schedule service
-                </TrackedAnchor>
-                <BookOnlineButton
-                  location={page.slug}
-                  gtmEvent={{ service_area: cityLabel }}
-                  className="inline-flex min-h-[54px] items-center justify-center rounded-full border border-primary/20 bg-white px-5 py-3 text-center text-sm font-semibold leading-tight text-primary transition hover:-translate-y-0.5 hover:bg-primary/5"
-                />
-                <TrackedAnchor
-                  href="tel:+19803936588"
-                  gtmEvent={{
-                    event: "phone_click",
-                    location: page.slug,
-                    link_type: "service_area_hero",
-                    service_area: cityLabel,
-                  }}
-                  className="inline-flex min-h-[54px] items-center justify-center whitespace-nowrap rounded-full border border-primary/20 bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
-                >
-                  Call +1 (980) 393-6588
-                </TrackedAnchor>
-              </div>
-            </FadeUp>
-
-            <FadeUp delay={0.08}>
-              <div className="rounded-3xl border border-border bg-white p-5 shadow-lg shadow-primary/10">
-                <div className="rounded-2xl bg-[linear-gradient(145deg,rgba(15,42,86,0.06),rgba(207,36,49,0.08))] p-6 sm:p-8">
-                  <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent">
-                    Local Route
-                  </p>
-                  <h2 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl">
-                    {page.introTitle}
-                  </h2>
-                  <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
-                    {page.introText}
-                  </p>
-                  <div className="mt-6 grid gap-3">
-                    {page.localNotes.map((note) => (
-                      <div
-                        key={note}
-                        className="rounded-2xl border border-border bg-white px-5 py-4 text-sm font-semibold leading-6 text-foreground shadow-sm"
-                      >
-                        {note}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </FadeUp>
+        <CoverageHero key={page.slug} city={page.city} areas={serviceAreaPagesDirectory}>
+          <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.23em] text-primary">
+            <span className="h-0.5 w-9 bg-accent" />Service area
+          </p>
+          <h1 className="mt-5 text-[clamp(2.05rem,4vw,4.75rem)] font-extrabold leading-[1.04] tracking-[-.05em] text-primary">
+            Appliance Repair in{" "}
+            <span className="block text-accent">{page.heroTitle.replace("Appliance Repair in ", "")}</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted lg:text-lg">{page.heroDescription}</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {[[MapPin, page.countyOrArea], [Clock3, "Same-day service when available"], [Phone, "Call to confirm route availability"]].map(([Icon, label]) => (
+              <span key={String(label)} className="inline-flex items-center gap-2 rounded-full border border-border bg-white/85 px-3 py-2 text-xs font-semibold text-primary shadow-sm">
+                <Icon size={15} className="text-accent" aria-hidden />{String(label)}
+              </span>
+            ))}
           </div>
-        </section>
+          <div className="mt-7 flex flex-wrap gap-2 [&>*]:grow">
+            <TrackedAnchor
+              href="#contact"
+              gtmEvent={{
+                event: "schedule_click",
+                location: page.slug,
+                service_area: cityLabel,
+              }}
+              aria-label={`Schedule service in ${cityLabel}`}
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 py-3 text-center text-sm font-semibold leading-tight text-accent-foreground shadow-lg shadow-accent/20 transition hover:-translate-y-0.5 hover:brightness-95"
+            >
+              Schedule service
+            </TrackedAnchor>
+            <BookOnlineButton
+              location={page.slug}
+              gtmEvent={{ service_area: cityLabel }}
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#177dcc] px-5 py-3 text-sm font-bold uppercase text-white shadow-sm transition hover:brightness-90"
+            />
+            <TrackedAnchor
+              href="tel:+19803936588"
+              gtmEvent={{
+                event: "phone_click",
+                location: page.slug,
+                link_type: "service_area_hero",
+                service_area: cityLabel,
+              }}
+              className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-primary/20 bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+            >
+              Call +1 (980) 393-6588
+            </TrackedAnchor>
+          </div>
+        </CoverageHero>
 
         <section className="bg-background py-20">
           <div className="container-shell">
@@ -306,6 +251,13 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
 
         <section className="bg-background py-20">
           <div className="container-shell">
+            <div className="mx-auto mb-16 max-w-4xl">
+              <SectionHeading eyebrow="Local route" title={page.introTitle} description={page.introText} />
+              <ul className="my-6 grid gap-3 sm:grid-cols-3">
+                {page.localNotes.map(note => <li key={note} className="rounded-2xl border border-border bg-white p-5 text-sm leading-6 text-muted">{note}</li>)}
+              </ul>
+              <CoverageList city={page.city} />
+            </div>
             <FadeUp>
               <SectionHeading
                 eyebrow="Service Coverage"
