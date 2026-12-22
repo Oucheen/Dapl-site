@@ -5,7 +5,11 @@ import { ChevronLeft, ChevronRight, MapPin, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./service-area-carousel.module.css";
 
-type Area = { city: string; label: string; slug: string; region: string; zips: string[] };
+type Area = { label: string; slug: string };
+type SearchableArea = Area & { region: string; zips: string[] };
+type CarouselProps =
+  | { nearby?: false; areas: SearchableArea[] }
+  | { nearby: true; areas: Area[] };
 const filters = [
   ["all", "All areas"],
   ["charlotte", "Greater Charlotte, NC"],
@@ -13,7 +17,7 @@ const filters = [
   ["triad", "Piedmont Triad"],
 ];
 
-export function ServiceAreaCarousel({ areas }: { areas: Area[] }) {
+export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
   const [region, setRegion] = useState("all");
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
@@ -26,7 +30,7 @@ export function ServiceAreaCarousel({ areas }: { areas: Area[] }) {
   const start = useRef(0);
   const swiped = useRef(false);
   const term = query.trim().toLowerCase();
-  const matches = areas.filter(a =>
+  const matches = nearby ? areas : areas.filter(a =>
     (region === "all" || a.region === region) &&
     (a.label.toLowerCase().includes(term) || a.zips.some(zip => zip.startsWith(term)))
   );
@@ -70,23 +74,28 @@ export function ServiceAreaCarousel({ areas }: { areas: Area[] }) {
   }
 
   return (
-    <div className={styles.panel} role="region" aria-label="Browse service areas">
-      <div className={styles.heading}>
-        <div>
-          <span className={styles.eyebrow}><span aria-hidden>★ ★ ★</span> Service areas</span>
-          <h3>Find appliance repair near you</h3>
+    <div className={styles.panel} data-nearby={nearby} role="region"
+      aria-label={nearby ? "Nearby service areas" : "Browse service areas"}>
+      {!nearby && (
+        <div className={styles.heading}>
+          <div>
+            <span className={styles.eyebrow}><span aria-hidden>★ ★ ★</span> Service areas</span>
+            <h3>Find appliance repair near you</h3>
+          </div>
+          <input type="search" aria-label="Search by city or ZIP code" placeholder="Search by city or ZIP code"
+            value={query} onChange={e => filter("all", e.target.value)} />
         </div>
-        <input type="search" aria-label="Search by city or ZIP code" placeholder="Search by city or ZIP code"
-          value={query} onChange={e => filter("all", e.target.value)} />
-      </div>
+      )}
       <div className={styles.tools}>
-        <div className={styles.filters} role="group" aria-label="Filter by service region">
-          {filters.map(([key, label]) => (
-            <button key={key} type="button" aria-pressed={region === key} onClick={() => filter(key, "")}>
-              {label} · {key === "all" ? areas.length : areas.filter(a => a.region === key).length}
-            </button>
-          ))}
-        </div>
+        {!nearby && (
+          <div className={styles.filters} role="group" aria-label="Filter by service region">
+            {filters.map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={region === key} onClick={() => filter(key, "")}>
+                {label} · {key === "all" ? areas.length : areas.filter(a => a.region === key).length}
+              </button>
+            ))}
+          </div>
+        )}
         {!reduce && !term && (
           <button type="button" className={styles.control} onClick={() => setPaused(!paused)}
             aria-label={paused ? "Play carousel" : "Pause carousel"}>

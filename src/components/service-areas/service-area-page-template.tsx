@@ -2,7 +2,7 @@ import { CalendarCheck, MapPin, Phone, Clock3 } from "lucide-react";
 import { CoverageHero, CoverageList } from "./coverage-hero";
 import { isTriadCity, triadZips } from "@/content/triad";
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import { ServiceAreaCarousel } from "@/components/sections/service-area-carousel";
 import Link from "next/link";
 import { ContactSection } from "@/components/sections/contact-section";
 import { Footer } from "@/components/sections/footer";
@@ -61,9 +61,6 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
     .map((city) => serviceAreaPagesDirectory.find((area) => area.city === city))
     .filter((area): area is (typeof serviceAreaPagesDirectory)[number] => Boolean(area))
     .slice(0, 10);
-  const areaLineStepSeconds = 1.55;
-  const areaVisibleLineSlots = 5;
-  const areaLineCycleSeconds = areaVisibleLineSlots * areaLineStepSeconds;
 
   const serviceSchema = {
     "@context": "https://schema.org",
@@ -264,43 +261,11 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
               <SectionHeading
                 eyebrow="Service Coverage"
                 title={`Nearby service areas around ${page.city}`}
-                description={`If you are comparing coverage across ${page.nearbyLabel}, these nearby pages can help you find the closest service-area match.`}
+                description={`Explore repair services in ${relatedAreas.slice(0, 3).map(area => area.city).join(", ")} and other nearby communities.`}
               />
             </FadeUp>
 
-            <FadeUp className="mt-10">
-              <div className="service-area-carousel-shell relative overflow-hidden rounded-2xl border border-border bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
-                <div className="service-area-carousel-track flex w-max gap-3 py-2">
-                  {[...relatedAreas, ...relatedAreas].map((area, index) => (
-                    <Link
-                      key={`${area.slug}-${index}`}
-                      href={`/${area.slug}`}
-                      aria-hidden={index >= relatedAreas.length ? "true" : undefined}
-                      tabIndex={index >= relatedAreas.length ? -1 : undefined}
-                      className="service-area-flow-card group relative isolate flex min-h-[72px] w-[212px] shrink-0 rounded-xl border border-border bg-[linear-gradient(135deg,rgba(211,38,56,0.08),rgba(255,255,255,0.92)_42%,rgba(14,48,97,0.08))] p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-[226px]"
-                      style={
-                        {
-                          "--service-area-line-delay": `${(index % areaVisibleLineSlots) * areaLineStepSeconds}s`,
-                          "--service-area-line-duration": `${areaLineCycleSeconds}s`,
-                        } as CSSProperties
-                      }
-                    >
-                      <span className="relative flex flex-col">
-                        <span className="text-[0.62rem] font-bold uppercase tracking-[0.22em] text-accent">
-                          Nearby Area
-                        </span>
-                        <span className="mt-2 flex items-center gap-2">
-                          <span className="shrink-0 text-lg font-black leading-tight text-primary">
-                            {area.label}
-                          </span>
-                          <span className="service-area-title-line pointer-events-none h-px w-14 flex-none overflow-hidden sm:w-20 lg:w-24" />
-                        </span>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </FadeUp>
+            <ServiceAreaCarousel key={page.slug} nearby areas={relatedAreas} />
           </div>
         </section>
 

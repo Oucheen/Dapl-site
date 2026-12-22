@@ -10,6 +10,15 @@
   overflow: hidden;
   container-type: inline-size;
 }
+.panel[data-nearby] {
+  margin-top: 24px;
+  padding-top: 12px;
+}
+.panel[data-nearby] .tools {
+  margin-top: 0;
+  justify-content: flex-end;
+}
+.panel[data-nearby] .tools:empty { display: none }
 .panel::before {
   content: "";
   position: absolute;
