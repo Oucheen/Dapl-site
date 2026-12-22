@@ -24,6 +24,7 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
   const [direction, setDirection] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [reduce, setReduce] = useState(false);
   const deck = useRef<HTMLDivElement>(null);
@@ -50,18 +51,17 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
   }, []);
 
   useEffect(() => {
-    if (!visible || reduce || paused || hover || term || count < 2) return;
+    if (!visible || reduce || paused || hover || focused || term || count < 2) return;
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       setDirection(1);
       setIndex(i => (i + 1) % count);
     }, 4000);
     return () => window.clearInterval(timer);
-  }, [visible, reduce, paused, hover, term, count, region]);
+  }, [visible, reduce, paused, hover, focused, term, count, region, index]);
 
   function move(delta: number) {
     if (count < 2) return;
-    setPaused(true);
     setDirection(delta);
     setIndex(i => (i + delta + count) % count);
   }
@@ -105,7 +105,6 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
       </div>
       <span className="sr-only" role="status">{count} service areas found</span>
       <div className={styles.deck} ref={deck}
-        onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
         onKeyDown={e => {
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
           e.preventDefault();
@@ -116,7 +115,10 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
           <ChevronLeft size={20} />
         </button>
         <div className={styles.stage}
-          onFocus={() => setPaused(true)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onPointerEnter={e => { if (e.pointerType === "mouse") setHover(true); }}
+          onPointerLeave={() => setHover(false)}
           onPointerDown={e => { start.current = e.clientX; swiped.current = false; }}
           onPointerUp={e => {
             const distance = e.clientX - start.current;

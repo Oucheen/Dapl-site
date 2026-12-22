@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, MapPin, Layers, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, MapPin, Layers, X, Maximize, ChevronLeft, ChevronRight, Plus, Minus, LocateFixed } from "lucide-react";
 import { isTriadCity, triadZips } from "@/content/triad";
 import { charlotteZips, poBoxZips } from "@/content/charlotte-zips";
 import codes from "@/content/coverage.json";
@@ -46,6 +46,7 @@ type Selection = { selected: string; setSelected: (name: string) => void };
 
 function Selector({ areas, city }: { areas: Area[]; city: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
   return (
     <>
       <button
@@ -57,7 +58,7 @@ function Selector({ areas, city }: { areas: Area[]; city: string }) {
       </button>
       <dialog
         ref={dialog}
-        aria-labelledby="coverage-title"
+        aria-labelledby={title}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close();
         }}
@@ -65,7 +66,7 @@ function Selector({ areas, city }: { areas: Area[]; city: string }) {
       >
         <div className="p-6">
           <div className="flex items-center justify-between">
-            <h2 id="coverage-title" className="text-2xl font-bold">
+            <h2 id={title} className="text-2xl font-bold">
               Service areas
             </h2>
             <button
@@ -179,6 +180,7 @@ function useMapLabels(ready: boolean, center: string) {
     function arrange() {
       if (!host) return;
       const bounds = host.getBoundingClientRect();
+      const mobile = window.matchMedia("(max-width: 960px)").matches;
       const pins = Array.from(
         host.querySelectorAll<HTMLElement>("[data-major]"),
       );
@@ -199,12 +201,14 @@ function useMapLabels(ready: boolean, center: string) {
         tag.style.visibility = pin.hasAttribute("data-center")
           ? "visible"
           : "hidden";
-        for (const pos of ["above", "below", "right", "left"]) {
+        const sides = ["above", "below", "right", "left"];
+        if (mobile) sides.push("upLeft", "downLeft", "upRight", "downRight", "farAbove", "farBelow", "lowLeft");
+        for (const pos of sides) {
           tag.dataset.side = pos;
           const box = tag.getBoundingClientRect();
           if (
-            box.left < bounds.left ||
-            box.right > bounds.right ||
+            box.left < (mobile ? Math.max(3, bounds.left) : bounds.left) ||
+            box.right > (mobile ? Math.min(innerWidth - 3, bounds.right) : bounds.right) ||
             box.top < bounds.top ||
             box.bottom > bounds.bottom
           )
@@ -233,6 +237,59 @@ function useMapLabels(ready: boolean, center: string) {
   return ref;
 }
 
+const cityOrder = {
+  charlotte: ["Charlotte", "Concord", "Huntersville", "Gastonia", "Rock Hill", "Monroe"],
+  triad: ["Greensboro", "Winston-Salem", "High Point", "Lexington", "Salisbury"],
+};
+
+function CityStepper({ areas, region, active, choose }: {
+  areas: Area[]; region: Region; active: string; choose: (name: string) => void;
+}) {
+  const order = cityOrder[region];
+  const rank = (name: string) => order.includes(name) ? order.indexOf(name) : order.length;
+  const cities = [...areas].sort((a, b) => rank(a.city) - rank(b.city) || a.city.localeCompare(b.city));
+  const index = cities.findIndex(a => a.city === active);
+  const start = useRef<number | null>(null);
+  const swiped = useRef(false);
+  const [backwards, setBackwards] = useState(false);
+  if (index < 0) return null;
+  function move(delta: number) {
+    setBackwards(delta < 0);
+    choose(cities[(index + delta + cities.length) % cities.length].city);
+  }
+  return (
+    <div className={styles.stepper} data-backwards={backwards}
+      onPointerDown={e => {
+        start.current = e.clientX;
+        swiped.current = false;
+        if (e.pointerType === "touch") (e.target as Element).setPointerCapture(e.pointerId);
+      }}
+      onPointerCancel={() => { start.current = null; }}
+      onPointerUp={e => {
+        if (start.current !== null && Math.abs(start.current - e.clientX) > 32) {
+          swiped.current = true;
+          move(start.current > e.clientX ? 1 : -1);
+        }
+        start.current = null;
+      }}
+      onClickCapture={e => {
+        if (swiped.current && e.detail) { e.preventDefault(); e.stopPropagation(); }
+      }}
+      onKeyDown={e => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          move(e.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}>
+      <button type="button" aria-label="Previous city" onClick={() => move(-1)}><ChevronLeft size={19} /></button>
+      <Link href={"/" + cities[index].slug} draggable={false} prefetch={false} aria-live="polite">
+        <span key={active}>{cities[index].label}</span>
+      </Link>
+      <button type="button" aria-label="Next city" onClick={() => move(1)}><ChevronRight size={19} /></button>
+    </div>
+  );
+}
+
 function MapLayer({
   region,
   city,
@@ -242,6 +299,7 @@ function MapLayer({
   zip,
   selected,
   setSelected,
+  expanded = false,
 }: {
   region: Region;
   city: string;
@@ -249,11 +307,26 @@ function MapLayer({
   onExplore: (region: Region) => void;
   areas: Area[];
   zip?: string;
+  expanded?: boolean;
 } & Selection) {
   const [map, setMap] = useState<{ geo: Geography; zones: Record<Region, Zones> } | "error">();
   const [preview, setPreview] = useState("");
   const place = preview || selected;
   const [hover, setHover] = useState("");
+  const [zoom, setZoom] = useState(1);
+  const viewport = useRef<HTMLDivElement>(null);
+  const pinch = useRef(0);
+  useEffect(() => {
+    const el = viewport.current;
+    if (!expanded || !el) return;
+    const pin = el.querySelector<HTMLElement>("[data-center]");
+    if (pin) {
+      const bounds = el.getBoundingClientRect();
+      const point = pin.getBoundingClientRect();
+      el.scrollBy(point.x + point.width / 2 - bounds.x - bounds.width / 2,
+        point.y + point.height / 2 - bounds.y - bounds.height / 2);
+    }
+  }, [expanded, zoom, center, map]);
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
@@ -316,8 +389,20 @@ function MapLayer({
     (a) => regionFor(a.city) === region && points[a.city],
   );
   const active = center;
+  function choose(name: string) {
+    setHover("");
+    setPreview("");
+    setSelected(name);
+  }
   const targets = routeTargets(active, local, points);
   const [x, y] = points[active];
+  const exploreButton = (
+    <button type="button" className={styles.explore} data-target={other}
+      onClick={() => { setZoom(1); setPreview(""); setHover(""); onExplore(other); }}>
+      <ArrowRight size={18} aria-hidden />
+      <span><small>Explore region</small>{names[other]}</span>
+    </button>
+  );
   const label =
     hover ||
     (place && place + " · " + zipSummary(place)) ||
@@ -325,8 +410,21 @@ function MapLayer({
       ? "ZIP " + zip + (zones[zip] ? "" : " · No separate map boundary")
       : "");
   return (
+    <>
+    <div ref={viewport} className={styles.viewport} data-region={region}
+      onTouchStart={e => {
+        if (!expanded || e.touches.length !== 2) return;
+        const [a, b] = Array.from(e.touches);
+        pinch.current = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / zoom;
+      }}
+      onTouchMove={e => {
+        if (!expanded || e.touches.length !== 2 || !pinch.current) return;
+        const [a, b] = Array.from(e.touches);
+        setZoom(Math.min(4, Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.current)));
+      }}>
     <div
       ref={canvas}
+      style={expanded ? { width: zoom * (region === "charlotte" ? 139 : 100) + "%" } : undefined}
       className={styles.canvas}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
@@ -418,15 +516,7 @@ function MapLayer({
           </g>
         </g>
       </svg>
-      <button type="button" className={styles.explore} data-target={other}
-        onClick={() => {
-          setPreview("");
-          setHover("");
-          onExplore(other);
-        }}>
-        <ArrowRight size={18} aria-hidden />
-        <span><small>Explore region</small>{names[other]}</span>
-      </button>
+      {!expanded && exploreButton}
       {local.map((a) => {
         const [u, v] = points[a.city];
         const current = a.city === active;
@@ -450,6 +540,12 @@ function MapLayer({
             key={active + a.slug}
             href={"/" + a.slug}
             aria-label={info}
+            onClick={e => {
+              if (window.matchMedia("(max-width: 960px)").matches && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                e.preventDefault();
+                choose(a.city);
+              }
+            }}
             aria-current={a.city === city ? "page" : undefined}
             data-center={current || undefined}
             onFocus={() => setPreview(a.city)}
@@ -492,11 +588,20 @@ function MapLayer({
           ))}
       </select>
       {label && (
-        <div className={styles.hint} role="status">
+        <div className={styles.hint} data-city={!!place && !hover} role="status">
           {label}
         </div>
       )}
     </div>
+    </div>
+    {expanded && exploreButton}
+    {expanded && <div className={styles.zoom}>
+        <button type="button" aria-label="Zoom in" onClick={() => setZoom(Math.min(4, zoom * 1.4))}><Plus /></button>
+        <button type="button" aria-label="Zoom out" onClick={() => setZoom(Math.max(1, zoom / 1.4))}><Minus /></button>
+        <button type="button" aria-label="Reset zoom" onClick={() => setZoom(1)}><LocateFixed /></button>
+      </div>}
+    <CityStepper areas={local} region={region} active={active} choose={choose} />
+    </>
   );
 }
 
@@ -516,6 +621,14 @@ export function CoverageHero({
     : undefined;
   const [selected, selectPlace] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 961px)");
+    const close = () => { if (desktop.matches) dialog.current?.close(); };
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
   function setSelected(name: string) {
     if (name) {
       setResult("");
@@ -611,16 +724,17 @@ export function CoverageHero({
         </form>
       </div>
       <div className={styles.map}>
-        <MapLayer
-          center={center}
-          onExplore={explore}
-          selected={selected}
-          setSelected={setSelected}
-          region={region}
-          city={city}
-          areas={areas}
-          zip={match ? result : undefined}
-        />
+        <MapLayer {...{ center, selected, setSelected, region, city, areas }} onExplore={explore} zip={match ? result : undefined} />
+        <button type="button" className={styles.expand} aria-label="Expand map"
+          onClick={() => { setExpanded(true); dialog.current?.showModal(); }}>
+          <Maximize size={19} />
+        </button>
+        <dialog ref={dialog} className={styles.fullMap} aria-label="Service area map" onClose={() => setExpanded(false)}>
+          <button type="button" className={styles.expand} aria-label="Close map" onClick={() => dialog.current?.close()}><X /></button>
+          {expanded && <MapLayer expanded {...{ center, selected, setSelected, region, city, areas }}
+            onExplore={explore} zip={match ? result : undefined} />}
+          {expanded && <Selector areas={areas} city={city} />}
+        </dialog>
         <div className={styles.legend}>
           {names[region]} · {codes[region].length} ZIP codes
         </div>

@@ -28,6 +28,8 @@
     max(4vw, 50vw - 950px);
   max-width: calc(780px + max(4vw, 50vw - 950px));
 }
+.viewport { display: contents }
+.expand, .stepper { display: none }
 .map {
   display: grid;
   align-items: center;
@@ -403,9 +405,104 @@
     font-size: clamp(32px, 7.8vw, 44px);
   }
   .map {
-    padding: 119px 0 68px;
+    padding: 130px 0 98px;
     min-height: 340px;
   }
+  .map .towns, .map .place, .map .legend { display: none }
+  .map .marker span { pointer-events: auto }
+  .map > .viewport {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    height: min(116vw, 508px);
+  }
+  .map > .viewport[data-region="charlotte"] .canvas { width: 139%; flex: none }
+  .map > .viewport .explore[data-target] {
+    right: max(5%, 50% - 45vw);
+    top: calc(50% - min(58vw, 254px) - 54px);
+  }
+  .map .marker span[data-side="farAbove"] { bottom: 132% }
+  .map .marker span[data-side="farBelow"] { top: 132%; bottom: auto }
+  .map .marker span[data-side="lowLeft"] { right: 30%; top: 109%; bottom: auto }
+  .map .marker span[data-side="upLeft"] { right: 60%; bottom: 80% }
+  .map .marker span[data-side="downLeft"] { right: 60%; top: 80%; bottom: auto }
+  .map .marker span[data-side="upRight"] { left: 60%; bottom: 80% }
+  .map .marker span[data-side="downRight"] { left: 60%; top: 80%; bottom: auto }
+  .map .canvas .hint { bottom: -20px; pointer-events: none }
+  .map .hint[data-city="true"] { display: none }
+  .stepper {
+    position: absolute;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    width: min(268px, 92%);
+    padding: 2px 3px;
+    background: #ffffffe6;
+    backdrop-filter: blur(16px);
+    border-radius: 40px;
+    border: 1px solid white;
+    box-shadow: 0 10px 26px #194e8629;
+    z-index: 5;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .stepper a {
+    flex: 1;
+    overflow: hidden;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 44px;
+    white-space: nowrap;
+  }
+  .stepper span { display: block }
+  .stepper[data-backwards="true"] { --slide: -90% }
+  @media (prefers-reduced-motion: no-preference) {
+    .stepper span { animation: switchCity .45s ease-out }
+  }
+  .stepper button, .expand, .zoom button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: #2362a8;
+    border-radius: 50%;
+    background: radial-gradient(circle, #eaf3fe 56%, transparent 59%);
+  }
+  .expand, .zoom button {
+    background: white;
+    border: 1px solid #dbe7f3;
+    box-shadow: 0 4px 14px #0f2a561f;
+  }
+  .expand { position: absolute; top: 78px; left: 5%; z-index: 5 }
+  .fullMap {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+    color: var(--primary);
+    background: linear-gradient(white,#dceeff 25%,#c2e0fa);
+  }
+  :global(body):has(.fullMap[open]) { overflow: hidden }
+  .fullMap .viewport {
+    display: flex;
+    position: absolute;
+    inset: 120px 0 86px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+  }
+  .fullMap .canvas { flex: none; max-width: none }
+  .fullMap .explore[data-target] { top: 76px }
+  .zoom { position: absolute; bottom: 94px; right: 12px; display: grid; gap: 6px; z-index: 5 }
   .explore, .explore[data-target="charlotte"] {
     top: -54px;
     left: auto;
@@ -442,6 +539,10 @@
     font-size: 11px;
     bottom: -10px;
   }
+}
+@keyframes switchCity {
+  from { opacity: 0; transform: translateX(var(--slide,90%)) }
+  to { opacity: 1; transform: translateX(0) }
 }
 @media (max-width: 440px) {
   .search {
