@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Footer } from "@/components/sections/footer";
-import { Header } from "@/components/sections/header";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import Link from "next/link";
+import { InformationPage, InformationSection } from "@/components/sections/information-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | DAPL Appliance Repair",
@@ -18,24 +17,90 @@ export const metadata: Metadata = {
   },
 };
 
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://www.daplappliance.com/",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Privacy Policy",
-      item: "https://www.daplappliance.com/privacy-policy",
-    },
-  ],
-};
+function GoogleApiDisclosure() {
+  return (
+    <>
+      <p>
+        DAPL Appliance Repair uses an internal application called{" "}
+        <Link href="/dapl-telegram-alerts">DAPL Telegram Alerts</Link> to help our dispatch team
+        receive timely notifications about incoming calls, service requests, and customer messages
+        generated through Google Local Services Ads.
+      </p>
+      <p>
+        The application uses the Gmail API to access our authorized business email account,
+        identify relevant notifications, and extract information necessary to manage customer
+        inquiries.
+      </p>
+
+      <h3>Data Access and Usage</h3>
+      <p>Depending on the information available in the notification, the application may process:</p>
+      <ul className="list-disc space-y-1 pl-6">
+        <li>Customer names and contact information.</li>
+        <li>Service locations and appliance details.</li>
+        <li>Customer messages and repair requests.</li>
+        <li>Call and message timestamps.</li>
+        <li>Email metadata and message identifiers.</li>
+      </ul>
+      <p>
+        This information is used solely to support customer communications, respond to service
+        requests, and improve dispatch efficiency.
+      </p>
+
+      <h3>Data Sharing</h3>
+      <p>
+        Relevant notification information may be transmitted through the Telegram Bot API to a
+        private notification channel intended for authorized DAPL Appliance Repair personnel.
+      </p>
+      <p>
+        Information obtained through Google APIs is not sold, rented, used for advertising, or
+        used to train artificial intelligence or machine learning models.
+      </p>
+
+      <h3>Data Storage and Retention</h3>
+      <p>
+        The application stores limited technical information, including message identifiers,
+        synchronization history, timestamps, and configuration settings, to maintain reliable
+        notification delivery and prevent duplicate notifications.
+      </p>
+      <p>
+        Original emails remain in our business Gmail account. Notification content may also be
+        retained in our private Telegram channel for operational purposes. Information is retained
+        only as long as reasonably necessary for business operations and applicable legal obligations.
+      </p>
+
+      <h3>Data Protection</h3>
+      <p>
+        We use access controls, restricted administrative permissions, and encrypted connections
+        to help protect information processed by our internal notification system.
+      </p>
+
+      <h3>Data Management and Deletion</h3>
+      <p>
+        Customers may request access to, correction of, or deletion of their personal information
+        by contacting us at{" "}
+        <a href="mailto:dapl.appliance.repair@gmail.com">dapl.appliance.repair@gmail.com</a>,
+        subject to applicable legal and operational requirements.
+      </p>
+      <p>
+        Authorized Google account users may revoke the application’s access at any time through
+        their <a href="https://myaccount.google.com/connections">Google Account permissions settings</a>.
+      </p>
+
+      <h3>Google API Limited Use Disclosure</h3>
+      <p>
+        DAPL Telegram Alerts’ use and transfer of information received from Google APIs will
+        adhere to the{" "}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
+        </a>
+        , including the Limited Use requirements, and the{" "}
+        <a href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy">
+          Google Workspace API User Data and Developer Policy
+        </a>.
+      </p>
+    </>
+  );
+}
 
 const sections = [
   {
@@ -74,6 +139,10 @@ const sections = [
     ],
   },
   {
+    title: "Google API Services and Internal Notifications",
+    body: <GoogleApiDisclosure />,
+  },
+  {
     title: "Sharing of information",
     body: [
       "We do not sell your personal information in the ordinary course of our business. We may share information with service providers that help us operate the website, send communications, measure analytics, or process customer inquiries.",
@@ -104,58 +173,26 @@ const sections = [
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header logoHref="/" />
-      <main>
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]} />
+    <InformationPage
+      label="Privacy Policy"
+      path="/privacy-policy"
+      eyebrow="Privacy Policy"
+      heading="How we handle website and contact information"
+      introduction="This policy explains what information DAPL Appliance Repair collects and processes through this website and our internal notification systems, how we use it, and how website analytics and communication tools support our repair-request workflow."
+    >
+      {sections.map(({ title, body }) => (
+        <InformationSection key={title} title={title}>
+          {Array.isArray(body) ? body.map((paragraph) => <p key={paragraph}>{paragraph}</p>) : body}
+        </InformationSection>
+      ))}
 
-        <section className="relative overflow-hidden bg-surface pb-16 pt-16 sm:pb-20 sm:pt-20">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(15,42,86,0.11),_transparent_35%),radial-gradient(circle_at_bottom_left,_rgba(207,36,49,0.08),_transparent_30%)]" />
-          <div className="container-shell relative">
-            <div className="mx-auto max-w-4xl rounded-[28px] border border-border bg-white/95 p-6 shadow-lg shadow-primary/5 sm:p-8 lg:p-10">
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary/80">
-                Privacy Policy
-              </p>
-              <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-                How we handle website and contact information
-              </h1>
-              <p className="mt-5 max-w-3xl text-base leading-8 text-muted sm:text-lg">
-                This policy explains what information DAPL Appliance Repair collects through this
-                website, how we use it, and how website analytics and communication tools support
-                our repair-request workflow.
-              </p>
-
-              <div className="mt-10 space-y-8">
-                {sections.map((section) => (
-                  <section key={section.title}>
-                    <h2 className="text-2xl font-bold tracking-tight text-primary">
-                      {section.title}
-                    </h2>
-                    <div className="mt-3 space-y-4 text-sm leading-7 text-muted sm:text-base">
-                      {section.body.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
-
-              <div className="mt-10 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-4 text-sm leading-7 text-foreground/85">
-                <p className="font-semibold text-primary">Last updated: July 25, 2026</p>
-                <p className="mt-1">
-                  We may update this policy as the website, analytics setup, or communication
-                  workflows change.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-    </div>
+      <div className="mt-10 rounded-2xl border border-primary/10 bg-primary/5 px-5 py-4 text-sm leading-7 text-foreground/85">
+        <p className="font-semibold text-primary">Last updated: December 22, 2026</p>
+        <p className="mt-1">
+          We may update this policy as the website, analytics setup, or communication
+          workflows change.
+        </p>
+      </div>
+    </InformationPage>
   );
 }
