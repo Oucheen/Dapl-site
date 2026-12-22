@@ -35,6 +35,52 @@
   align-self: stretch;
   padding: 78px 1vw 62px 0;
 }
+.explore {
+  position: absolute;
+  z-index: 5;
+  top: -1%;
+  right: 5%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 17px 8px 9px;
+  border: 1px solid #dbe7f3;
+  border-radius: 40px;
+  background: #fffffff5;
+  box-shadow: 0 6px 18px #0f2a561f;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 750;
+  text-align: left;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.explore[data-target="charlotte"] {
+  top: auto;
+  bottom: 4%;
+  left: 3%;
+  right: auto;
+}
+.explore small {
+  display: block;
+  text-transform: uppercase;
+  color: #486686;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin-bottom: 3px;
+}
+.explore svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  color: white;
+  background: linear-gradient(#397bc1,#20599a);
+  border-radius: 50%;
+  transform: rotate(-45deg);
+}
+.explore[data-target="charlotte"] svg { transform: rotate(110deg) }
+.explore:hover { border-color: #177dcc }
+.explore:hover svg { background: #cf2431 }
 .canvas {
   position: relative;
   width: min(100%, max(530px, 95svh), 1100px);
@@ -117,10 +163,10 @@
   bottom: 35px;
   pointer-events: none;
 }
-.marker[aria-current] {
+.marker[data-center] {
   z-index: 3;
 }
-.marker[aria-current] i {
+.marker[data-center] i {
   background: #cf2431;
   width: 25px;
   height: 25px;
@@ -128,7 +174,7 @@
     0 0 0 9px #cf243124,
     0 0 36px #cf2431aa;
 }
-.marker[aria-current]::before {
+.marker[data-center]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -137,7 +183,7 @@
   animation: pulse 4s infinite;
   pointer-events: none;
 }
-.marker[aria-current] span {
+.marker[data-center] span {
   background: #cf2431;
   color: white;
   bottom: 47px;
@@ -357,8 +403,16 @@
     font-size: clamp(32px, 7.8vw, 44px);
   }
   .map {
-    padding: 68px 0;
+    padding: 119px 0 68px;
     min-height: 340px;
+  }
+  .explore, .explore[data-target="charlotte"] {
+    top: -54px;
+    left: auto;
+    right: 5%;
+    bottom: auto;
+    font-size: 13px;
+    padding: 5px 14px 5px 6px;
   }
   .canvas {
     max-width: 610px;
@@ -370,7 +424,7 @@
   .marker[data-major="false"] {
     display: none;
   }
-  .marker:not([aria-current]) span {
+  .marker:not([data-center]) span {
     font-size: 11px;
     padding: 4px 6px;
   }
@@ -379,7 +433,7 @@
     padding: 5px 9px;
     bottom: 32px;
   }
-  .marker[aria-current] span {
+  .marker[data-center] span {
     font-size: 12px;
     padding: 6px 10px;
     bottom: 40px;
@@ -408,7 +462,7 @@
 @media (prefers-reduced-motion: reduce) {
   .canvas,
   .route,
-  .marker[aria-current]::before {
+  .marker[data-center]::before {
     animation: none;
   }
   .marker i,

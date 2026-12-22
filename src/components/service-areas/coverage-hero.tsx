@@ -126,10 +126,43 @@ const otherPoints: Record<string, Point> = {
   "Mount Ulla": [222, 842],
   "Spencer": [468, 801],
 };
-const anchors = {
-  triad: ["Winston-Salem", "Greensboro"],
-  charlotte: ["Charlotte", "Concord", "Rock Hill", "Monroe", "Huntersville"],
+const defaults = { charlotte: "Charlotte", triad: "Greensboro" };
+const origins: Record<Region, Point> = { triad: [38, 120], charlotte: [-460, 770] };
+const featuredRoutes: Record<string, string[]> = {
+  Charlotte: ["Concord", "Rock Hill", "Monroe", "Huntersville", "Gastonia"],
+  Greensboro: ["Winston-Salem", "High Point", "Kernersville", "Pleasant Garden", "Thomasville"],
+  "High Point": ["Greensboro", "Winston-Salem", "Lexington", "Thomasville", "Kernersville"],
+  Concord: ["Charlotte", "Kannapolis", "Huntersville", "Midland", "Harrisburg"],
+  "Winston-Salem": ["Greensboro", "Kernersville", "High Point", "Lexington", "Mocksville"],
 };
+
+// Prefer nearby towns, penalizing short, crowded spokes and duplicate bearings.
+function routeTargets(city: string, local: Area[], points: Geography["points"]) {
+  if (featuredRoutes[city]) return featuredRoutes[city];
+  const [x, y] = points[city];
+  const options = local.filter(a => a.city !== city).map(a => {
+    const [u, v] = points[a.city];
+    return { city: a.city, angle: Math.atan2(v-y, u-x), distance: Math.hypot(u-x, v-y) };
+  });
+  const picked: typeof options = [];
+  function score(candidate: typeof options[number]) {
+    return Math.abs(candidate.distance - 180) + picked.reduce((sum, other) =>
+      sum + 190 * Math.max(0, Math.cos(other.angle - candidate.angle) - 0.45), 0);
+  }
+  while (picked.length < 5 && options.length) {
+    options.sort((a, b) => score(a) - score(b));
+    picked.push(options.shift()!);
+  }
+  return picked.map(a => a.city);
+}
+
+function rememberedCity(region: Region, areas: Area[]) {
+  try {
+    const saved = sessionStorage.getItem("dapl-map-" + region);
+    if (saved && regionFor(saved) === region && areas.some(a => a.city === saved)) return saved;
+  } catch { /* Storage can be disabled. */ }
+  return defaults[region];
+}
 
 const cityZips: Record<string, string[]> = { ...triadZips, ...charlotteZips };
 function zipSummary(city: string) {
@@ -138,7 +171,7 @@ function zipSummary(city: string) {
 }
 
 // Give the active city first choice of label position, then fit secondary labels.
-function useMapLabels(ready: boolean) {
+function useMapLabels(ready: boolean, center: string) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = ref.current;
@@ -153,16 +186,17 @@ function useMapLabels(ready: boolean) {
         (a, b) =>
           Number(b.dataset.major === "true") -
             Number(a.dataset.major === "true") ||
-          Number(b.hasAttribute("aria-current")) -
-            Number(a.hasAttribute("aria-current")),
+          Number(b.hasAttribute("data-center")) -
+            Number(a.hasAttribute("data-center")),
       );
       const occupied = pins
         .filter((p) => p.offsetWidth)
         .map((p) => p.querySelector("i")!.getBoundingClientRect());
+      host.querySelectorAll("button, select").forEach(control => occupied.push(control.getBoundingClientRect()));
       for (const pin of pins) {
         const tag = pin.querySelector("span");
         if (!tag || !pin.offsetWidth) continue;
-        tag.style.visibility = pin.hasAttribute("aria-current")
+        tag.style.visibility = pin.hasAttribute("data-center")
           ? "visible"
           : "hidden";
         for (const pos of ["above", "below", "right", "left"]) {
@@ -195,13 +229,15 @@ function useMapLabels(ready: boolean) {
     const observer = new ResizeObserver(arrange);
     observer.observe(host);
     return () => observer.disconnect();
-  }, [ready]);
+  }, [ready, center]);
   return ref;
 }
 
 function MapLayer({
   region,
   city,
+  center,
+  onExplore,
   areas,
   zip,
   selected,
@@ -209,10 +245,12 @@ function MapLayer({
 }: {
   region: Region;
   city: string;
+  center: string;
+  onExplore: (region: Region) => void;
   areas: Area[];
   zip?: string;
 } & Selection) {
-  const [map, setMap] = useState<{ geo: Geography; zones: Zones } | "error">();
+  const [map, setMap] = useState<{ geo: Geography; zones: Record<Region, Zones> } | "error">();
   const [preview, setPreview] = useState("");
   const place = preview || selected;
   const [hover, setHover] = useState("");
@@ -220,15 +258,48 @@ function MapLayer({
     const controller = new AbortController();
     Promise.all([
       asset<Geography>("carolinas", controller.signal),
-      asset<Zones>(region, controller.signal),
+      asset<Zones>("charlotte", controller.signal),
+      asset<Zones>("triad", controller.signal),
     ])
-      .then(([geo, zones]) => setMap({ geo, zones }))
+      .then(([geo, charlotte, triad]) => setMap({ geo, zones: { charlotte, triad } }))
       .catch(() => {
         if (!controller.signal.aborted) setMap("error");
       });
     return () => controller.abort();
-  }, [region]);
-  const canvas = useMapLabels(!!map && map !== "error");
+  }, []);
+  const canvas = useMapLabels(!!map && map !== "error", center);
+  const world = useRef<SVGGElement>(null);
+  const previous = useRef(region);
+  const [left, top] = origins[region];
+  useEffect(() => {
+    const from = previous.current;
+    previous.current = region;
+    if (from === region || !world.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const [u, v] = origins[from];
+    const camera = (x: number, y: number, zoom: number) =>
+      `translate(${600 - (x + 600) * zoom}px, ${500 - (y + 500) * zoom}px) scale(${zoom})`;
+    const pan = world.current.animate([
+      { transform: camera(u, v, 1) },
+      { transform: camera((u + left) / 2, (v + top) / 2, 0.62) },
+      { transform: camera(left, top, 1) },
+    ], { duration: 1450, easing: "ease-in-out" });
+    const fadeIn = canvas.current
+      ? Array.from(canvas.current.querySelectorAll("[data-major], [data-routes]")).map(el =>
+          el.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 1100, duration: 350, fill: "backwards" }))
+      : [];
+    world.current.querySelectorAll("path[pathLength]").forEach(path => {
+      path.getAnimations().forEach(animation => { animation.currentTime = -1100; });
+    });
+    return () => {
+      pan.cancel();
+      fadeIn.forEach(animation => animation.cancel());
+    };
+  }, [region, left, top, canvas]);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("dapl-map-" + regionFor(city), city);
+    } catch { /* Keep navigation usable without storage. */ }
+  }, [city]);
   if (!map) return null;
   if (map === "error")
     return (
@@ -236,16 +307,17 @@ function MapLayer({
         Map unavailable. Check your ZIP or browse service areas.
       </p>
     );
-  const { geo, zones } = map;
+  const { geo } = map;
+  const zones = map.zones[region];
+  const other = region === "triad" ? "charlotte" : "triad";
   const points = { ...geo.points, ...otherPoints };
-  const [left, top] = region === "triad" ? [38, 120] : [-460, 770];
+
   const local = areas.filter(
     (a) => regionFor(a.city) === region && points[a.city],
   );
-  const active = local.find((a) => a.city === city)?.city;
-  const hubs = anchors[region];
-  const route = [...new Set([active, ...hubs])].filter((s): s is string => !!s);
-  const [x, y] = points[route[0]];
+  const active = center;
+  const targets = routeTargets(active, local, points);
+  const [x, y] = points[active];
   const label =
     hover ||
     (place && place + " · " + zipSummary(place)) ||
@@ -265,83 +337,101 @@ function MapLayer({
     >
       <svg
         className={styles.geometry}
-        viewBox={[left, top, 1200, 1000].join(" ")}
+        viewBox="0 0 1200 1000"
         role="img"
         aria-label={
           names[region] + " approximate ZIP coverage. Full list below."
         }
       >
-        <g
-          fill="#87b5df"
-          fillOpacity=".13"
-          stroke="#527fae"
-          strokeWidth="2"
-          strokeOpacity=".48"
-        >
-          {geo.states.map((d, i) => (
-            <path key={i} d={d} />
+        <g ref={world} transform={`translate(${-left} ${-top})`}>
+          <g
+            fill="#87b5df"
+            fillOpacity=".13"
+            stroke="#527fae"
+            strokeWidth="2"
+            strokeOpacity=".48"
+          >
+            {geo.states.map((d, i) => (
+              <path key={i} d={d} />
+            ))}
+            <path
+              d={geo.counties}
+              strokeWidth="1.3"
+              strokeOpacity=".22"
+              fill="none"
+            />
+          </g>
+          <g opacity=".25" pointerEvents="none">
+            {Object.entries(map.zones[other]).map(([code, path]) => (
+              <path key={code} className={styles.zone} d={path} fillRule="evenodd" />
+            ))}
+          </g>
+          {Object.entries(zones).map(([z, d]) => (
+            <path
+              className={styles.zone}
+              key={z}
+              d={d}
+              fillRule="evenodd"
+              data-selected={!place && z === zip}
+              data-place={cityZips[place || (!zip && active) || ""]?.includes(z)}
+              onPointerEnter={() => setHover("ZIP " + z)}
+              onPointerLeave={() => setHover("")}
+              onClick={() => {
+                setSelected("");
+                setHover("ZIP " + z);
+              }}
+            />
           ))}
-          <path
-            d={geo.counties}
-            strokeWidth="1.3"
-            strokeOpacity=".22"
-            fill="none"
-          />
-        </g>
-        {Object.entries(zones).map(([z, d]) => (
-          <path
-            className={styles.zone}
-            key={z}
-            d={d}
-            fillRule="evenodd"
-            data-selected={!place && z === zip}
-            data-place={cityZips[place || (!zip && active) || ""]?.includes(z)}
-            onPointerEnter={() => setHover("ZIP " + z)}
-            onPointerLeave={() => setHover("")}
-            onClick={() => {
-              setSelected("");
-              setHover("ZIP " + z);
-            }}
-          />
-        ))}
-        <g pointerEvents="none" fill="none" strokeLinecap="round">
-          {route.slice(1).map((target, i) => {
-            const [u, v] = points[target];
-            const d = [
-              "M",
-              x,
-              y,
-              "Q",
-              (x + u) / 2 + (v - y) * 0.16,
-              (y + v) / 2 - (u - x) * 0.16,
-              u,
-              v,
-            ].join(" ");
-            return (
-              <g key={target}>
-                <path
-                  d={d}
-                  stroke="white"
-                  strokeOpacity=".85"
-                  strokeWidth="8"
-                />
-                <path
-                  d={d}
-                  className={styles.route}
-                  pathLength="1"
-                  stroke={i === 0 && active ? "#cf2431" : "#177dcc"}
-                  strokeWidth="3"
-                />
-              </g>
-            );
-          })}
+          <g key={active} data-routes="" pointerEvents="none" fill="none" strokeLinecap="round">
+            {targets.map((target, i) => {
+              const [u, v] = points[target];
+              const d = [
+                "M",
+                x,
+                y,
+                "Q",
+                (x + u) / 2 + (v - y) * 0.16,
+                (y + v) / 2 - (u - x) * 0.16,
+                u,
+                v,
+              ].join(" ");
+              return (
+                <g key={target}>
+                  <path
+                    d={d}
+                    stroke="white"
+                    className={styles.route}
+                    pathLength="1"
+                    strokeOpacity=".85"
+                    strokeWidth="8"
+                  />
+                  <path
+                    d={d}
+                    className={styles.route}
+                    pathLength="1"
+                    stroke={i === 0 ? "#cf2431" : "#177dcc"}
+                    strokeWidth="3"
+                  />
+                </g>
+              );
+            })}
+          </g>
         </g>
       </svg>
+      <button type="button" className={styles.explore} data-target={other}
+        onClick={() => {
+          setPreview("");
+          setHover("");
+          onExplore(other);
+        }}>
+        <ArrowRight size={18} aria-hidden />
+        <span><small>Explore region</small>{names[other]}</span>
+      </button>
       {local.map((a) => {
         const [u, v] = points[a.city];
         const current = a.city === active;
 
-        const show = current || hubs.includes(a.city);
+        const show = current || targets.includes(a.city);
         const info = a.label + " · " + zipSummary(a.city);
         const named =
           region === "triad" ||
@@ -357,10 +447,11 @@ function MapLayer({
           ].includes(a.city);
         return (
           <Link
-            key={a.slug}
+            key={active + a.slug}
             href={"/" + a.slug}
             aria-label={info}
-            aria-current={current ? "page" : undefined}
+            aria-current={a.city === city ? "page" : undefined}
+            data-center={current || undefined}
             onFocus={() => setPreview(a.city)}
             onBlur={() => {
               setPreview("");
@@ -432,7 +523,17 @@ export function CoverageHero({
     }
     selectPlace(name);
   }
-  const region = selected ? regionFor(selected) : (match ?? regionFor(city));
+  const [exploring, setExploring] = useState<string | null>(null);
+  const region = match ?? regionFor(exploring ?? city);
+  const center = selected || (match && areas.find(a =>
+    regionFor(a.city) === match && cityZips[a.city]?.includes(result)
+  )?.city) || exploring || city;
+  function explore(next: Region) {
+    setResult("");
+    selectPlace("");
+    if (input.current) input.current.value = "";
+    setExploring(next === regionFor(city) ? null : rememberedCity(next, areas));
+  }
   return (
     <section className={styles.hero}>
       <div className={styles.copy}>
@@ -445,6 +546,10 @@ export function CoverageHero({
               new FormData(e.currentTarget).get("zip"),
             ).trim();
             selectPlace("");
+            const postal = value.slice(0, 5);
+            const found = /^\d{5}(-\d{4})?$/.test(value) && !poBoxZips.includes(postal)
+              ? regions.find(r => codes[r].includes(postal)) : undefined;
+            if (found) setExploring(found === regionFor(city) ? null : rememberedCity(found, areas));
             setResult(
               /^\d{5}(-\d{4})?$/.test(value) ? value.slice(0, 5) : "invalid",
             );
@@ -507,7 +612,8 @@ export function CoverageHero({
       </div>
       <div className={styles.map}>
         <MapLayer
-          key={region + result}
+          center={center}
+          onExplore={explore}
           selected={selected}
           setSelected={setSelected}
           region={region}
