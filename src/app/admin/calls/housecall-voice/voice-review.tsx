@@ -94,6 +94,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [draft, setDraft] = useState<Draft>();
   const [fields, setFields] = useState<Partial<Fields>>({});
   const [busy, setBusy] = useState("");
+  const recordingInput = useRef<HTMLInputElement>(null);
   const processingRecording = Object.values(recordingStages).includes(busy);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -277,10 +278,12 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const uploadForm = event.currentTarget;
     const input = new FormData(uploadForm);
     const file = input.get("recording");
     if (!(file instanceof File) || !file.size) return;
+    if (compact) uploadForm.reset();
     await run(recordingStages.upload, async () => {
       if (file.size > 24_000_000) throw new Error("Choose a recording up to 24 MB.");
       const fingerprint = prepareDraft
@@ -391,12 +394,25 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   return (
     <div className="mt-5 space-y-5">
       <form onSubmit={upload} className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-white p-4">
+        {compact ? (
+          <div className="flex w-full flex-wrap items-center gap-3">
+            <input ref={recordingInput} hidden type="file" name="recording" accept=".mp3,.m4a,.mp4,.wav,.webm,.ogg"
+              onChange={(event) => {
+                if (event.currentTarget.files?.length) event.currentTarget.form?.requestSubmit();
+              }} />
+            <button type="button" disabled={!!busy} className={primaryClass} onClick={() => recordingInput.current?.click()}>
+              Choose recording
+            </button>
+            <span className="text-sm text-muted">Housecall Pro audio up to 24 MB</span>
+          </div>
+        ) : <>
         <label className="flex-1 text-sm font-bold">
           Recording downloaded from Housecall Pro
           <input type="file" name="recording" accept=".mp3,.m4a,.mp4,.wav,.webm,.ogg" required className={inputClass} />
           <span className="font-normal text-muted">Audio up to 24 MB</span>
         </label>
         <button type="submit" disabled={!!busy} className={primaryClass}>Upload and transcribe</button>
+        </>}
         {!compact && (
           <>
             <button type="button" disabled={!!busy} className={buttonClass} aria-expanded={showPaste}
