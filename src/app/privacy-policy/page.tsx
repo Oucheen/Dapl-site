@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InformationPage, InformationSection } from "@/components/sections/information-page";
@@ -9,12 +10,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/privacy-policy",
   },
-  openGraph: {
+  ...socialMetadata({
     title: "Privacy Policy | DAPL Appliance Repair",
     description:
       "Learn how DAPL Appliance Repair uses contact information, analytics, cookies, and communication data on this website.",
     url: "/privacy-policy",
-  },
+  }),
 };
 
 function GoogleApiDisclosure() {

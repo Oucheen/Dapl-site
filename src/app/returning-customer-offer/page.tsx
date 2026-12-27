@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/public-seo";
 import { Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -13,17 +14,17 @@ export const metadata: Metadata = {
     "Exclusive returning customer offer from DAPL Appliance Repair. Save $15 on your next service appointment in Charlotte, NC and surrounding areas.",
   robots: {
     index: false,
-    follow: false,
+    follow: true,
   },
   alternates: {
     canonical: "/returning-customer-offer",
   },
-  openGraph: {
+  ...socialMetadata({
     title: "Returning Customer Offer | $15 Off Your Next Repair",
     description:
       "Exclusive returning customer offer from DAPL Appliance Repair for repeat service calls.",
     url: "/returning-customer-offer",
-  },
+  }),
 };
 
 export default function ReturningCustomerOfferPage() {

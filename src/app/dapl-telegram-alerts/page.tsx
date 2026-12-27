@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InformationPage, InformationSection } from "@/components/sections/information-page";
@@ -11,14 +12,11 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: path },
-  openGraph: {
+  ...socialMetadata({
     title,
     description,
     url: path,
-    type: "website",
-    locale: "en_US",
-    siteName: "DAPL Appliance Repair",
-  },
+  }),
 };
 
 export default function DaplTelegramAlertsPage() {

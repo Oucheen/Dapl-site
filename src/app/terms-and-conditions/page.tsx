@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/sections/footer";
@@ -11,12 +12,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/terms-and-conditions",
   },
-  openGraph: {
+  ...socialMetadata({
     title: "Terms and Conditions | DAPL Appliance Repair",
     description:
       "Review DAPL Appliance Repair terms for service requests, customer communications, SMS updates, and support.",
     url: "/terms-and-conditions",
-  },
+  }),
 };
 
 const breadcrumbSchema = {

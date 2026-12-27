@@ -1,3 +1,4 @@
+import { socialMetadata, createCitySchema } from "@/lib/public-seo";
 import { CalendarCheck, MapPin, Phone, Clock3 } from "lucide-react";
 import { CoverageHero, CoverageList } from "./coverage-hero";
 import { isTriadCity, triadZips } from "@/content/triad";
@@ -39,12 +40,11 @@ export function buildServiceAreaMetadata(page: ServiceAreaPageContent): Metadata
     alternates: {
       canonical: `/${page.slug}`,
     },
-    openGraph: {
+    ...socialMetadata({
       title: page.metaTitle,
       description: page.metaDescription,
       url: `/${page.slug}`,
-      type: "article",
-    },
+    }),
   };
 }
 
@@ -80,19 +80,9 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
         postalCode: "28227",
         addressCountry: "US",
       },
-      areaServed: serviceAreaPagesDirectory.map((area) => ({
-        "@type": "City",
-        name: area.city,
-        addressRegion: area.state,
-        addressCountry: "US",
-      })),
+      areaServed: serviceAreaPagesDirectory.map((area) => createCitySchema(area.city, area.state)),
     },
-    areaServed: {
-      "@type": "City",
-      name: page.city,
-      addressRegion: page.state,
-      addressCountry: "US",
-    },
+    areaServed: createCitySchema(page.city, page.state),
     description: page.metaDescription,
     url: `https://www.daplappliance.com/${page.slug}`,
   };

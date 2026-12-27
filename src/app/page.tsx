@@ -1,3 +1,4 @@
+import { createCitySchema } from "@/lib/public-seo";
 import { AppliancesSection } from "@/components/sections/appliances";
 import { BottomCtaSection } from "@/components/sections/bottom-cta";
 import { ContactSection } from "@/components/sections/contact-section";
@@ -37,15 +38,13 @@ function getLocalBusinessSchema(reviewSummary: ReviewSummary) {
     postalCode: "28227",
     addressCountry: "US",
   },
-  areaServed: serviceAreaPagesDirectory.map((area) => ({
-    "@type": "City",
-    name: area.city,
-    addressRegion: area.state,
-    addressCountry: "US",
-  })),
+  areaServed: serviceAreaPagesDirectory.map((area) => createCitySchema(area.city, area.state)),
   url: "https://www.daplappliance.com",
   sameAs: businessSocialLinks.map((socialLink) => socialLink.href),
-  serviceType: "Appliance Repair Service",
+  makesOffer: {
+    "@type": "Offer",
+    itemOffered: { "@type": "Service", serviceType: "Appliance Repair Service" },
+  },
   aggregateRating: {
     "@type": "AggregateRating",
     ratingValue: reviewSummary.rating,
