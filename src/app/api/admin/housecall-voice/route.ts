@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
+import { technicianNotes } from "@/lib/dispatch-technician-notes";
 import {
   audioTypes, callServiceLineItems, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
   parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
@@ -210,8 +211,7 @@ export async function POST(request: Request) {
       pending = await updateDraft(pending, { fields });
     }
     const notes = [
-      [fields.appliance, fields.model].filter(Boolean).join(" "),
-      fields.problem, fields.notes, "DAPL call draft " + draft.id,
+      technicianNotes(fields), "DAPL call draft " + draft.id,
     ].filter(Boolean).join("\n");
     const result = await hcpRequest("/jobs", {
       customer_id: fields.customerId, address_id: fields.addressId,

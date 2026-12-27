@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AddressMapPreview } from "@/components/admin/dispatch-map";
 import DispatchAddressInput from "./dispatch-address-input";
+import { technicianNotes } from "@/lib/dispatch-technician-notes";
 import type { CallService, Draft, Fields } from "@/lib/housecall-voice";
 import type { HcpCustomer, HcpOption, TechnicianTravel } from "@/lib/housecall-voice-dispatch";
 import type { PricebookEntry } from "@/lib/pricebook";
@@ -51,7 +52,7 @@ const chatGptPrompt = "Transcribe the attached appliance repair call. Return one
 const editFields: { key: Exclude<keyof Fields, "additionalTechnicians" | "services">; label: string; type?: string }[] = [
   { key: "customer", label: "Customer" }, { key: "phone", label: "Phone", type: "tel" },
   { key: "address", label: "Service address" }, { key: "appliance", label: "Appliance" },
-  { key: "model", label: "Model" }, { key: "problem", label: "Reported problem", type: "textarea" },
+  { key: "model", label: "Brand / model" }, { key: "problem", label: "Reported problem", type: "textarea" },
   { key: "notes", label: "Notes for technician", type: "textarea" },
   { key: "date", label: "Visit date", type: "date" }, { key: "start", label: "Start (ET)", type: "time" },
   { key: "end", label: "End (ET)", type: "time" },
@@ -149,7 +150,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const missingDetails = [
     ["customer", !fields.customer?.trim() && "Customer name"],
     ["phone", !fields.phone?.trim() && !fields.customerId && !allowMissingPhone && !hasCustomerChoices && "Phone or no callback number"],
-    ["address", !completeAddress && "Service address"],
+    ["address", !completeAddress ? "Service address" : !/^\d/.test(fields.street?.trim() ?? "") && "Check house number"],
     ["match", hasCustomerChoices && !fields.customerId && "Choose customer"],
     ["date", !fields.date && "Visit date"],
     ["start", !fields.start && "Start time"],
@@ -402,6 +403,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   </>;
   const split = compact && prepareDraft && isReview;
   function focusField(target: string) {
+    if (target === "address") setEditingAddress(true);
     const element = document.getElementById("call-" + target);
     element?.scrollIntoView({ block: "center", behavior: "smooth" });
     element?.focus({ preventScroll: true });
@@ -674,6 +676,10 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             <fieldset disabled={!!busy} className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
               <h3 className="font-black text-primary sm:col-span-2">Equipment &amp; repair</h3>
               {editFields.filter(({ key }) => ["appliance", "model", "problem", "notes"].includes(key)).map(renderField)}
+              {technicianNotes(fields) && <details className="rounded-lg bg-slate-50 p-3 text-sm sm:col-span-2">
+                <summary className="cursor-pointer font-bold text-primary">Preview technician notes</summary>
+                <p className="mt-2 whitespace-pre-wrap break-words">{technicianNotes(fields)}</p>
+              </details>}
             </fieldset>
           </>}
           </div>
