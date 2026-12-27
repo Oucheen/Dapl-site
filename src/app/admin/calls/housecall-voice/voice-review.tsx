@@ -32,6 +32,18 @@ const visitTimeOptions = Array.from({ length: 96 }, (_, index) => {
   const minute = String((index % 4) * 15).padStart(2, "0");
   return String(hour).padStart(2, "0") + ":" + minute;
 });
+function charlotteDate(offset: number) {
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/New_York" }).format(new Date());
+  const day = new Date(today + "T12:00:00Z");
+  day.setUTCDate(day.getUTCDate() + offset);
+  return day.toISOString().slice(0, 10);
+}
+
+function defaultEnd(start?: string) {
+  const index = dispatchVisitTimeOptions.indexOf(start ?? "");
+  return index < 0 ? "" : dispatchVisitTimeOptions[index + 8] ?? "";
+}
+
 const visitTimeValues = new Set(visitTimeOptions);
 const dispatchVisitTimeOptions = visitTimeOptions.filter((time) => time >= "07:00" && time <= "20:00");
 const dispatchVisitTimeValues = new Set(dispatchVisitTimeOptions);
@@ -91,6 +103,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [draft, setDraft] = useState<Draft>();
   const [fields, setFields] = useState<Partial<Fields>>({});
   const [busy, setBusy] = useState("");
+  const suggestedEnd = useRef(false);
   const recordingInput = useRef<HTMLInputElement>(null);
   const processingRecording = Object.values(recordingStages).includes(busy);
   const [error, setError] = useState("");
@@ -131,18 +144,19 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     : fields.address?.trim();
   const completeAddress = !!(fields.street?.trim() && fields.city?.trim() && fields.state?.trim() &&
     /^\d{5}(-\d{4})?$/.test(fields.zip?.trim() ?? ""));
-  const showAddressEditor = editingAddress || !completeAddress || !!addressSearch;
+  const showAddressEditor = editingAddress || !completeAddress;
   const hasCustomerChoices = !!customers && customers.length > 1;
   const missingDetails = [
-    !fields.customer?.trim() && "Customer name",
-    !fields.phone?.trim() && !fields.customerId && !allowMissingPhone && !hasCustomerChoices && "Phone or no callback number",
-    !completeAddress && "Complete service address",
-    hasCustomerChoices && !fields.customerId && "Choose a customer",
-    !fields.date && "Visit date",
-    (!fields.start || !fields.end) && "Start and end time",
-    fields.start && fields.end && fields.end <= fields.start && "End time after start time",
-    !fields.employeeId && "Assigned technician",
-  ].filter(Boolean);
+    ["customer", !fields.customer?.trim() && "Customer name"],
+    ["phone", !fields.phone?.trim() && !fields.customerId && !allowMissingPhone && !hasCustomerChoices && "Phone or no callback number"],
+    ["address", !completeAddress && "Service address"],
+    ["match", hasCustomerChoices && !fields.customerId && "Choose customer"],
+    ["date", !fields.date && "Visit date"],
+    ["start", !fields.start && "Start time"],
+    ["end", !fields.end ? "End time" : fields.start && fields.end <= fields.start && "End after start"],
+    ["tech", !fields.employeeId && "Technician"],
+  ] as const;
+  const missing = missingDetails.filter(([, label]) => label);
   const technicians = fields.employeeId
     ? [{ employeeId: fields.employeeId, technician: fields.technician || fields.employeeId }, ...(fields.additionalTechnicians ?? [])]
     : [];
@@ -185,6 +199,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   function select(next?: Draft) {
     if (!next) return;
     if (next.id !== draft?.id) {
+      suggestedEnd.current = false;
       setServiceSearch("");
       setServiceLimit(12);
       setNotifyCustomer(false);
@@ -276,7 +291,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       setCustomers(prepared.customers);
       setTravel(prepared.teamTravel);
       if (prepared.draft) setAddressSearch(prepared.draft.fields);
-      setNotice("Draft ready for dispatcher review.");
+      if (!compact) setNotice("Draft ready for dispatcher review.");
     } catch (cause) {
       select((await request({ action: "open", id: processed.id })).draft);
       throw cause;
@@ -381,9 +396,63 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     });
   }
 
+  const recordingControls = draft && <>
+          {draft.audio_type !== "text/plain" && <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />}
+          {draft.transcript && <details key={draft.id} className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
+  </>;
+  const split = compact && prepareDraft && isReview;
+  function focusField(target: string) {
+    const element = document.getElementById("call-" + target);
+    element?.scrollIntoView({ block: "center", behavior: "smooth" });
+    element?.focus({ preventScroll: true });
+  }
+
+  function renderField({ key, label, type }: typeof editFields[number]) {
+    if (key === "address" && isReview && prepareDraft) return null;
+    if (type === "time") {
+      const options = prepareDraft ? dispatchVisitTimeOptions : visitTimeOptions;
+      const optionValues = prepareDraft ? dispatchVisitTimeValues : visitTimeValues;
+      const value = fields[key] ?? "";
+      return (
+        <label key={key} className="text-sm font-bold">{label}
+          <select id={"call-" + key} value={value} className={inputClass}
+            onChange={(event) => {
+              const time = event.target.value;
+              if (split && key === "start" && (!fields.end || suggestedEnd.current)) {
+                suggestedEnd.current = true;
+                change({ start: time, end: defaultEnd(time) });
+              } else {
+                if (key === "end") suggestedEnd.current = false;
+                change({ [key]: time });
+              }
+            }}>
+            <option value="">Select a time</option>
+            {value && !optionValues.has(value) && (
+              <option value={value} disabled>
+                {formatVisitTime(value)}{isReview && (prepareDraft
+                  ? " — select a 15-minute time from 7:00 AM to 8:00 PM"
+                  : " — select a 15-minute time")}
+              </option>
+            )}
+            {options.map((option) => (
+              <option key={option} value={option}>{formatVisitTime(option)}</option>
+            ))}
+          </select>
+        </label>
+      );
+    }
+    const props = {
+      id: "call-" + key, value: fields[key] ?? "", className: inputClass, maxLength: 3000,
+      onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => change({ [key]: event.target.value }),
+    };
+    return <label key={key} className={split && type === "textarea" ? "text-sm font-bold sm:col-span-2" : "text-sm font-bold"}>{label}
+      {type === "textarea" ? <textarea {...props} rows={3} /> : <input {...props} type={type ?? "text"} />}
+    </label>;
+  }
+
   return (
-    <div className="mt-5 space-y-5">
-      <form onSubmit={upload} className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-white p-4">
+    <div className="mt-3 space-y-3">
+      <form onSubmit={upload} className={split ? "hidden" : "flex flex-wrap items-end gap-3 rounded-xl border border-border bg-white p-4"}>
         {compact ? (
           <div className="flex w-full flex-wrap items-center gap-3">
             <input ref={recordingInput} hidden type="file" name="recording" accept=".mp3,.m4a,.mp4,.wav,.webm,.ogg"
@@ -457,15 +526,16 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       </div>
 
       {draft && !processingRecording && (
-        <section className="space-y-4 rounded-xl border border-border bg-white p-4">
-          <h2 className="text-lg font-bold text-primary">{draft.recording_name}</h2>
+        <section data-new-job={split ? "" : undefined} data-call-draft="" className="space-y-4 rounded-xl border border-border bg-white p-4">
+          {!split && <>
+          <h2 className="break-all text-lg font-bold text-primary">{draft.recording_name}</h2>
           <p className="text-sm">{statuses[draft.status]}{draft.job_id && " · " + draft.job_id}</p>
-          {isReview && prepareDraft && missingDetails.length > 0 && (
-            <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-              <p className="font-bold">Needs your review</p>
-              <ul className="mt-1 list-disc space-y-0.5 pl-5">
-                {missingDetails.map((detail) => <li key={String(detail)}>{detail}</li>)}
-              </ul>
+          </>}
+          {isReview && prepareDraft && missing.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">
+              <strong>Needs review</strong>
+              {missing.map(([target, label]) => <button type="button" className="underline underline-offset-2"
+                key={target} onClick={() => focusField(target)}>{label}</button>)}
             </div>
           )}
           {draft.status === "review" && fields.intakeReview &&
@@ -478,102 +548,25 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               : `Check Housecall Pro for a job with the note “DAPL call draft ${draft.id}”.`}
             {" This draft is locked to prevent a duplicate."}
           </p>}
-          {draft.audio_type !== "text/plain" && <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />}
-          {draft.transcript && <details key={draft.id} className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
+          {split ? <details key={draft.id} className="text-sm">
+            <summary className="cursor-pointer font-bold text-primary">Recording &amp; transcript</summary>
+            <div className="mt-2 space-y-2">
+              {recordingControls}
+              <button type="button" disabled={!!busy} className={buttonClass} onClick={() => recordingInput.current?.click()}>Choose another recording</button>
+            </div>
+          </details> : recordingControls}
           {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", recordingStages.transcribe)}>Transcribe recording</button>}
+          <div className={split ? "grid gap-5 lg:grid-cols-2 lg:gap-8" : "space-y-4"}>
+          <div className="min-w-0 space-y-3">
+          {split && <h3 className="font-black text-primary">Customer</h3>}
           {draft.status !== "uploaded" && (
             <fieldset disabled={!!busy || draft.status !== "review"} className="grid gap-3 sm:grid-cols-2">
-              {editFields.map(({ key, label, type }) => {
-                if (key === "address" && isReview && prepareDraft) return null;
-                if (type === "time") {
-                  const options = prepareDraft ? dispatchVisitTimeOptions : visitTimeOptions;
-                  const optionValues = prepareDraft ? dispatchVisitTimeValues : visitTimeValues;
-                  const value = fields[key] ?? "";
-                  return (
-                    <label key={key} className="text-sm font-bold">{label}
-                      <select value={value} className={inputClass}
-                        onChange={(event) => change({ [key]: event.target.value })}>
-                        <option value="">Select a time</option>
-                        {value && !optionValues.has(value) && (
-                          <option value={value} disabled>
-                            {formatVisitTime(value)}{isReview && (prepareDraft
-                              ? " — select a 15-minute time from 7:00 AM to 8:00 PM"
-                              : " — select a 15-minute time")}
-                          </option>
-                        )}
-                        {options.map((option) => (
-                          <option key={option} value={option}>{formatVisitTime(option)}</option>
-                        ))}
-                      </select>
-                    </label>
-                  );
-                }
-                const props = {
-                  value: fields[key] ?? "", className: inputClass, maxLength: 3000,
-                  onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => change({ [key]: event.target.value }),
-                };
-                return <label key={key} className="text-sm font-bold">{label}
-                  {type === "textarea" ? <textarea {...props} rows={3} /> : <input {...props} type={type ?? "text"} />}
-                </label>;
-              })}
-              {isReview ? (
-                <div className="space-y-2">
-                  <fieldset className="rounded-lg border border-border p-2">
-                    <legend className="px-1 text-sm font-bold">Assigned technicians</legend>
-                    {technicianOptions.length > 0 ? (
-                      <div className="max-h-40 space-y-1 overflow-y-auto">
-                        {technicianOptions.map(({ id, label }) => {
-                          const selected = technicians.some(({ employeeId }) => employeeId === id);
-                          return <label key={id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-slate-50">
-                            <input type="checkbox" checked={selected} onChange={() => {
-                              const [first, ...additionalTechnicians] = selected
-                                ? technicians.filter(({ employeeId }) => employeeId !== id)
-                                : [...technicians, { employeeId: id, technician: label }];
-                              change({ employeeId: first?.employeeId ?? "", technician: first?.technician ?? "", additionalTechnicians });
-                            }} />
-                            {label}
-                          </label>;
-                        })}
-                      </div>
-                    ) : !employeeError && (
-                      <p className="px-2 text-sm text-muted">{employees ? "No active technicians" : "Loading technicians…"}</p>
-                    )}
-                  </fieldset>
-                  {employeeError && (
-                    <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="text-red-800">{employeeError}</span>
-                      <button type="button" className={buttonClass} onClick={() => {
-                        setEmployeeError("");
-                        setEmployeeLoadAttempt((attempt) => attempt + 1);
-                      }}>Retry</button>
-                    </div>
-                  )}
-                  {technicians.length > 0 && <details className="text-sm">
-                    <summary className="cursor-pointer text-muted">DAPL schedule names</summary>
-                    {technicians.map(({ employeeId, technician }, index) => (
-                      <label key={employeeId} className="mt-2 block text-sm font-bold">
-                        {technicianOptions.find(({ id }) => id === employeeId)?.label ?? employeeId}
-                        <input className={inputClass} value={index === 0 ? fields.technician ?? "" : technician}
-                          onChange={(event) => {
-                            const name = event.target.value;
-                            if (index === 0) change({ technician: name });
-                            else change({ additionalTechnicians: technicians.slice(1).map((assigned) =>
-                              assigned.employeeId === employeeId ? { ...assigned, technician: name } : assigned) });
-                          }} />
-                      </label>
-                    ))}
-                  </details>}
-                </div>
-              ) : fields.technician && (
-                <label className="text-sm font-bold">Assigned technicians
-                  <input className={inputClass} value={technicians.map(({ technician }) => technician).join(", ") || fields.technician} readOnly />
-                </label>
-              )}
+              {(split ? editFields.filter(({ key }) => key === "customer" || key === "phone") : editFields).map(renderField)}
             </fieldset>
           )}
           {isReview && prepareDraft && (
-            <fieldset disabled={!!busy} className="space-y-3 rounded-lg border border-border p-3">
-              <legend className="px-1 text-sm font-bold">Housecall Pro customer</legend>
+            <fieldset disabled={!!busy} id="call-address" tabIndex={-1} className="space-y-2">
+              <legend className="sr-only">Housecall Pro customer</legend>
               <div>
                 <p className="text-sm font-bold">Service address</p>
                 <div className="flex items-center justify-between gap-3">
@@ -593,7 +586,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               </div>
               {customers && customers.length > 1 ? (
                 <label className="block text-sm font-bold">Choose the matching customer
-                  <select className={inputClass} value={fields.customerId ?? ""}
+                  <select id="call-match" className={inputClass} value={fields.customerId ?? ""}
                     onChange={(event) => change({ customerId: event.target.value, addressId: "", intakeReview: "" })}>
                     <option value="">Select a customer</option>
                     {customers.map(({ id, label, addresses }) => (
@@ -604,7 +597,8 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               ) : fields.customerId && (
                 <p className="text-sm text-muted">Existing customer · {fields.customer}</p>
               )}
-              {showAddressEditor && <div className="grid gap-2 sm:grid-cols-2">
+              {/* Keep Places mounted for a silent lookup while the address is collapsed. */}
+              {(showAddressEditor || addressSearch) && <div className={showAddressEditor ? "grid gap-2 sm:grid-cols-2" : "hidden"}>
                 <DispatchAddressInput key={draft.id} className={inputClass} apiKey={mapsApiKey}
                   value={fields.street ?? ""} initialAddress={addressSearch} paused={!!busy}
                   onChange={(street) => editAddress({ street })}
@@ -670,6 +664,90 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                 </div>}
             </fieldset>
           )}
+          {split && <>
+            {mapAddress && <button type="button" className={buttonClass} aria-expanded={showAddressMap}
+              aria-controls={showAddressMap ? "call-address-map" : undefined} onClick={() => setShowAddressMap((open) => !open)}>
+              {showAddressMap ? "Hide address map" : "View address on map"}
+            </button>}
+          {isReview && showAddressMap && mapAddress && <AddressMapPreview key={mapAddress} address={mapAddress} apiKey={mapsApiKey} />}
+
+            <fieldset disabled={!!busy} className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
+              <h3 className="font-black text-primary sm:col-span-2">Equipment &amp; repair</h3>
+              {editFields.filter(({ key }) => ["appliance", "model", "problem", "notes"].includes(key)).map(renderField)}
+            </fieldset>
+          </>}
+          </div>
+          <div className={split ? "min-w-0 space-y-3 lg:border-l lg:border-border lg:pl-6" : "min-w-0 space-y-4"}>
+          {split && <fieldset disabled={!!busy} className="grid grid-cols-2 gap-3">
+            <h3 className="col-span-2 font-black text-primary">Appointment</h3>
+            <div className="col-span-2 flex flex-wrap items-end gap-2">
+              {editFields.filter(({ key }) => key === "date").map(renderField)}
+              {["Today", "Tomorrow"].map((label, offset) => (
+                <button key={label} type="button" className={buttonClass + " aria-pressed:bg-primary aria-pressed:text-white"}
+                  aria-pressed={fields.date === charlotteDate(offset)} onClick={() => change({ date: charlotteDate(offset) })}>{label}</button>
+              ))}
+            </div>
+            {editFields.filter(({ type }) => type === "time").map(renderField)}
+          </fieldset>}
+          <fieldset hidden={draft.status === "uploaded"} disabled={!!busy || !isReview} id="call-tech" tabIndex={-1}>
+              {isReview ? (
+                <div className="space-y-2">
+                  <fieldset className="rounded-lg border border-border p-2">
+                    <legend className="px-1 text-sm font-bold">Assigned technicians</legend>
+                    {technicianOptions.length > 0 ? (
+                      <div className="grid max-h-36 gap-1 overflow-y-auto sm:grid-cols-2">
+                        {technicianOptions.map(({ id, label }) => {
+                          const selected = technicians.some(({ employeeId }) => employeeId === id);
+                          return <label key={id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-slate-50">
+                            <input type="checkbox" checked={selected} onChange={() => {
+                              const [first, ...additionalTechnicians] = selected
+                                ? technicians.filter(({ employeeId }) => employeeId !== id)
+                                : [...technicians, { employeeId: id, technician: label }];
+                              change({ employeeId: first?.employeeId ?? "", technician: first?.technician ?? "", additionalTechnicians });
+                            }} />
+                            {label}
+                          </label>;
+                        })}
+                      </div>
+                    ) : !employeeError && (
+                      <p className="px-2 text-sm text-muted">{employees ? "No active technicians" : "Loading technicians…"}</p>
+                    )}
+                  </fieldset>
+                  {employeeError && (
+                    <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="text-red-800">{employeeError}</span>
+                      <button type="button" className={buttonClass} onClick={() => {
+                        setEmployeeError("");
+                        setEmployeeLoadAttempt((attempt) => attempt + 1);
+                      }}>Retry</button>
+                    </div>
+                  )}
+                  {technicians.length > 0 && <details className="text-sm">
+                    <summary className="cursor-pointer text-muted">DAPL schedule names</summary>
+                    {technicians.map(({ employeeId, technician }, index) => (
+                      <label key={employeeId} className="mt-2 block text-sm font-bold">
+                        {technicianOptions.find(({ id }) => id === employeeId)?.label ?? employeeId}
+                        <input className={inputClass} value={index === 0 ? fields.technician ?? "" : technician}
+                          onChange={(event) => {
+                            const name = event.target.value;
+                            if (index === 0) change({ technician: name });
+                            else change({ additionalTechnicians: technicians.slice(1).map((assigned) =>
+                              assigned.employeeId === employeeId ? { ...assigned, technician: name } : assigned) });
+                          }} />
+                      </label>
+                    ))}
+                  </details>}
+                </div>
+              ) : fields.technician && (
+                <label className="text-sm font-bold">Assigned technicians
+                  <input className={inputClass} value={technicians.map(({ technician }) => technician).join(", ") || fields.technician} readOnly />
+                </label>
+              )}
+          </fieldset>
+          {split && <>
+            {showTravel && <button className={buttonClass} disabled={!!busy}
+              onClick={() => act("check", "Estimating travel…")}>Estimate drive time</button>}
+          </>}
           {travel?.map(({ employeeId, technician, estimate }) => (
             <div key={employeeId} role="status" className="space-y-1 rounded-lg border border-border bg-slate-50 p-3 text-sm">
               <p className="font-bold">{technician} · Drive and arrival estimate</p>
@@ -687,10 +765,18 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </div>
           ))}
           {prepareDraft && (isReview || services.length > 0) && (
-            <fieldset disabled={!!busy || !isReview} className="space-y-3 rounded-lg border border-border p-3">
-              <legend className="px-1 text-sm font-bold">Services</legend>
+            <fieldset disabled={!!busy || !isReview} className="space-y-2 border-t border-border pt-2">
+              <legend className="pr-2 font-bold text-primary">Services</legend>
+              {split && <div className="flex flex-wrap gap-2">
+                {[serviceCall, favoriteServices[0]].map((service) => (
+                  <button type="button" key={service.name} className={buttonClass + " hover:bg-slate-50"}
+                    onClick={() => change({ services: [...services, service] })}>
+                    + {service === serviceCall ? "Residential" : "Commercial"} ${Number(service.price)}
+                  </button>
+                ))}
+              </div>}
               {isReview && <>
-                <details className="rounded-lg border border-border bg-white p-3"
+                <details className="rounded-lg bg-slate-50 px-3 py-2"
                   onToggle={(event) => { if (event.currentTarget.open) void loadServiceCatalog(); }}>
                   <summary className="cursor-pointer text-sm font-bold text-primary">Add from Pricebook</summary>
                   <div className="mt-3 space-y-3">
@@ -745,7 +831,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               {services.map((service, index) => (
                 <fieldset key={index} className="space-y-2 rounded-lg border border-border p-3">
                   <legend className="px-1 text-xs font-bold">Service {index + 1}</legend>
-                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]">
+                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_5rem_7rem]">
                     <label className="text-sm font-bold">Service name
                       <input className={inputClass} maxLength={200} value={service.name}
                         onChange={(event) => changeService(index, { name: event.target.value })} />
@@ -777,8 +863,8 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </fieldset>
           )}
           {draft.status === "review" && prepareDraft && (
-            <fieldset className="space-y-2 rounded-lg border border-border p-3">
-              <legend className="px-1 text-sm font-bold">Customer notifications</legend>
+            <fieldset className="flex flex-wrap gap-3">
+              <legend className="mb-2 text-sm font-bold">Customer notifications</legend>
               {!fields.phone?.trim() && !fields.customerId && (
                 <label className="flex items-start gap-2 text-sm">
                   <input type="checkbox" className="mt-0.5" checked={allowMissingPhone} disabled={!!busy}
@@ -798,17 +884,23 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               </label>
             </fieldset>
           )}
+          </div>
+          </div>
+          {!split && <>
           {isReview && showAddressMap && mapAddress && <AddressMapPreview key={mapAddress} address={mapAddress} apiKey={mapsApiKey} />}
+          </>}
           {draft.status === "review" && <div className={prepareDraft
             ? "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-white py-3"
             : "flex flex-wrap gap-2"}>
             <button className={buttonClass} disabled={!!busy} onClick={() => act("save", "Saving…")}>Save draft</button>
+            {!split && <>
             {mapAddress && <button type="button" className={buttonClass} aria-expanded={showAddressMap}
               aria-controls={showAddressMap ? "call-address-map" : undefined} onClick={() => setShowAddressMap((open) => !open)}>
               {showAddressMap ? "Hide address map" : "View address on map"}
             </button>}
             {showTravel && <button className={buttonClass} disabled={!!busy}
               onClick={() => act("check", "Estimating travel…")}>Estimate drive time</button>}
+            </>}
             <button className={prepareDraft ? `${primaryClass} w-full sm:ml-auto sm:w-auto` : primaryClass}
               disabled={!!busy} onClick={() => act("approve", "Creating job…")}>
               Approve and create job

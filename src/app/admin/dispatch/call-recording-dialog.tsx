@@ -17,9 +17,12 @@ export default function CallRecordingDialog({ mapsApiKey }: { mapsApiKey?: strin
         Upload call recording
       </button>
       <dialog ref={dialog} aria-labelledby="dispatch-call-title"
-        className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background p-4 text-foreground shadow-xl backdrop:bg-black/50 sm:p-6">
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-lg has-[[data-call-draft]]:max-w-6xl group overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background p-4 text-foreground shadow-xl backdrop:bg-black/50 sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="dispatch-call-title" className="text-xl font-black text-primary">Review call recording</h2>
+          <h2 id="dispatch-call-title" className="text-xl font-black text-primary">
+            <span className="group-has-[[data-new-job]]:hidden">Review call recording</span>
+            <span className="hidden group-has-[[data-new-job]]:inline">New Job</span>
+          </h2>
           <button type="button" autoFocus onClick={() => dialog.current?.close()}
             className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-primary">
             Close
