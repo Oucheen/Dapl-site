@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -46,14 +47,12 @@ export const metadata: Metadata = {
     shortcut: "/icon1.png",
     apple: "/icon.png",
   },
-  openGraph: {
+  ...socialMetadata({
     title: "DAPL Appliance Repair | We Fix It Right. The First Time.",
     description:
       "Expert appliance repair services in Charlotte, Greensboro, Winston-Salem, and surrounding NC areas.",
-    type: "website",
-    locale: "en_US",
     url: "/",
-  },
+  }),
 };
 
 export default function RootLayout({
@@ -63,7 +62,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-US"
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >

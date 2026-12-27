@@ -15,6 +15,7 @@ export type ServicePageContent = {
   heroDescription: string;
   metaTitle: string;
   metaDescription: string;
+  cardSummary?: string;
   keywords: string[];
   image: string;
   localServiceTitle: string;
@@ -396,8 +397,10 @@ export const dishwasherServicePage: ServicePageContent = {
   heroDescription:
     "Fast dishwasher repair for draining problems, leaks, poor cleaning performance, unusual noises, and cycle failures. DAPL Appliance Repair serves Charlotte, NC and surrounding areas with responsive local scheduling and practical repair guidance.",
   metaTitle: "Dishwasher Repair in Charlotte, NC | DAPL Appliance Repair",
-  metaDescription:
+  cardSummary:
     "Need dishwasher repair in Charlotte, NC? DAPL Appliance Repair fixes dishwashers that will not drain, leak, clean properly, or finish cycles with fast local service.",
+  metaDescription:
+    "Dishwasher repair in Charlotte, NC for leaks, standing water and dishes that come out dirty. Book an in-home visit with DAPL for a repair estimate.",
   keywords: [
     "dishwasher repair Charlotte NC",
     "dishwasher not draining Charlotte",
@@ -492,8 +495,10 @@ export const ovenServicePage: ServicePageContent = {
   heroDescription:
     "Reliable oven repair for heating problems, uneven baking, temperature control issues, door problems, and startup failures. DAPL Appliance Repair serves Charlotte, NC and surrounding areas with responsive local scheduling and practical repair guidance.",
   metaTitle: "Oven Repair in Charlotte, NC | DAPL Appliance Repair",
-  metaDescription:
+  cardSummary:
     "Need oven repair in Charlotte, NC? DAPL Appliance Repair fixes ovens that will not heat, bake evenly, maintain temperature, or start properly with fast local service.",
+  metaDescription:
+    "Oven slow to preheat or baking unevenly? Schedule oven repair in Charlotte, NC with DAPL. Get a diagnosis and review your options before repairs begin.",
   keywords: [
     "oven repair Charlotte NC",
     "oven not heating Charlotte",
@@ -684,8 +689,10 @@ export const freezerServicePage: ServicePageContent = {
   heroDescription:
     "Dependable freezer repair for cooling loss, heavy frost buildup, leaks, unusual noises, and temperature problems. DAPL Appliance Repair serves Charlotte, NC and surrounding areas with responsive local scheduling and practical repair guidance.",
   metaTitle: "Freezer Repair in Charlotte, NC | DAPL Appliance Repair",
-  metaDescription:
+  cardSummary:
     "Need freezer repair in Charlotte, NC? DAPL Appliance Repair fixes freezers that will not stay cold, frost up, leak, or make unusual noises with fast local service.",
+  metaDescription:
+    "Book freezer repair in Charlotte, NC with DAPL. Get help with heavy frost, unusual noises or food that starts to thaw despite a cold setting.",
   keywords: [
     "freezer repair Charlotte NC",
     "freezer not freezing Charlotte",
@@ -780,8 +787,10 @@ export const iceMachineServicePage: ServicePageContent = {
   heroDescription:
     "Reliable ice machine repair for low ice production, leaks, startup failures, freezing problems, and unusual noises. DAPL Appliance Repair serves Charlotte, NC and surrounding areas with responsive local scheduling and practical repair guidance.",
   metaTitle: "Ice Machine Repair in Charlotte, NC | DAPL Appliance Repair",
-  metaDescription:
+  cardSummary:
     "Need ice machine repair in Charlotte, NC? DAPL Appliance Repair fixes ice machines with production, leak, cooling, and performance issues with fast local service.",
+  metaDescription:
+    "Ice machine making small cubes or no ice at all? Request ice machine repair in Charlotte, NC. Tell DAPL about leaks or changes in ice production.",
   keywords: [
     "ice machine repair Charlotte NC",
     "ice maker repair Charlotte",
@@ -876,8 +885,10 @@ export const wineCoolerServicePage: ServicePageContent = {
   heroDescription:
     "Reliable wine cooler repair for temperature instability, cooling loss, moisture buildup, unusual noise, and control issues. DAPL Appliance Repair serves Charlotte, NC and surrounding areas with responsive local scheduling and practical repair guidance.",
   metaTitle: "Wine Cooler Repair in Charlotte, NC | DAPL Appliance Repair",
-  metaDescription:
+  cardSummary:
     "Need wine cooler repair in Charlotte, NC? DAPL Appliance Repair fixes wine coolers with cooling, temperature, condensation, and control problems with fast local service.",
+  metaDescription:
+    "Protect your collection from temperature swings. Book wine cooler repair in Charlotte, NC for noisy fans, uneven cooling or control problems.",
   keywords: [
     "wine cooler repair Charlotte NC",
     "wine fridge repair Charlotte",
@@ -972,9 +983,11 @@ export const commercialRefrigeratorServicePage: ServicePageContent = {
   heroDescription:
     "Responsive commercial refrigerator repair for cooling loss, temperature swings, leaks, unusual noise, and control issues. DAPL Appliance Repair serves Charlotte, NC and surrounding areas with practical scheduling and clear repair guidance for common commercial refrigeration problems.",
   metaTitle:
-    "Commercial Refrigerator Repair in Charlotte, NC | DAPL Appliance Repair",
-  metaDescription:
+    "Commercial Refrigerator Repair Charlotte, NC | DAPL",
+  cardSummary:
     "Need commercial refrigerator repair in Charlotte, NC? DAPL Appliance Repair helps with cooling, leak, temperature, and performance issues for common commercial units.",
+  metaDescription:
+    "Commercial refrigerator repair in Charlotte, NC for leaks, warm cabinets and unstable temperatures. Call DAPL to check service availability.",
   keywords: [
     "commercial refrigerator repair Charlotte NC",
     "commercial fridge repair Charlotte",
@@ -1076,5 +1089,5 @@ export const servicePagesDirectory: ServicePageDirectoryItem[] = [
 ].map((page) => ({
   slug: page.slug,
   applianceName: page.applianceName,
-  summary: page.metaDescription,
+  summary: page.cardSummary ?? page.metaDescription,
 }));

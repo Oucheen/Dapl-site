@@ -210,7 +210,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair helps Greensboro homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration problems.",
     metaTitle: "Appliance Repair in Greensboro, NC | DAPL Appliance Repair",
     metaDescription:
-      "Need appliance repair in Greensboro, NC? DAPL Appliance Repair helps with refrigerators, washers, dryers, dishwashers, ovens, and cooling appliances across Greensboro and nearby Triad routes.",
+      "Need appliance repair in Greensboro, NC? Book an in-home visit for refrigerator, washer or dryer trouble. DAPL can also check ovens and dishwashers.",
     keywords: [
       "appliance repair Greensboro NC",
       "Greensboro appliance repair",
@@ -290,7 +290,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair helps Winston-Salem homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration problems.",
     metaTitle: "Appliance Repair in Winston-Salem, NC | DAPL Appliance Repair",
     metaDescription:
-      "Need appliance repair in Winston-Salem, NC? DAPL Appliance Repair helps with refrigerators, washers, dryers, dishwashers, ovens, and cooling appliances across Winston-Salem and nearby Triad routes.",
+      "Schedule appliance repair in Winston-Salem, NC. DAPL checks kitchen and laundry appliances at home and explains your options before starting repairs.",
     keywords: [
       "appliance repair Winston-Salem NC",
       "Winston-Salem appliance repair",
@@ -449,7 +449,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair serves Huntersville-area homes with practical appliance repair help for kitchen, laundry, cooling, and select commercial refrigeration issues.",
     metaTitle: "Appliance Repair in Huntersville, NC | DAPL Appliance Repair",
     metaDescription:
-      "Need appliance repair in Huntersville, NC? DAPL Appliance Repair helps with refrigerator, washer, dryer, dishwasher, oven, cooktop, and cooling appliance issues.",
+      "Washer stuck mid-cycle or fridge running warm? Book appliance repair in Huntersville, NC with DAPL and share the symptoms before your visit.",
     keywords: [
       "appliance repair Huntersville NC",
       "Huntersville appliance repair",
@@ -528,7 +528,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair helps Fort Mill homeowners with common appliance problems, including refrigerators, washers, dryers, dishwashers, ovens, cooktops, freezers, and cooling equipment.",
     metaTitle: "Appliance Repair in Fort Mill, SC | DAPL Appliance Repair",
     metaDescription:
-      "Looking for appliance repair in Fort Mill, SC? DAPL Appliance Repair helps with kitchen, laundry, and cooling appliance issues near York County and south Charlotte.",
+      "Request appliance repair in Fort Mill, SC for a leaking dishwasher, noisy fridge or dryer that runs cold. Send your address to confirm availability.",
     keywords: [
       "appliance repair Fort Mill SC",
       "Fort Mill appliance repair",
@@ -607,7 +607,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair supports Waxhaw-area homeowners with practical help for kitchen, laundry, cooling, and select light commercial appliance repair needs.",
     metaTitle: "Appliance Repair in Waxhaw, NC | DAPL Appliance Repair",
     metaDescription:
-      "Need appliance repair in Waxhaw, NC? DAPL Appliance Repair helps with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance issues.",
+      "Book in-home appliance repair in Waxhaw, NC. Tell DAPL about your oven, refrigerator or washer problem and ask about the next available appointment.",
     keywords: [
       "appliance repair Waxhaw NC",
       "Waxhaw appliance repair",
@@ -844,7 +844,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair helps Davidson-area homeowners with common kitchen, laundry, freezer, wine cooler, and cooling appliance repair needs.",
     metaTitle: "Appliance Repair in Davidson, NC | DAPL Appliance Repair",
     metaDescription:
-      "Looking for appliance repair in Davidson, NC? DAPL Appliance Repair helps with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and wine cooler issues.",
+      "Looking for appliance repair in Davidson, NC? Get help with a freezer that builds up frost or a washer that will not drain. Schedule a visit online.",
     keywords: [
       "appliance repair Davidson NC",
       "Davidson appliance repair",
@@ -923,7 +923,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair helps Weddington-area homeowners with common appliance repair needs for kitchens, laundry rooms, refrigerators, freezers, wine coolers, and more.",
     metaTitle: "Appliance Repair in Weddington, NC | DAPL Appliance Repair",
     metaDescription:
-      "Need appliance repair in Weddington, NC? DAPL Appliance Repair helps with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and wine cooler issues.",
+      "For appliance repair in Weddington, NC, request an in-home diagnosis from DAPL. Get help with uneven oven heat, dryer issues or poor cooling.",
     keywords: [
       "appliance repair Weddington NC",
       "Weddington appliance repair",
@@ -1034,7 +1034,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair helps Indian Trail-area homeowners with common kitchen, laundry, refrigerator, freezer, wine cooler, and appliance repair needs.",
     metaTitle: "Appliance Repair in Indian Trail, NC | DAPL Appliance Repair",
     metaDescription:
-      "Looking for appliance repair in Indian Trail, NC? DAPL Appliance Repair helps with refrigerator, washer, dryer, dishwasher, oven, cooktop, and cooling appliance issues.",
+      "Dishwasher leaving water behind? DAPL offers appliance repair in Indian Trail, NC for kitchen and laundry problems. Book a service visit online.",
     keywords: [
       "appliance repair Indian Trail NC",
       "Indian Trail appliance repair",
@@ -1066,7 +1066,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair serves Harrisburg-area homes with practical appliance repair help for kitchen, laundry, cooling, and select commercial refrigeration issues.",
     metaTitle: "Appliance Repair in Harrisburg, NC | DAPL Appliance Repair",
     metaDescription:
-      "Need appliance repair in Harrisburg, NC? DAPL Appliance Repair helps with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and wine cooler problems.",
+      "Schedule appliance repair in Harrisburg, NC for a noisy washer, slow dryer or refrigerator leak. Share your model number to help DAPL prepare.",
     keywords: [
       "appliance repair Harrisburg NC",
       "Harrisburg appliance repair",
@@ -1130,7 +1130,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair helps Indian Land-area homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance repair needs.",
     metaTitle: "Appliance Repair in Indian Land, SC | DAPL Appliance Repair",
     metaDescription:
-      "Looking for appliance repair in Indian Land, SC? DAPL Appliance Repair helps with kitchen, laundry, and cooling appliance issues near Lancaster County and south Charlotte.",
+      "Need appliance repair in Indian Land, SC? Send DAPL your address and appliance details to check scheduling for kitchen or laundry service.",
     keywords: [
       "appliance repair Indian Land SC",
       "Indian Land appliance repair",
@@ -1224,7 +1224,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     heroTitle: "Appliance Repair in Steele Creek, Charlotte, NC",
     heroDescription:
       "DAPL Appliance Repair helps Steele Creek and southwest Charlotte homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance repair needs.",
-    metaTitle: "Appliance Repair in Steele Creek, Charlotte, NC | DAPL Appliance Repair",
+    metaTitle: "Appliance Repair in Steele Creek, Charlotte | DAPL",
     metaDescription:
       "Need appliance repair in Steele Creek or southwest Charlotte? DAPL Appliance Repair helps with kitchen, laundry, and cooling appliance issues near ZIP 28278.",
     keywords: [
@@ -1258,7 +1258,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "DAPL Appliance Repair helps Rock Hill-area homeowners with common refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance repair needs.",
     metaTitle: "Appliance Repair in Rock Hill, SC | DAPL Appliance Repair",
     metaDescription:
-      "Need appliance repair in Rock Hill, SC? DAPL Appliance Repair helps with kitchen, laundry, and cooling appliance issues across Rock Hill and nearby York County areas.",
+      "Book appliance repair in Rock Hill, SC for cooling, heating or drainage problems. Call DAPL with your address to check the next available route.",
     keywords: [
       "appliance repair Rock Hill SC",
       "Rock Hill appliance repair",

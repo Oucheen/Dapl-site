@@ -1,3 +1,4 @@
+import { socialMetadata, createCitySchema } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactSection } from "@/components/sections/contact-section";
@@ -15,13 +16,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/booking",
   },
-  openGraph: {
+  ...socialMetadata({
     title: "Book Appliance Repair | DAPL Appliance Repair",
     description:
       "Book appliance repair service with DAPL Appliance Repair in Charlotte, NC and surrounding areas.",
     url: "/booking",
-    type: "website",
-  },
+  }),
 };
 
 const bookingPageSchema = {
@@ -45,12 +45,7 @@ const bookingPageSchema = {
       postalCode: "28227",
       addressCountry: "US",
     },
-    areaServed: serviceAreaPagesDirectory.map((area) => ({
-      "@type": "City",
-      name: area.city,
-      addressRegion: area.state,
-      addressCountry: "US",
-    })),
+    areaServed: serviceAreaPagesDirectory.map((area) => createCitySchema(area.city, area.state)),
   },
 };
 

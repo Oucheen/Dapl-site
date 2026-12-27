@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,13 +13,12 @@ export const metadata: Metadata = {
   title: "Appliance Care & Repair Advice for Charlotte Homeowners",
   description: "Practical appliance care, troubleshooting, and repair guidance for Charlotte, NC homeowners from DAPL Appliance Repair.",
   alternates: { canonical: "/blog" },
-  openGraph: {
+  ...socialMetadata({
     title: "Appliance Care & Repair Advice for Charlotte Homeowners",
     description: "Practical appliance advice from DAPL Appliance Repair.",
     url: "/blog",
-    type: "website",
-    images: [{ url: "/blog/refrigerator-not-cooling.webp", alt: "DAPL Appliance Repair blog" }],
-  },
+    image: { url: "/blog/refrigerator-not-cooling.webp", alt: "DAPL Appliance Repair blog", width: 1600, height: 900 },
+  }),
 };
 
 export default function BlogPage() {

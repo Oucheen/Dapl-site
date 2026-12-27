@@ -1,3 +1,4 @@
+import { socialMetadata, createCitySchema } from "@/lib/public-seo";
 import { CalendarCheck, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -33,12 +34,11 @@ export function buildBrandMetadata(page: BrandPageContent): Metadata {
     alternates: {
       canonical: `/brands/${page.slug}`,
     },
-    openGraph: {
+    ...socialMetadata({
       title: page.metaTitle,
       description: page.metaDescription,
       url: `/brands/${page.slug}`,
-      type: "article",
-    },
+    }),
   };
 }
 
@@ -65,12 +65,7 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
         addressCountry: "US",
       },
     },
-    areaServed: {
-      "@type": "City",
-      name: "Charlotte",
-      addressRegion: "NC",
-      addressCountry: "US",
-    },
+    areaServed: createCitySchema("Charlotte", "NC"),
     brand: {
       "@type": "Brand",
       name: page.name,

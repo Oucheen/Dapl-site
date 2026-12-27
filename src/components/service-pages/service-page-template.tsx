@@ -1,3 +1,4 @@
+import { socialMetadata, createCitySchema } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -119,12 +120,11 @@ export function buildServicePageMetadata(page: ServicePageContent): Metadata {
     alternates: {
       canonical: `/${page.slug}`,
     },
-    openGraph: {
+    ...socialMetadata({
       title: page.metaTitle,
       description: page.metaDescription,
       url: `/${page.slug}`,
-      type: "article",
-    },
+    }),
   };
 }
 
@@ -187,10 +187,7 @@ export function ServicePageTemplate({
       url: "https://www.daplappliance.com",
       areaServed: "Charlotte, NC and surrounding areas",
     },
-    areaServed: {
-      "@type": "City",
-      name: "Charlotte",
-    },
+    areaServed: createCitySchema("Charlotte", "NC"),
     description: page.metaDescription,
     url: `https://www.daplappliance.com/${page.slug}`,
   };

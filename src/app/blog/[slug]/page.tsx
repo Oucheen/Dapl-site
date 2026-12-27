@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,7 +18,21 @@ const formatDate = (date: string) => new Intl.DateTimeFormat("en-US", { month: "
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getBlogPost((await params).slug);
   if (!post) return {};
-  return { title: post.title, description: post.description, alternates: { canonical: `/blog/${post.slug}` }, openGraph: { title: post.title, description: post.description, url: `/blog/${post.slug}`, type: "article", publishedTime: `${post.publishedAt}T12:00:00.000Z`, modifiedTime: `${post.updatedAt ?? post.publishedAt}T12:00:00.000Z`, authors: ["DAPL Appliance Repair"], images: [{ url: post.image, alt: post.imageAlt }] } };
+  return {
+    title: post.title,
+    description: post.description,
+    alternates: { canonical: `/blog/${post.slug}` },
+    ...socialMetadata({
+      title: post.title,
+      description: post.description,
+      url: `/blog/${post.slug}`,
+      type: "article",
+      publishedTime: `${post.publishedAt}T12:00:00.000Z`,
+      modifiedTime: `${post.updatedAt ?? post.publishedAt}T12:00:00.000Z`,
+      authors: ["DAPL Appliance Repair"],
+      image: { url: post.image, alt: post.imageAlt, width: 1600, height: 900 },
+    }),
+  };
 }
 
 export default async function BlogPostPage({ params }: Props) {

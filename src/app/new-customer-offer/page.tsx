@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,15 +13,13 @@ export const metadata: Metadata = {
   description:
     "First-time residential customers save $15 on a completed appliance repair with code NEW15. Request service from DAPL Appliance Repair online.",
   alternates: { canonical: "/new-customer-offer" },
-  openGraph: {
+  ...socialMetadata({
     title: "$15 Off Your First Repair | DAPL Appliance Repair",
     description:
       "New residential customers: use NEW15 for $15 off your first completed repair. See offer terms and request an appointment.",
     url: "/new-customer-offer",
-    type: "website",
-    locale: "en_US",
-    images: [{ url: "/logo.jpg", alt: "DAPL Appliance Repair logo" }],
-  },
+    image: { url: "/logo.jpg", alt: "DAPL Appliance Repair logo", width: 1280, height: 853 },
+  }),
 };
 
 export default function NewCustomerOfferPage() {
