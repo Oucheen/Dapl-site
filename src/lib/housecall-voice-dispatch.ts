@@ -177,7 +177,7 @@ export function assignedCallTechnicians(fields: Fields) {
 
 export type TravelEstimate =
   | { unavailable: string }
-  | { from: string; departure: string; arrival: string; minutes: number; timing: "by-start" | "within-window" | "after-window" };
+  | { from: string; polyline?: string; departure: string; arrival: string; minutes: number; timing: "by-start" | "within-window" | "after-window" };
 
 export type TechnicianTravel = { employeeId: string; technician: string; estimate: TravelEstimate };
 
@@ -286,7 +286,7 @@ export async function estimateVisitTravel(fields: Fields, times: ReturnType<type
     const departure = new Date(previous.end).toISOString();
     const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": "routes.duration" },
+      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": "routes.duration,routes.polyline.encodedPolyline" },
       body: JSON.stringify({
         origin: { address: previous.address }, destination: { address: destination },
         travelMode: "DRIVE", routingPreference: "TRAFFIC_AWARE",
@@ -296,13 +296,14 @@ export async function estimateVisitTravel(fields: Fields, times: ReturnType<type
       signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok) throw new Error("The routing service rejected the request.");
-    const { routes } = await response.json() as { routes?: { duration?: string }[] };
+    const { routes } = await response.json() as { routes?: { duration?: string; polyline?: { encodedPolyline?: string } }[] };
     const duration = /^(\d+(?:\.\d+)?)s$/.exec(routes?.[0]?.duration ?? "");
     if (!duration) return { unavailable: "Google Maps could not find a driving route between the addresses." };
     const driveMinutes = Math.ceil(Number(duration[1]) / 60);
     const arrival = previous.end + driveMinutes * 60_000;
     return {
-      from: previous.label, departure, arrival: new Date(arrival).toISOString(), minutes: driveMinutes,
+      from: previous.label, polyline: routes?.[0]?.polyline?.encodedPolyline,
+      departure, arrival: new Date(arrival).toISOString(), minutes: driveMinutes,
       timing: arrival <= visitStart ? "by-start" : arrival <= Date.parse(times.endIso) ? "within-window" : "after-window",
     };
   } catch {

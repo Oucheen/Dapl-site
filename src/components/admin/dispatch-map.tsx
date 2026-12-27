@@ -1,9 +1,10 @@
 "use client";
 
-import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { CheckPrice } from "./dispatch-prices";
+import Link from "next/link";
 
-type DispatchMapJob = {
+export type DispatchMapJob = {
   id: string;
   name: string;
   address: string;
@@ -18,6 +19,8 @@ type DispatchMapJob = {
 
 type GoogleMapApi = {
   maps: {
+    importLibrary: (name: "geometry") => Promise<{ encoding: { decodePath(value: string): GoogleLatLng[] } }>;
+    Polyline: new (options: Record<string, unknown>) => GooglePolygon;
     Map: new (element: HTMLElement, options: Record<string, unknown>) => GoogleMapInstance;
     Marker: new (options: Record<string, unknown>) => GoogleMarker;
     InfoWindow: new (options?: Record<string, unknown>) => GoogleInfoWindow;
@@ -74,6 +77,97 @@ declare global {
 
 const DEFAULT_MAX_MARKERS = 2;
 const DEFAULT_MAP_CENTER = { lat: 35.2271, lng: -80.8431 };
+const StopLocations = createContext<ReadonlyMap<string, unknown>>(new Map());
+
+export function DraftMap({ address, apiKey, jobs, route }: {
+  address: string; apiKey?: string; jobs: DispatchMapJob[]; route?: string;
+}) {
+  const locations = useContext(StopLocations);
+  const container = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<GoogleMapInstance>();
+  const [error, setError] = useState("");
+  const [pin, setPin] = useState<{ address: string; point?: unknown }>();
+  const point = pin?.address === address ? pin.point : undefined;
+
+  useEffect(() => {
+    if (!apiKey) return;
+    let active = true;
+    loadGoogleMaps(apiKey).then(() => {
+      if (!active || !container.current || !window.google) return;
+      setMap(new window.google.maps.Map(container.current, {
+        center: DEFAULT_MAP_CENTER, zoom: 10, mapTypeControl: false, streetViewControl: false,
+        fullscreenControl: false, gestureHandling: "greedy",
+      }));
+    }).catch(() => { if (active) setError("Map unavailable"); });
+    return () => { active = false; };
+  }, [apiKey]);
+
+  useEffect(() => {
+    if (!map || !address) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      const maps = window.google?.maps;
+      if (!maps) return;
+      new maps.Geocoder().geocode({ address }, (results, status) => {
+        if (active) setPin({ address, point: status === "OK" ? results?.[0]?.geometry.location : undefined });
+      });
+    }, 500);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [address, map]);
+
+  useEffect(() => {
+    const maps = window.google?.maps;
+    if (!map || !maps) return;
+    const bounds = new maps.LatLngBounds();
+    const markers: GoogleMarker[] = [];
+    const info = new maps.InfoWindow();
+    let line: GooglePolygon | undefined;
+    let active = true;
+    for (const job of jobs) {
+      const position = locations.get(job.address);
+      if (!position) continue;
+      const title = [job.time, job.technician, job.address].filter(Boolean).join(" · ");
+      const marker = new maps.Marker({ map, position, title, icon: job.markerIcon });
+      marker.addListener("click", () => {
+        info.setContent(escapeSvgText(title));
+        info.open({ map, anchor: marker });
+      });
+      markers.push(marker);
+      if (!route) bounds.extend(position);
+    }
+    if (point) {
+      bounds.extend(point);
+      markers.push(new maps.Marker({ map, position: point, title: address, zIndex: 10000,
+        label: { text: "N", color: "white", fontWeight: "bold" } }));
+    }
+    if (route) {
+      maps.importLibrary("geometry").then(({ encoding }) => {
+        if (!active) return;
+        const path = encoding.decodePath(route);
+        line = new maps.Polyline({ map, path, strokeColor: "#155eef", strokeWeight: 5 });
+        path.forEach((p) => bounds.extend(p));
+        map.fitBounds(bounds, 50);
+      }).catch(() => { if (active) setError("Route preview unavailable"); });
+    } else if (markers.length) {
+      map.fitBounds(bounds, 50);
+      if (markers.length === 1) map.setZoom(15);
+    }
+    return () => {
+      active = false;
+      line?.setMap(null);
+      markers.forEach((marker) => marker.setMap(null));
+    };
+  }, [map, jobs, locations, address, point, route]);
+
+  return <>
+    <div className="px-4 py-3 text-sm">
+      <strong className="text-red-700">New job · N</strong>
+      <p role="status">{!apiKey ? "Map unavailable" : error || (!address ? "Enter the service address" :
+        point ? address : pin?.address === address ? "Address not located" : "Locating address…")}</p>
+    </div>
+    <div ref={container} aria-label="New job and Dispatch stops" className="min-h-48 flex-1 bg-slate-100" />
+  </>;
+}
 const ZIP_HIGHLIGHT_DURATION = 5000;
 
 function getBoundaryPaths(boundary: ZipBoundaryResponse) {
@@ -204,6 +298,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
 }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<GoogleMapInstance | null>(null);
+  const [locations, setLocations] = useState(() => new Map<string, unknown>());
   const geocoderRef = useRef<GoogleGeocoder | null>(null);
   const baseBoundsRef = useRef<GoogleBounds | null>(null);
   const baseCenterRef = useRef<{ lat: number; lng: number } | null>(null);
@@ -267,11 +362,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
   useEffect(() => {
     const query = cityQuery.trim();
 
-    if (query.length < 2) {
-      setCitySuggestions([]);
-      setCitySuggestionsOpen(false);
-      return;
-    }
+    if (query.length < 2) return;
 
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
@@ -336,6 +427,8 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
             }
 
             if (status === "OK" && results?.[0]) {
+              const position = results[0].geometry.location;
+              if (toolbarAction) setLocations((current) => new Map(current).set(job.address, position));
               const marker = new googleMaps.Marker({
                 map,
                 position: results[0].geometry.location,
@@ -393,7 +486,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
       baseBoundsRef.current = null;
       baseCenterRef.current = null;
     };
-  }, [apiKey, visibleJobs]);
+  }, [apiKey, visibleJobs, toolbarAction]);
 
   function clearZoneHighlight() {
     if (zipResetTimerRef.current !== null) {
@@ -630,9 +723,9 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {toolbarAction}
+          <StopLocations.Provider value={locations}>{toolbarAction}</StopLocations.Provider>
           <CheckPrice />
-          <a href="/admin/service-zip-codes" className="rounded-full border border-primary/15 bg-white px-3 py-2 text-xs font-black text-primary transition hover:bg-primary/5">Manage ZIP codes</a>
+          <Link href="/admin/service-zip-codes" prefetch={false} className="rounded-full border border-primary/15 bg-white px-3 py-2 text-xs font-black text-primary transition hover:bg-primary/5">Manage ZIP codes</Link>
           <form onSubmit={handleZipSubmit} className="flex items-center gap-2">
             <label htmlFor="dispatch-zip-check" className="sr-only">Check ZIP code</label>
             <input
@@ -653,6 +746,10 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
                 value={cityQuery}
                 onChange={(event) => {
                   setCityQuery(event.target.value.slice(0, 100));
+                  if (event.target.value.trim().length < 2) {
+                    setCitySuggestions([]);
+                    setCitySuggestionsOpen(false);
+                  }
                   setCityState("idle");
                   setCityMessage("");
                 }}

@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AddressMapPreview } from "@/components/admin/dispatch-map";
+import { AddressMapPreview, DraftMap, type DispatchMapJob } from "@/components/admin/dispatch-map";
 import DispatchAddressInput from "./dispatch-address-input";
 import { technicianNotes } from "@/lib/dispatch-technician-notes";
 import type { CallService, Draft, Fields } from "@/lib/housecall-voice";
@@ -97,8 +97,11 @@ const statuses: Record<Draft["status"], string> = {
   sending: "Awaiting HCP verification", created: "Job created",
 };
 
-export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false, compact = false, mapsApiKey }: {
+const noStops: DispatchMapJob[] = [];
+
+export default function VoiceReview({ initialDraftId, showTravel = false, prepareDraft = false, compact = false, mapsApiKey, mapView }: {
   initialDraftId?: string; showTravel?: boolean; prepareDraft?: boolean; compact?: boolean; mapsApiKey?: string;
+  mapView?: { jobs: DispatchMapJob[]; dispatchDate: string };
 }) {
   const [rows, setRows] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>();
@@ -110,6 +113,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [travel, setTravel] = useState<TechnicianTravel[]>();
+  const [routeId, setRouteId] = useState("");
   const [showAddressMap, setShowAddressMap] = useState(false);
   const [foundOnMaps, setFoundOnMaps] = useState(false);
   const [editingAddress, setEditingAddress] = useState(false);
@@ -402,6 +406,11 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           {draft.transcript && <details key={draft.id} className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
   </>;
   const split = compact && prepareDraft && isReview;
+  const panel = split && mapView;
+  const sameDay = panel && (!fields.date || fields.date === panel.dispatchDate);
+  const routes = (travel ?? []).flatMap(({ employeeId, technician, estimate }) =>
+    "polyline" in estimate && estimate.polyline ? [{ employeeId, technician, path: estimate.polyline }] : []);
+  const route = routes.find((item) => item.employeeId === routeId) ?? routes[0];
   function focusField(target: string) {
     if (target === "address") setEditingAddress(true);
     const element = document.getElementById("call-" + target);
@@ -528,7 +537,38 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       </div>
 
       {draft && !processingRecording && (
-        <section data-new-job={split ? "" : undefined} data-call-draft="" className="space-y-4 rounded-xl border border-border bg-white p-4">
+        <section data-new-job={split ? "" : undefined} data-map-view={panel ? "" : undefined} data-call-draft=""
+          className={panel ? "grid h-[calc(96dvh-6rem)] grid-rows-1 gap-4 lg:grid-cols-[45%_minmax(0,1fr)]" : ""}>
+          {panel && <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-white">
+            <DraftMap apiKey={mapsApiKey} address={completeAddress ? mapAddress ?? "" : ""}
+              jobs={sameDay ? panel.jobs : noStops} route={route?.path} />
+            <div className="max-h-[32dvh] space-y-2 overflow-auto p-3 text-sm">
+              <p className="text-xs text-muted">{sameDay
+                ? "Dispatch stops · " + panel.dispatchDate
+                : "Other stops hidden · Dispatch is showing " + panel.dispatchDate}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong>Drive &amp; arrival</strong>
+                <button className={buttonClass} disabled={!!busy || !fields.employeeId || !fields.date || !fields.start || !fields.end || !completeAddress}
+                  onClick={() => act("check", "Estimating travel…")}>Estimate drive time</button>
+              </div>
+              {!travel?.length && <p className="text-muted">Select a technician and visit window to estimate travel from the previous job.</p>}
+              {travel?.map(({ employeeId, technician, estimate }) => (
+                <button key={employeeId} type="button" disabled={!("polyline" in estimate && estimate.polyline)}
+                  aria-pressed={route?.employeeId === employeeId} onClick={() => setRouteId(employeeId)}
+                  className="block w-full rounded-lg border border-border p-2 text-left aria-pressed:border-blue-600 aria-pressed:bg-blue-50">
+                  <strong>{technician}</strong> · {"unavailable" in estimate ? estimate.unavailable : <>
+                    {estimate.minutes} min · ETA {travelTime.format(new Date(estimate.arrival))} ET
+                    <span className={estimate.timing === "by-start" ? "block text-green-800" : "block text-amber-900"}>
+                      {estimate.timing === "by-start" ? "By start time" : estimate.timing === "within-window" ? "Within visit window" : "After visit window"}
+                    </span>
+                    <span className="block text-xs text-muted">From {estimate.from} · {travelTime.format(new Date(estimate.departure))} ET</span>
+                  </>}
+                </button>
+              ))}
+            </div>
+          </aside>}
+          <div className={"space-y-4 rounded-xl border border-border bg-white p-4 " +
+            (panel ? "hidden min-h-0 overflow-y-auto overscroll-contain lg:block" : "")}>
           {!split && <>
           <h2 className="break-all text-lg font-bold text-primary">{draft.recording_name}</h2>
           <p className="text-sm">{statuses[draft.status]}{draft.job_id && " · " + draft.job_id}</p>
@@ -558,7 +598,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </div>
           </details> : recordingControls}
           {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", recordingStages.transcribe)}>Transcribe recording</button>}
-          <div className={split ? "grid gap-5 lg:grid-cols-2 lg:gap-8" : "space-y-4"}>
+          <div className={split && !panel ? "grid gap-5 lg:grid-cols-2 lg:gap-8" : "space-y-4"}>
           <div className="min-w-0 space-y-3">
           {split && <h3 className="font-black text-primary">Customer</h3>}
           {draft.status !== "uploaded" && (
@@ -667,11 +707,11 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </fieldset>
           )}
           {split && <>
-            {mapAddress && <button type="button" className={buttonClass} aria-expanded={showAddressMap}
+            {!panel && mapAddress && <button type="button" className={buttonClass} aria-expanded={showAddressMap}
               aria-controls={showAddressMap ? "call-address-map" : undefined} onClick={() => setShowAddressMap((open) => !open)}>
               {showAddressMap ? "Hide address map" : "View address on map"}
             </button>}
-          {isReview && showAddressMap && mapAddress && <AddressMapPreview key={mapAddress} address={mapAddress} apiKey={mapsApiKey} />}
+          {!panel && isReview && showAddressMap && mapAddress && <AddressMapPreview key={mapAddress} address={mapAddress} apiKey={mapsApiKey} />}
 
             <fieldset disabled={!!busy} className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
               <h3 className="font-black text-primary sm:col-span-2">Equipment &amp; repair</h3>
@@ -683,7 +723,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
             </fieldset>
           </>}
           </div>
-          <div className={split ? "min-w-0 space-y-3 lg:border-l lg:border-border lg:pl-6" : "min-w-0 space-y-4"}>
+          <div className={split && !panel ? "min-w-0 space-y-3 lg:border-l lg:border-border lg:pl-6" : "min-w-0 space-y-4"}>
           {split && <fieldset disabled={!!busy} className="grid grid-cols-2 gap-3">
             <h3 className="col-span-2 font-black text-primary">Appointment</h3>
             <div className="col-span-2 flex flex-wrap items-end gap-2">
@@ -750,11 +790,11 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
                 </label>
               )}
           </fieldset>
-          {split && <>
+          {split && !panel && <>
             {showTravel && <button className={buttonClass} disabled={!!busy}
               onClick={() => act("check", "Estimating travel…")}>Estimate drive time</button>}
           </>}
-          {travel?.map(({ employeeId, technician, estimate }) => (
+          {!panel && travel?.map(({ employeeId, technician, estimate }) => (
             <div key={employeeId} role="status" className="space-y-1 rounded-lg border border-border bg-slate-50 p-3 text-sm">
               <p className="font-bold">{technician} · Drive and arrival estimate</p>
               {"unavailable" in estimate ? <p>{estimate.unavailable}</p> : (
@@ -912,6 +952,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               Approve and create job
             </button>
           </div>}
+          </div>
         </section>
       )}
       {prepareDraft && (
