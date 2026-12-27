@@ -10,7 +10,7 @@ import { HousecallProActions } from "@/components/ui/housecall-pro-actions";
 import { serviceAreaPagesDirectory } from "@/content/service-areas";
 
 export const metadata: Metadata = {
-  title: "Book Appliance Repair in Charlotte, NC | DAPL Appliance Repair",
+  title: "Book Appliance Repair in Charlotte, NC | DAPL",
   description:
     "Book appliance repair service with DAPL Appliance Repair in Charlotte, NC. Request help for refrigerators, washers, dryers, dishwashers, ovens, and more.",
   alternates: {

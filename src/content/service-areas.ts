@@ -103,7 +103,7 @@ function regionalPage(city: keyof typeof profiles): ServiceAreaPageContent {
     city, state: "NC", countyOrArea: area, heroTitle,
     slug: "appliance-repair-" + city.toLowerCase().replaceAll(" ", "-") + "-nc",
     heroDescription: description,
-    metaTitle: heroTitle + " | DAPL Appliance Repair",
+    metaTitle: heroTitle + (city === "Pleasant Garden" || city === "Wesley Chapel" ? " | DAPL" : " | DAPL Appliance Repair"),
     metaDescription: description,
     keywords: ["appliance repair", "refrigerator repair", "washer repair", "dryer repair"].map(service => `${service} ${city} NC`),
     introTitle: `Planning your ${city} service visit`,
@@ -288,7 +288,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     heroTitle: "Appliance Repair in Winston-Salem, NC",
     heroDescription:
       "DAPL Appliance Repair helps Winston-Salem homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration problems.",
-    metaTitle: "Appliance Repair in Winston-Salem, NC | DAPL Appliance Repair",
+    metaTitle: "Appliance Repair in Winston-Salem, NC | DAPL",
     metaDescription:
       "Schedule appliance repair in Winston-Salem, NC. DAPL checks kitchen and laundry appliances at home and explains your options before starting repairs.",
     keywords: [

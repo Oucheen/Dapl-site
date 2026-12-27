@@ -43,7 +43,7 @@ const createAdditionalBrandPage = (
   logo,
   metaTitle: name === "Fisher & Paykel" || name === "True Residential"
     ? `${name} Repair in Charlotte, NC | DAPL`
-    : `${name} Appliance Repair in Charlotte, NC | DAPL Appliance Repair`,
+    : `${name} Appliance Repair in Charlotte, NC | DAPL`,
   metaDescription,
   keywords: [
     `${name} appliance repair Charlotte NC`,
@@ -214,7 +214,7 @@ export const brandPages: BrandPageContent[] = [
     slug: "whirlpool-appliance-repair-charlotte-nc",
     name: "Whirlpool",
     logo: "/brands-normalized/whirlpool.png",
-    metaTitle: "Whirlpool Appliance Repair in Charlotte, NC | DAPL Appliance Repair",
+    metaTitle: "Whirlpool Appliance Repair in Charlotte, NC | DAPL",
     metaDescription:
       "Book Whirlpool appliance repair in Charlotte, NC for washers that stop mid-cycle or dryers that run cold. Schedule an in-home visit with DAPL.",
     keywords: [
@@ -350,7 +350,7 @@ export const brandPages: BrandPageContent[] = [
     slug: "samsung-appliance-repair-charlotte-nc",
     name: "Samsung",
     logo: "/brands-normalized/samsung.png",
-    metaTitle: "Samsung Appliance Repair in Charlotte, NC | DAPL Appliance Repair",
+    metaTitle: "Samsung Appliance Repair in Charlotte, NC | DAPL",
     metaDescription:
       "Get help with refrigerator leaks or washers that will not spin. Call DAPL today to schedule Samsung appliance repair in Charlotte, NC.",
     keywords: [
@@ -486,7 +486,7 @@ export const brandPages: BrandPageContent[] = [
     slug: "kitchenaid-appliance-repair-charlotte-nc",
     name: "KitchenAid",
     logo: "/brands-normalized/kitchen-aid.png",
-    metaTitle: "KitchenAid Appliance Repair in Charlotte, NC | DAPL Appliance Repair",
+    metaTitle: "KitchenAid Appliance Repair in Charlotte, NC | DAPL",
     metaDescription:
       "Book KitchenAid appliance repair in Charlotte, NC for dishwasher leaks or ovens that take too long to heat. Schedule an in-home visit with DAPL.",
     keywords: [
@@ -554,7 +554,7 @@ export const brandPages: BrandPageContent[] = [
     slug: "bosch-appliance-repair-charlotte-nc",
     name: "Bosch",
     logo: "/brands-normalized/bosch-1.png",
-    metaTitle: "Bosch Appliance Repair in Charlotte, NC | DAPL Appliance Repair",
+    metaTitle: "Bosch Appliance Repair in Charlotte, NC | DAPL",
     metaDescription:
       "Need Bosch appliance repair in Charlotte, NC? DAPL can help with standing water or poor cleaning in your dishwasher. Request service online.",
     keywords: [
@@ -622,7 +622,7 @@ export const brandPages: BrandPageContent[] = [
     slug: "frigidaire-appliance-repair-charlotte-nc",
     name: "Frigidaire",
     logo: "/brands-normalized/frigidaire.png",
-    metaTitle: "Frigidaire Appliance Repair in Charlotte, NC | DAPL Appliance Repair",
+    metaTitle: "Frigidaire Appliance Repair in Charlotte, NC | DAPL",
     metaDescription:
       "Get help with freezer frost or a refrigerator that runs constantly. Call DAPL to schedule Frigidaire appliance repair in Charlotte, NC.",
     keywords: [
@@ -690,7 +690,7 @@ export const brandPages: BrandPageContent[] = [
     slug: "maytag-appliance-repair-charlotte-nc",
     name: "Maytag",
     logo: "/brands-normalized/maytag-3.png",
-    metaTitle: "Maytag Appliance Repair in Charlotte, NC | DAPL Appliance Repair",
+    metaTitle: "Maytag Appliance Repair in Charlotte, NC | DAPL",
     metaDescription:
       "For Maytag appliance repair in Charlotte, NC, contact DAPL about washers that shake or dryers that leave clothes damp. Book a visit online.",
     keywords: [
