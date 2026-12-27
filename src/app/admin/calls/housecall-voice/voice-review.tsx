@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AddressMapPreview } from "@/components/admin/dispatch-map";
 import DispatchAddressInput from "./dispatch-address-input";
@@ -9,6 +10,11 @@ import type { CallAddressValidation } from "@/lib/housecall-address-validation";
 import type { PricebookEntry } from "@/lib/pricebook";
 
 const endpoint = "/api/admin/housecall-voice";
+const recordingStages = {
+  upload: "Uploading recording…",
+  transcribe: "Transcribing recording…",
+  prepare: "Preparing the draft…",
+};
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm";
 const buttonClass = "rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-primary disabled:opacity-50";
 const primaryClass = "rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
@@ -88,6 +94,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [draft, setDraft] = useState<Draft>();
   const [fields, setFields] = useState<Partial<Fields>>({});
   const [busy, setBusy] = useState("");
+  const processingRecording = Object.values(recordingStages).includes(busy);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [travel, setTravel] = useState<TechnicianTravel[]>();
@@ -252,6 +259,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   }
 
   async function prepareRecordingDraft(processed: Draft) {
+    setBusy(recordingStages.prepare);
     try {
       const prepared = await request({
         action: "prepare", id: processed.id, revision: processed.revision, includeTravel: showTravel,
@@ -273,7 +281,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     const input = new FormData(uploadForm);
     const file = input.get("recording");
     if (!(file instanceof File) || !file.size) return;
-    await run(prepareDraft ? "Uploading, transcribing and preparing the draft…" : "Uploading and transcribing…", async () => {
+    await run(recordingStages.upload, async () => {
       if (file.size > 24_000_000) throw new Error("Choose a recording up to 24 MB.");
       const fingerprint = prepareDraft
         ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer())),
@@ -303,6 +311,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
       const result = await fetch(setup.uploadUrl, { method: "PUT", body: form, headers: { "x-upsert": "false" } });
       if (!result.ok && !setup.retryUpload) throw new Error("Upload failed. Choose the recording and try again.");
       uploadForm.reset();
+      setBusy(recordingStages.transcribe);
       const processed = (await request({ action: "process", id: setup.draft.id, revision: setup.draft.revision })).draft;
       select(processed);
       if (prepareDraft && processed) await prepareRecordingDraft(processed);
@@ -428,12 +437,20 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
         </form>
       )}
       <div aria-live="polite" className="space-y-2 text-sm">
-        {busy && <p>{busy}</p>}
+        {processingRecording ? (
+          <div className="grid justify-items-center gap-4 rounded-xl border border-border bg-white px-4 py-8 text-center">
+            <div className="relative grid size-20 place-items-center" aria-hidden="true">
+              <div className="absolute inset-0 rounded-full border-2 border-primary/15 border-t-primary motion-safe:animate-spin" />
+              <Image src="/logo.jpg" alt="" width={56} height={56} className="size-14 rounded-full object-cover" />
+            </div>
+            <p className="font-bold text-primary">{busy}</p>
+          </div>
+        ) : busy && <p>{busy}</p>}
         {error && <p className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
         {notice && <p className="rounded-lg bg-green-50 p-3 text-green-800">{notice}</p>}
       </div>
 
-      {draft && (
+      {draft && !processingRecording && (
         <section className="space-y-4 rounded-xl border border-border bg-white p-4">
           <h2 className="text-lg font-bold text-primary">{draft.recording_name}</h2>
           <p className="text-sm">{statuses[draft.status]}{draft.job_id && " · " + draft.job_id}</p>
@@ -457,7 +474,7 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
           </p>}
           {draft.audio_type !== "text/plain" && <audio controls preload="none" src={endpoint + "?audio=" + draft.id} className="w-full max-w-md" />}
           {draft.transcript && <details key={draft.id} className="text-sm"><summary className="cursor-pointer font-bold">Transcript</summary><p className="mt-2 whitespace-pre-wrap">{draft.transcript}</p></details>}
-          {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", "Transcribing…")}>Transcribe recording</button>}
+          {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", recordingStages.transcribe)}>Transcribe recording</button>}
           {draft.status !== "uploaded" && (
             <fieldset disabled={!!busy || draft.status !== "review"} className="grid gap-3 sm:grid-cols-2">
               {editFields.map(({ key, label, type }) => {
