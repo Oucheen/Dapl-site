@@ -18,9 +18,9 @@ Open **Dispatch → Upload call recording** to upload and review a draft in the 
 
 Review the transcript and correct the draft. Select the Housecall Pro employee and verify the technician's DAPL name. Search for the customer by phone or name and select the service address. If needed, select the option to create a new customer or service address on approval.
 
-Enter visit times in Eastern time. Use **Check address** to validate the service address. Dispatch shows a green check for a verified address and asks the dispatcher to choose when Google suggests a correction. Use **View address on map** to inspect the address in Google Maps.
+Enter visit times in Eastern time. Dispatch searches Google Places when a recording draft opens. A green check indicates a Google Maps match or a selected suggestion. Confirm the unit separately. Use the pencil to edit **Street**, choose a suggestion or enter the address manually. **View address on map** opens the map inside the draft.
 
-Enable [Google Address Validation API](https://developers.google.com/maps/documentation/address-validation/cloud-setup) and set the server-side `GOOGLE_MAPS_ADDRESS_VALIDATION_API_KEY` in Vercel Production to enable **Check address**.
+Enable Places API (New) and Maps JavaScript API for the Dispatch browser map key.
 
 In Dispatch, **Estimate drive time** saves the draft and estimates each selected technician's drive from their preceding job on the same date. It uses the previous job's scheduled end and compares the estimated arrival with both ends of the proposed window. To enable routing, enable [Google Maps Routes API](https://developers.google.com/maps/documentation/routes/cloud-setup) in a Google Cloud project with billing and set the server-side `GOOGLE_MAPS_ROUTES_API_KEY` in Vercel Production. Redeploy after adding the variable.
 

@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { getCurrentAdminPermissions } from "@/lib/admin-auth";
-import { validateCallAddress, type CallAddressValidation } from "@/lib/housecall-address-validation";
 import {
   audioTypes, callServiceLineItems, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
   parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
@@ -67,9 +66,6 @@ export async function POST(request: Request) {
 
   try {
     const input = await request.json();
-    if (input.action === "validate-address") {
-      return json({ addressValidation: await validateCallAddress(readFields(input.fields)) });
-    }
     if (input.action === "employees") return json({ employees: await listHcpEmployees() });
     if (input.action === "customers") {
       const search = typeof input.search === "string" ? input.search.trim().slice(0, 150) : "";
@@ -122,10 +118,6 @@ export async function POST(request: Request) {
     if (input.action === "prepare") {
       if (draft.audio_type === "text/plain") throw new Error("Select an uploaded recording.");
       const fields = readFields(draft.fields);
-      const verification = await validateCallAddress(fields).catch((error: unknown): CallAddressValidation => ({
-        status: "review", message: error instanceof Error ? error.message : "Address verification is unavailable.",
-      }));
-      if (verification.status === "verified" && verification.normalized) Object.assign(fields, verification.normalized);
       let travel: TechnicianTravel[] | undefined;
       let customers: HcpCustomer[] | undefined;
       fields.intakeReview = "";
@@ -152,7 +144,6 @@ export async function POST(request: Request) {
       }
       return json({
         draft: await updateDraft(draft, { fields, conflicts: null }),
-        addressValidation: verification,
         travel: travel?.[0]?.estimate, teamTravel: travel, customers,
       });
     }
