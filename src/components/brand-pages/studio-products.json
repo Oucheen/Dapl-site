@@ -1,0 +1,1112 @@
+{
+  "Samsung": {
+    "accent": "#154eae",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "samsung-refrigerator"
+      },
+      {
+        "type": "Washer",
+        "file": "samsung-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "samsung-dryer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "samsung-dishwasher"
+      },
+      {
+        "type": "Oven",
+        "file": "samsung-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "samsung-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "samsung-freezer"
+      }
+    ]
+  },
+  "LG": {
+    "accent": "#a50c49",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "lg-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "lg-dryer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "lg-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "lg-dishwasher"
+      },
+      {
+        "type": "Oven",
+        "file": "lg-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "lg-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "lg-freezer"
+      }
+    ]
+  },
+  "Bosch": {
+    "accent": "#ba1b2a",
+    "products": [
+      {
+        "type": "Dishwasher",
+        "file": "bosch-dishwasher"
+      },
+      {
+        "type": "Oven",
+        "file": "bosch-oven"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "bosch-refrigerator"
+      },
+      {
+        "type": "Cooktop",
+        "file": "bosch-cooktop"
+      },
+      {
+        "type": "Washer",
+        "file": "bosch-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "bosch-dryer"
+      }
+    ]
+  },
+  "Whirlpool": {
+    "accent": "#856019",
+    "products": [
+      {
+        "type": "Dryer",
+        "file": "whirlpool-dryer"
+      },
+      {
+        "type": "Washer",
+        "file": "whirlpool-washer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "whirlpool-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "whirlpool-dishwasher"
+      },
+      {
+        "type": "Oven",
+        "file": "whirlpool-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "whirlpool-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "whirlpool-freezer"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "whirlpool-ice-machine"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "whirlpool-wine-cooler"
+      }
+    ]
+  },
+  "GE": {
+    "accent": "#175d97",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "ge-refrigerator"
+      },
+      {
+        "type": "Washer",
+        "file": "ge-washer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "ge-dishwasher"
+      },
+      {
+        "type": "Dryer",
+        "file": "ge-dryer"
+      },
+      {
+        "type": "Oven",
+        "file": "ge-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "ge-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "ge-freezer"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "ge-wine-cooler"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "ge-ice-machine"
+      }
+    ]
+  },
+  "KitchenAid": {
+    "accent": "#a21829",
+    "products": [
+      {
+        "type": "Dishwasher",
+        "file": "kitchenaid-dishwasher"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "kitchenaid-refrigerator"
+      },
+      {
+        "type": "Oven",
+        "file": "kitchenaid-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "kitchenaid-cooktop"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "kitchenaid-ice-machine"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "kitchenaid-wine-cooler"
+      }
+    ]
+  },
+  "Frigidaire": {
+    "accent": "#235687",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "frigidaire-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "frigidaire-freezer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "frigidaire-dishwasher"
+      },
+      {
+        "type": "Oven",
+        "file": "frigidaire-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "frigidaire-cooktop"
+      },
+      {
+        "type": "Washer",
+        "file": "frigidaire-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "frigidaire-dryer"
+      }
+    ]
+  },
+  "Maytag": {
+    "accent": "#193d66",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "maytag-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "maytag-dryer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "maytag-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "maytag-dishwasher"
+      },
+      {
+        "type": "Oven",
+        "file": "maytag-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "maytag-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "maytag-freezer"
+      }
+    ]
+  },
+  "Kenmore": {
+    "accent": "#254875",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "kenmore-washer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "kenmore-refrigerator"
+      },
+      {
+        "type": "Dryer",
+        "file": "kenmore-dryer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "kenmore-dishwasher"
+      },
+      {
+        "type": "Oven",
+        "file": "kenmore-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "kenmore-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "kenmore-freezer"
+      }
+    ]
+  },
+  "Amana": {
+    "accent": "#314f80",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "amana-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "amana-dryer"
+      },
+      {
+        "type": "Oven",
+        "file": "amana-oven"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "amana-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "amana-dishwasher"
+      },
+      {
+        "type": "Freezer",
+        "file": "amana-freezer"
+      }
+    ]
+  },
+  "Electrolux": {
+    "accent": "#1b3761",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "electrolux-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "electrolux-dryer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "electrolux-dishwasher"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "electrolux-refrigerator"
+      },
+      {
+        "type": "Oven",
+        "file": "electrolux-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "electrolux-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "electrolux-freezer"
+      }
+    ]
+  },
+  "Haier": {
+    "accent": "#1759ab",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "haier-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "haier-freezer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "haier-dishwasher"
+      },
+      {
+        "type": "Oven",
+        "file": "haier-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "haier-cooktop"
+      },
+      {
+        "type": "Washer",
+        "file": "haier-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "haier-dryer"
+      }
+    ]
+  },
+  "Hotpoint": {
+    "accent": "#ba202d",
+    "products": [
+      {
+        "type": "Oven",
+        "file": "hotpoint-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "hotpoint-cooktop"
+      },
+      {
+        "type": "Washer",
+        "file": "hotpoint-washer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "hotpoint-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "hotpoint-dishwasher"
+      },
+      {
+        "type": "Dryer",
+        "file": "hotpoint-dryer"
+      }
+    ]
+  },
+  "Magic Chef": {
+    "accent": "#b01c32",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "magic-chef-refrigerator"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "magic-chef-wine-cooler"
+      },
+      {
+        "type": "Oven",
+        "file": "magic-chef-oven"
+      },
+      {
+        "type": "Washer",
+        "file": "magic-chef-washer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "magic-chef-dishwasher"
+      }
+    ]
+  },
+  "Crosley": {
+    "accent": "#294671",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "crosley-washer"
+      },
+      {
+        "type": "Freezer",
+        "file": "crosley-freezer"
+      },
+      {
+        "type": "Dryer",
+        "file": "crosley-dryer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "crosley-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "crosley-dishwasher"
+      }
+    ]
+  },
+  "Roper": {
+    "accent": "#215f91",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "roper-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "roper-dryer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "roper-refrigerator"
+      }
+    ]
+  },
+  "Admiral": {
+    "accent": "#164880",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "admiral-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "admiral-dryer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "admiral-refrigerator"
+      }
+    ]
+  },
+  "Estate": {
+    "accent": "#315382",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "estate-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "estate-dryer"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "estate-refrigerator"
+      }
+    ]
+  },
+  "Fisher & Paykel": {
+    "accent": "#243847",
+    "products": [
+      {
+        "type": "Dishwasher",
+        "file": "fisher-paykel-dishwasher"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "fisher-paykel-refrigerator"
+      },
+      {
+        "type": "Washer",
+        "file": "fisher-paykel-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "fisher-paykel-dryer"
+      },
+      {
+        "type": "Oven",
+        "file": "fisher-paykel-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "fisher-paykel-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "fisher-paykel-freezer"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "fisher-paykel-wine-cooler"
+      }
+    ]
+  },
+  "Cafe": {
+    "accent": "#905531",
+    "products": [
+      {
+        "type": "Oven",
+        "file": "cafe-oven"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "cafe-dishwasher"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "cafe-refrigerator"
+      },
+      {
+        "type": "Cooktop",
+        "file": "cafe-cooktop"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "cafe-wine-cooler"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "cafe-ice-machine"
+      }
+    ]
+  },
+  "Monogram": {
+    "accent": "#725d35",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "monogram-refrigerator"
+      },
+      {
+        "type": "Oven",
+        "file": "monogram-oven"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "monogram-dishwasher"
+      },
+      {
+        "type": "Cooktop",
+        "file": "monogram-cooktop"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "monogram-wine-cooler"
+      },
+      {
+        "type": "Freezer",
+        "file": "monogram-freezer"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "monogram-ice-machine"
+      }
+    ]
+  },
+  "JennAir": {
+    "accent": "#262930",
+    "products": [
+      {
+        "type": "Oven",
+        "file": "jennair-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "jennair-cooktop"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "jennair-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "jennair-dishwasher"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "jennair-wine-cooler"
+      },
+      {
+        "type": "Freezer",
+        "file": "jennair-freezer"
+      }
+    ]
+  },
+  "Thermador": {
+    "accent": "#14547e",
+    "products": [
+      {
+        "type": "Oven",
+        "file": "thermador-oven"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "thermador-dishwasher"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "thermador-refrigerator"
+      },
+      {
+        "type": "Cooktop",
+        "file": "thermador-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "thermador-freezer"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "thermador-wine-cooler"
+      }
+    ]
+  },
+  "Viking": {
+    "accent": "#892432",
+    "products": [
+      {
+        "type": "Oven",
+        "file": "viking-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "viking-cooktop"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "viking-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "viking-dishwasher"
+      },
+      {
+        "type": "Freezer",
+        "file": "viking-freezer"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "viking-wine-cooler"
+      }
+    ]
+  },
+  "Sub-Zero": {
+    "accent": "#135878",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "sub-zero-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "sub-zero-freezer"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "sub-zero-wine-cooler"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "sub-zero-ice-machine"
+      }
+    ]
+  },
+  "Wolf": {
+    "accent": "#ac1823",
+    "products": [
+      {
+        "type": "Oven",
+        "file": "wolf-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "wolf-cooktop"
+      }
+    ]
+  },
+  "Miele": {
+    "accent": "#972230",
+    "products": [
+      {
+        "type": "Dishwasher",
+        "file": "miele-dishwasher"
+      },
+      {
+        "type": "Washer",
+        "file": "miele-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "miele-dryer"
+      },
+      {
+        "type": "Oven",
+        "file": "miele-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "miele-cooktop"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "miele-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "miele-freezer"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "miele-wine-cooler"
+      }
+    ]
+  },
+  "Dacor": {
+    "accent": "#263e53",
+    "products": [
+      {
+        "type": "Oven",
+        "file": "dacor-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "dacor-cooktop"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "dacor-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "dacor-dishwasher"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "dacor-wine-cooler"
+      }
+    ]
+  },
+  "Asko": {
+    "accent": "#273a49",
+    "products": [
+      {
+        "type": "Dishwasher",
+        "file": "asko-dishwasher"
+      },
+      {
+        "type": "Washer",
+        "file": "asko-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "asko-dryer"
+      }
+    ]
+  },
+  "Beko": {
+    "accent": "#00679e",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "beko-refrigerator"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "beko-dishwasher"
+      },
+      {
+        "type": "Washer",
+        "file": "beko-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "beko-dryer"
+      },
+      {
+        "type": "Oven",
+        "file": "beko-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "beko-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "beko-freezer"
+      }
+    ]
+  },
+  "Blomberg": {
+    "accent": "#1b5356",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "blomberg-washer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "blomberg-dishwasher"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "blomberg-refrigerator"
+      },
+      {
+        "type": "Dryer",
+        "file": "blomberg-dryer"
+      },
+      {
+        "type": "Oven",
+        "file": "blomberg-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "blomberg-cooktop"
+      },
+      {
+        "type": "Freezer",
+        "file": "blomberg-freezer"
+      }
+    ]
+  },
+  "Speed Queen": {
+    "accent": "#aa172c",
+    "products": [
+      {
+        "type": "Washer",
+        "file": "speed-queen-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "speed-queen-dryer"
+      }
+    ]
+  },
+  "Insignia": {
+    "accent": "#164b89",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "insignia-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "insignia-freezer"
+      },
+      {
+        "type": "Washer",
+        "file": "insignia-washer"
+      },
+      {
+        "type": "Dryer",
+        "file": "insignia-dryer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "insignia-dishwasher"
+      }
+    ]
+  },
+  "Hisense": {
+    "accent": "#006961",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "hisense-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "hisense-freezer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "hisense-dishwasher"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "hisense-wine-cooler"
+      }
+    ]
+  },
+  "Avanti": {
+    "accent": "#265682",
+    "products": [
+      {
+        "type": "Wine Cooler",
+        "file": "avanti-wine-cooler"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "avanti-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "avanti-freezer"
+      },
+      {
+        "type": "Washer",
+        "file": "avanti-washer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "avanti-dishwasher"
+      }
+    ]
+  },
+  "Danby": {
+    "accent": "#175884",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "danby-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "danby-freezer"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "danby-wine-cooler"
+      },
+      {
+        "type": "Washer",
+        "file": "danby-washer"
+      },
+      {
+        "type": "Dishwasher",
+        "file": "danby-dishwasher"
+      }
+    ]
+  },
+  "Summit": {
+    "accent": "#1b405c",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "summit-refrigerator"
+      },
+      {
+        "type": "Freezer",
+        "file": "summit-freezer"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "summit-wine-cooler"
+      },
+      {
+        "type": "Oven",
+        "file": "summit-oven"
+      },
+      {
+        "type": "Cooktop",
+        "file": "summit-cooktop"
+      }
+    ]
+  },
+  "U-Line": {
+    "accent": "#2d445c",
+    "products": [
+      {
+        "type": "Wine Cooler",
+        "file": "u-line-wine-cooler"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "u-line-refrigerator"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "u-line-ice-machine"
+      },
+      {
+        "type": "Freezer",
+        "file": "u-line-freezer"
+      }
+    ]
+  },
+  "True Residential": {
+    "accent": "#2b4b53",
+    "products": [
+      {
+        "type": "Refrigerator",
+        "file": "true-residential-refrigerator"
+      },
+      {
+        "type": "Wine Cooler",
+        "file": "true-residential-wine-cooler"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "true-residential-ice-machine"
+      },
+      {
+        "type": "Freezer",
+        "file": "true-residential-freezer"
+      }
+    ]
+  },
+  "Scotsman": {
+    "accent": "#1a608f",
+    "products": [
+      {
+        "type": "Ice Machine",
+        "file": "scotsman-ice-machine"
+      }
+    ]
+  },
+  "Hoshizaki": {
+    "accent": "#135380",
+    "products": [
+      {
+        "type": "Ice Machine",
+        "file": "hoshizaki-ice-machine"
+      }
+    ]
+  },
+  "Perlick": {
+    "accent": "#644933",
+    "products": [
+      {
+        "type": "Wine Cooler",
+        "file": "perlick-wine-cooler"
+      },
+      {
+        "type": "Refrigerator",
+        "file": "perlick-refrigerator"
+      },
+      {
+        "type": "Ice Machine",
+        "file": "perlick-ice-machine"
+      },
+      {
+        "type": "Freezer",
+        "file": "perlick-freezer"
+      }
+    ]
+  }
+}

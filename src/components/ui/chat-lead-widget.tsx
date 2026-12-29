@@ -525,7 +525,7 @@ export function ChatLeadWidget() {
   const showTextInput = ["issue", "name", "phone", "email", "address", "date"].includes(step);
 
   return (
-    <div className={`pointer-events-none fixed bottom-[14rem] right-3 flex w-[calc(100vw-1.5rem)] max-w-[22rem] flex-col items-end sm:bottom-40 sm:right-5 sm:z-[1400] sm:w-[calc(100vw-2rem)] ${
+    <div data-widget-collapsed={!isOpen || undefined} className={`pointer-events-none fixed bottom-[14rem] right-3 flex w-[calc(100vw-1.5rem)] max-w-[22rem] flex-col items-end sm:bottom-40 sm:right-5 sm:z-[1400] sm:w-[calc(100vw-2rem)] ${
       isOpen ? "z-[1420]" : "z-[1400]"
     }`}>
       {isOpen ? (

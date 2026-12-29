@@ -129,7 +129,7 @@ const additionalBrandPages: BrandPageContent[] = [
   createAdditionalBrandPage("Roper", "roper", "/brands-normalized/roper.png",
     "For Roper appliance repair in Charlotte, NC, contact DAPL about washers that will not spin or dryers that overheat. Book a visit online.",
   ),
-  createAdditionalBrandPage("Admiral", "admiral", "/brands-normalized/admiral.png",
+  createAdditionalBrandPage("Admiral", "admiral", "/brands-normalized/admiral-wordmark.svg",
     "Book Admiral appliance repair in Charlotte, NC for noisy dryers or washers that leave water behind. Schedule an in-home visit with DAPL.",
   ),
   createAdditionalBrandPage("Estate", "estate", "/brands-normalized/estate.png",

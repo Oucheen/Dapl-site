@@ -1,16 +1,15 @@
 import { socialMetadata, createCitySchema } from "@/lib/public-seo";
-import { CalendarCheck, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import catalog from "./studio-products.json";
+import { BrandStudio } from "./brand-studio";
 import Link from "next/link";
 import { ContactSection } from "@/components/sections/contact-section";
 import { Footer } from "@/components/sections/footer";
 import { Header } from "@/components/sections/header";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { FadeUp } from "@/components/ui/fade-up";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 import {
   brandPagesDirectory,
   brandServiceCategories,
@@ -43,6 +42,10 @@ export function buildBrandMetadata(page: BrandPageContent): Metadata {
 }
 
 export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
+  const studio = catalog[page.name as keyof typeof catalog];
+  const services = studio.products.map(({ type }) =>
+    brandServiceCategories.find(service => service.applianceName === type)!
+  );
   const brandUrl = `https://www.daplappliance.com/brands/${page.slug}`;
   const relatedBrands = brandPagesDirectory.filter((brand) => brand.slug !== page.slug);
 
@@ -118,92 +121,7 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
           ]}
         />
 
-        <section className="relative overflow-hidden bg-surface py-16 sm:py-20 lg:py-24">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(15,42,86,0.11),_transparent_35%),radial-gradient(circle_at_bottom_left,_rgba(207,36,49,0.08),_transparent_30%)]" />
-          <div className="container-shell relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-            <FadeUp>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary/80">
-                Brand Repair
-              </p>
-              <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-                {page.heroTitle}
-              </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-                {page.heroDescription}
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                {page.serviceNotes.map((note) => (
-                  <div
-                    key={note}
-                    className="inline-flex items-center rounded-full border border-primary/10 bg-white px-4 py-2 text-sm font-medium text-foreground shadow-sm"
-                  >
-                    <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-accent" />
-                    {note}
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-9 grid max-w-2xl gap-2 sm:flex sm:flex-wrap sm:[&>*]:grow">
-                <TrackedAnchor
-                  href="#contact"
-                  gtmEvent={{
-                    event: "schedule_click",
-                    location: page.slug,
-                    brand: page.name,
-                  }}
-                  aria-label={`Schedule ${page.name} repair`}
-                  className="depth-btn depth-schedule"
-                >
-                  <CalendarCheck size={18} aria-hidden="true" />
-                  Schedule repair
-                </TrackedAnchor>
-                <BookOnlineButton
-                  location={page.slug}
-                  gtmEvent={{ brand: page.name }}
-                  className="depth-btn depth-book"
-                />
-                <TrackedAnchor
-                  href="tel:+19803936588"
-                  gtmEvent={{
-                    event: "phone_click",
-                    location: page.slug,
-                    link_type: "brand_hero",
-                    brand: page.name,
-                  }}
-                  className="depth-btn depth-call"
-                >
-                  <Phone size={18} aria-hidden="true" />
-                  Call +1 (980) 393-6588
-                </TrackedAnchor>
-              </div>
-            </FadeUp>
-
-            <FadeUp delay={0.08}>
-              <div className="rounded-3xl border border-border bg-white p-5 shadow-lg shadow-primary/10">
-                <div className="rounded-2xl bg-[linear-gradient(145deg,rgba(15,42,86,0.06),rgba(207,36,49,0.08))] p-6 sm:p-8">
-                  <div className="grid min-h-44 place-items-center rounded-2xl border border-border bg-white p-7 shadow-sm sm:min-h-52 sm:p-9">
-                    <Image
-                      src={page.logo}
-                      alt={`${page.name} logo`}
-                      width={360}
-                      height={150}
-                      className="max-h-32 w-full object-contain sm:max-h-40"
-                      unoptimized
-                      priority
-                    />
-                  </div>
-                  <h2 className="mt-6 text-3xl font-black tracking-tight text-primary sm:text-4xl">
-                    {page.introTitle}
-                  </h2>
-                  <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
-                    {page.introText}
-                  </p>
-                </div>
-              </div>
-            </FadeUp>
-          </div>
-        </section>
+        <BrandStudio name={page.name} slug={page.slug} {...studio} />
 
         <section className="bg-background py-20">
           <div className="container-shell">
@@ -211,7 +129,7 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
               <SectionHeading
                 eyebrow={`${page.name} Repair Services`}
                 title={`Common ${page.name} problems we help with`}
-                description={`These are the kinds of ${page.name} appliance issues Charlotte homeowners often need help sorting out before the problem gets worse.`}
+                description={page.heroDescription}
               />
             </FadeUp>
 
@@ -226,6 +144,13 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
               ))}
             </div>
           </div>
+            <div className="container-shell mt-10 text-center">
+              <h3 className="text-xl font-bold text-primary">{page.introTitle}</h3>
+              <p className="mx-auto mt-3 max-w-3xl text-muted">{page.introText}</p>
+              <ul className="mt-5 flex flex-wrap justify-center gap-3">
+                {page.serviceNotes.map(note => <li className="rounded-2xl border border-border bg-white px-4 py-2 text-sm" key={note}>{note}</li>)}
+              </ul>
+            </div>
         </section>
 
         <section className="bg-[#f2f5f9] py-20">
@@ -234,12 +159,12 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
               <SectionHeading
                 eyebrow="Appliance Categories"
                 title={`${page.name} appliance categories we can review`}
-                description={`Browse the main appliance repair categories that commonly overlap with ${page.name} repair requests.`}
+                description={`Choose a service for ${page.name} repair details, common symptoms, and scheduling.`}
               />
             </FadeUp>
 
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {brandServiceCategories.map((service, index) => (
+              {services.map((service, index) => (
                 <FadeUp key={service.slug} delay={index * 0.03}>
                   <Link
                     href={`/${service.slug}`}
@@ -323,9 +248,10 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
         </section>
 
         <ContactSection
+          brandName={page.name}
           eyebrow={`Book ${page.name} Service`}
           title={`Schedule ${page.name} appliance repair`}
-          description={`Tell us which ${page.name} appliance needs help, what symptoms you are seeing, and your Charlotte-area service address.`}
+          description={`Tell us which ${page.name} appliance needs help, what symptoms you are seeing, and your service address.`}
           source={`${page.slug}-page`}
           successMessage="Thank you. Your request was sent and we will contact you soon."
         />

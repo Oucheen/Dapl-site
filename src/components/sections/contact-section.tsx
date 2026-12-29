@@ -71,6 +71,7 @@ type ContactSectionProps = {
   title?: string;
   description?: string;
   source?: string;
+  brandName?: string;
   defaultAppliance?: string;
   defaultPromoCode?: string;
   promoCodeReadOnly?: boolean;
@@ -83,6 +84,7 @@ export function ContactSection({
   title = "Request a callback or schedule service",
   description = "Tell us what is going on and we will get back to you shortly. For urgent issues, call us directly.",
   source = "main-contact-form",
+  brandName,
   defaultAppliance = "",
   defaultPromoCode = "",
   successMessage = "Thank you — your message was sent. We will contact you soon.",
@@ -102,6 +104,42 @@ export function ContactSection({
   const top = useRef<HTMLDivElement>(null);
   const key =
     "dapl-request:" + source + ":" + defaultAppliance + ":" + defaultPromoCode;
+  useEffect(() => {
+    if (!brandName) return;
+    function applySelection(event: Event) {
+      const selection = (event as CustomEvent).detail;
+      if (selection?.source !== source || selection.brand !== brandName || busy) return;
+      const { type, problem, answer, city, state, zip } = selection;
+      if (!Object.hasOwn(issues, type)) return;
+      setStep(1);
+      setSuccess(false);
+      setError("");
+      setUnits(current => {
+        const unit = current[0];
+        const text = [problem, answer].filter(Boolean).join(" — ");
+        const fresh = {
+          ...newUnit(type),
+          assistantText: text,
+          details: text,
+          insertedSymptoms: text ? text.split("\n") : [],
+        };
+        const edited = unit.details !== (unit.assistantText || "") || unit.model || unit.problems.length;
+        if (!edited) return [fresh, ...current.slice(1)];
+        if (unit.type && unit.type !== type) return [fresh, ...current];
+        if (!text || unit.assistantText === text && unit.details.startsWith(text)) return current;
+        const details = unit.assistantText && (unit.details === unit.assistantText || unit.details.startsWith(unit.assistantText + "\n"))
+          ? text + unit.details.slice(unit.assistantText.length)
+          : [text, unit.details].filter(Boolean).join("\n");
+        const previous = unit.assistantText?.split("\n") || [];
+        return [{ ...unit, type, details, assistantText: text,
+          insertedSymptoms: [...(unit.insertedSymptoms || []).filter(line => !previous.includes(line)), ...fresh.insertedSymptoms]
+        }, ...current.slice(1)];
+      });
+      setFields(f => f.street || (f.zip && !zip) ? f : { ...f, city, state, zip });
+    }
+    window.addEventListener("dapl:brand-request", applySelection);
+    return () => window.removeEventListener("dapl:brand-request", applySelection);
+  }, [source, brandName, busy]);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
@@ -251,7 +289,7 @@ export function ContactSection({
       ...Object.fromEntries(
         ["name", "street", "city", "state", "zip", "unit", "email"].map((n) => [
           n,
-          String(submitted.get(n) ?? ""),
+          String(submitted.get(n) ?? fields[n as keyof typeof fields]),
         ]),
       ),
     };
@@ -264,6 +302,7 @@ export function ContactSection({
     ].join(", ");
     const { appliance, model, symptoms } = describe(units);
     const message = [
+      brandName && "Brand: " + brandName,
       "ZIP code: " + zip,
       "Preferred contact: " + contact,
       model && "Model / serial: " + model,
@@ -279,6 +318,11 @@ export function ContactSection({
       return setError(
         "Please shorten the repair descriptions. Go back to edit them.",
       );
+    if (brandName && step === 2) {
+      setFields({ ...fields, name, street, city, state, zip, unit, email });
+      go(3);
+      return;
+    }
     const payload = {
       name: name.trim(),
       phone,
@@ -375,7 +419,7 @@ export function ContactSection({
                   autoComplete="off"
                 />
                 <div className="mb-5 flex gap-2">
-                  {[1, 2].map((n) => (
+                  {(brandName ? [1, 2, 3] : [1, 2]).map((n) => (
                     <div
                       key={n}
                       className={
@@ -386,7 +430,7 @@ export function ContactSection({
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-widest">
-                  <span>Step {step} of 2</span>
+                  <span>Step {step} of {brandName ? 3 : 2}</span>
                   {defaultPromoCode && (
                     <span className="rounded-full bg-green-100 px-3 py-1 text-green-900">
                       {defaultPromoCode} applied
@@ -394,10 +438,23 @@ export function ContactSection({
                   )}
                 </div>
                 <h3 className="mb-5 mt-1 text-2xl font-bold tracking-tight">
-                  {step === 1 ? "What needs repair?" : "Service details"}
+                  {step === 1 ? "What needs repair?" : step === 2 ? "Service details" : "Review your request"}
                 </h3>
                 <fieldset disabled={busy} className="min-w-0 space-y-5">
-                  {step === 1 ? (
+                  {step === 3 ? (
+                    <div className="space-y-4 rounded-xl border border-border bg-white p-5 text-sm break-words">
+                      <strong>{brandName} · {describe(units).appliance}</strong>
+                      <p className="whitespace-pre-line">{describe(units).symptoms}</p>
+                      {describe(units).model && <p>Model · {describe(units).model}</p>}
+                      <button type="button" className={choice(false)} onClick={() => go(1)}>Edit repair</button>
+                      <hr />
+                      <p>{fields.name} · {fields.phone} · {fields.contact}<br />{fields.email}</p>
+                      <p>{fields.street} {fields.unit}, {fields.city}, {fields.state} {fields.zip}</p>
+                      <p>Preferred visit · {fields.date || "Flexible date"} · {fields.time}</p>
+                      <button type="button" className={choice(false)} onClick={() => go(2)}>Edit service details</button>
+                      <p>We’ll contact you to confirm availability.</p>
+                    </div>
+                  ) : step === 1 ? (
                     <>
                       {units.map((u, i) => (
                         <div
@@ -435,6 +492,7 @@ export function ContactSection({
                                       change(i, {
                                         type,
                                         problems: [],
+                                        assistantText: "",
                                         insertedSymptoms: [],
                                         details: u.details
                                           .split("\n")
@@ -485,7 +543,10 @@ export function ContactSection({
                               </legend>
                               <div className="flex flex-wrap gap-2">
                                 {[...issues[u.type], "Other"].map((problem) => {
-                                  const active = u.problems.includes(problem);
+                                  const fromAssistant = !!u.assistantText &&
+                                    u.details.startsWith(u.assistantText) &&
+                                    u.assistantText.split(" — ")[0] === problem;
+                                  const active = fromAssistant || u.problems.includes(problem);
                                   return (
                                     <button
                                       type="button"
@@ -493,6 +554,14 @@ export function ContactSection({
                                       aria-pressed={active}
                                       className={choice(active)}
                                       onClick={() => {
+                                        if (fromAssistant) {
+                                          change(i, {
+                                            details: u.details.slice(u.assistantText.length).trimStart(),
+                                            insertedSymptoms: u.insertedSymptoms.filter(line => !u.assistantText.split("\n").includes(line)),
+                                            assistantText: "",
+                                          });
+                                          return;
+                                        }
                                         const lines = u.details.split("\n");
                                         const added = u.insertedSymptoms ?? [];
                                         const insert =
@@ -790,22 +859,23 @@ export function ContactSection({
                     </p>
                   )}
                   <div className="flex gap-3">
-                    {step === 2 && (
+                    {step > 1 && (
                       <button
                         type="button"
                         className={choice(false)}
-                        onClick={() => go(1)}
+                        onClick={() => go(step - 1)}
                       >
                         Back
                       </button>
                     )}
                     <button
+                      key={step}
                       type="submit"
                       className="depth-btn depth-schedule flex-1 disabled:opacity-60"
                     >
                       {step === 1
                         ? "Continue"
-                        : busy
+                        : step === 2 && brandName ? "Review request" : busy
                           ? "Sending…"
                           : "Request service"}
                       <ArrowRight size={18} />
