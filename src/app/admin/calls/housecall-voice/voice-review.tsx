@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AddressMapPreview, DraftMap, type DispatchMapJob } from "@/components/admin/dispatch-map";
+import { emptyService, serviceCall, favoriteServices } from "@/lib/dispatch-services";
 import DispatchAddressInput from "./dispatch-address-input";
 import { technicianNotes } from "@/lib/dispatch-technician-notes";
 import type { CallService, Draft, Fields } from "@/lib/housecall-voice";
@@ -60,23 +61,6 @@ const editFields: { key: Exclude<keyof Fields, "additionalTechnicians" | "servic
 const addressFields = [
   ["street", "Street"], ["unit", "Unit"], ["city", "City"], ["state", "State"], ["zip", "ZIP"],
 ] as const;
-const emptyService: CallService = { name: "", description: "", quantity: "1", price: "", taxable: false };
-const serviceCall: CallService = {
-  ...emptyService,
-  name: "Service Call & Diagnostic Fee",
-  description: "Our service call includes an on-site appliance diagnosis and a repair estimate. If you decide to proceed with the repair, the diagnostic fee will be applied toward the repair cost.",
-  price: "78.00",
-};
-const favoriteServices: CallService[] = [
-  {
-    ...serviceCall,
-    name: "Commercial Appliance Service Call & Diagnostic Fee",
-    description: "Our service call includes an on-site diagnosis of commercial equipment and a repair estimate. If you decide to proceed with the repair, the diagnostic fee will be applied toward the repair cost.",
-    price: "100.00",
-  },
-  serviceCall,
-];
-
 type Result = {
   drafts?: Draft[]; draft?: Draft; uploadUrl?: string; type?: string;
   customers?: HcpCustomer[]; employees?: HcpOption[]; teamTravel?: TechnicianTravel[]; error?: string;
@@ -129,6 +113,8 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
   const [allowMissingPhone, setAllowMissingPhone] = useState(false);
   const [showPaste, setShowPaste] = useState(false);
   const [pastedText, setPastedText] = useState("");
+  const [messagesOpen, setMessagesOpen] = useState(false);
+  const [conversation, setConversation] = useState("");
   const jobCreatedDialog = useRef<HTMLDialogElement>(null);
   const [serviceSearch, setServiceSearch] = useState("");
   const [serviceLimit, setServiceLimit] = useState(12);
@@ -348,6 +334,23 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     });
   }
 
+  async function startTextDraft(action: "messages" | "manual") {
+    if (busy) return;
+    await run(action === "manual" ? "Opening blank draft…" : "Analyzing HCP messages…", async () => {
+      const { draft: created } = await request({ action, text: action === "messages" ? conversation : undefined });
+      if (!created) throw new Error("Could not open the draft.");
+      setCustomers(undefined);
+      setNewCustomer(false);
+      setNewAddress(false);
+      setMessagesOpen(false);
+      select(created);
+      if (action === "messages") {
+        setConversation("");
+        await prepareRecordingDraft(created);
+      }
+    });
+  }
+
   async function paste(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const callDate = new FormData(event.currentTarget).get("callDate");
@@ -465,15 +468,40 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
     <div className="mt-3 space-y-3">
       <form onSubmit={upload} className={split ? "hidden" : "flex flex-wrap items-end gap-3 rounded-xl border border-border bg-white p-4"}>
         {compact ? (
-          <div className="flex w-full flex-wrap items-center gap-3">
+          <div className="grid w-full gap-3">
             <input ref={recordingInput} hidden type="file" name="recording" accept=".mp3,.m4a,.mp4,.wav,.webm,.ogg"
               onChange={(event) => {
                 if (event.currentTarget.files?.length) event.currentTarget.form?.requestSubmit();
               }} />
-            <button type="button" disabled={!!busy} className={primaryClass} onClick={() => recordingInput.current?.click()}>
-              Choose recording
-            </button>
-            <span className="text-sm text-muted">Housecall Pro audio up to 24 MB</span>
+            {messagesOpen ? <>
+              <label className="text-sm font-bold">HCP Messages
+                <textarea autoFocus rows={9} className={inputClass + " mt-2 font-normal"} value={conversation}
+                  placeholder="Paste the full Housecall Pro Inbox conversation, including timestamps…"
+                  disabled={!!busy} maxLength={50000} onChange={(e) => setConversation(e.target.value)} />
+              </label>
+              <div className="flex justify-between gap-2">
+                <button type="button" className={buttonClass} disabled={!!busy} onClick={() => setMessagesOpen(false)}>Back</button>
+                <button type="button" className={primaryClass} disabled={!!busy || !conversation.trim()}
+                  onClick={() => startTextDraft("messages")}>Analyze conversation</button>
+              </div>
+            </> : <>
+              {([
+                ["Call recording", "Upload audio up to 24 MB", "audio"],
+                ["HCP Messages", "Paste a conversation from Housecall Pro Inbox", "messages"],
+                ["Manual entry", "Start with a blank form", "manual"],
+              ] as const).map(([title, subtitle, mode]) => (
+                <button key={title} type="button" disabled={!!busy}
+                  className={buttonClass + " flex items-center justify-between p-4 text-left hover:border-primary hover:bg-slate-50"}
+                  onClick={() => {
+                    if (mode === "audio") recordingInput.current?.click();
+                    else if (mode === "messages") setMessagesOpen(true);
+                    else void startTextDraft("manual");
+                  }}>
+                  <span>{title}<span className="mt-1 block text-xs font-normal text-muted">{subtitle}</span></span>
+                  <span aria-hidden="true" className="text-lg">›</span>
+                </button>
+              ))}
+            </>}
           </div>
         ) : <>
         <label className="flex-1 text-sm font-bold">
@@ -590,11 +618,18 @@ export default function VoiceReview({ initialDraftId, showTravel = false, prepar
               : `Check Housecall Pro for a job with the note “DAPL call draft ${draft.id}”.`}
             {" This draft is locked to prevent a duplicate."}
           </p>}
-          {split ? <details key={draft.id} className="text-sm">
-            <summary className="cursor-pointer font-bold text-primary">Recording &amp; transcript</summary>
+          {split && <button type="button" className={buttonClass} disabled={!!busy} onClick={() => {
+            if (!window.confirm("Start another job? Unsaved edits will be lost.")) return;
+            setDraft(undefined);
+            setFields({});
+            setNotice("");
+            setError("");
+            setTravel(undefined);
+          }}>+ New Job</button>}
+          {split && draft.recording_name !== "Manual entry" ? <details key={draft.id} className="text-sm">
+            <summary className="cursor-pointer font-bold text-primary">{draft.audio_type === "text/plain" ? "Conversation" : "Recording & transcript"}</summary>
             <div className="mt-2 space-y-2">
               {recordingControls}
-              <button type="button" disabled={!!busy} className={buttonClass} onClick={() => recordingInput.current?.click()}>Choose another recording</button>
             </div>
           </details> : recordingControls}
           {draft.status === "uploaded" && <button className={buttonClass} disabled={!!busy} onClick={() => act("process", recordingStages.transcribe)}>Transcribe recording</button>}

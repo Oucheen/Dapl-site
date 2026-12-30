@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { favoriteServices, serviceCall } from "./dispatch-services";
 
 export const audioTypes: Record<string, string> = {
   mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "audio/mp4", wav: "audio/wav",
@@ -247,7 +248,30 @@ today or tomorrow and leave date blank. Do not convert relative dates.
 Only use explicitly agreed local HH:MM 24-hour start and end times. Ignore rejected or proposed slots.`;
 
 // Separate model inference from storage so a saved transcript can be tested without editing a draft.
-export async function extractDispatchFields(transcript: string, callDate: string, key: string) {
+const messageInstructions = [
+  "Analyze this Housecall Pro Inbox thread chronologically. Ignore system notices, links, opt-in, STOP and Sent.",
+  "Read LSA customer Q&A and later replies. Never use dispatcher names or relay numbers as customer details.",
+  "Use only a direct phone explicitly given by the customer. Keep unit separate. For a combo use kind 'washer/dryer combo' and quantity 1.",
+  "Do not infer residential status. A rinse/drain cycle is a symptom workaround, not repair history.",
+  "Payment must be empty when only a quote is given. Never assume a payer. Do not repeat symptoms as prior repairs.",
+  "Use the last confirmed appointment. Message timestamps are not visit times. Keep an accepted time window even if the day is unclear.",
+  "All appointment times are Charlotte, NC local time. If the customer accepts a visit today, return relativeVisitDate='today' and the agreed HH:MM times even if a message timestamp is later. Leave absolute date blank.",
+  "Ignore 'today' in symptom descriptions. Never infer a year or move a past window to tomorrow. Flag contradictory timestamps in scheduleReview.",
+  "Use scheduleReview only for unclear dates or times. Give explicit leadSource and a short quote summary including proposed fees and estimates.",
+  "approvedService requires explicit customer acceptance of that service and price. Accepting a time alone is insufficient.",
+].join("\n");
+
+const messageSchema = {
+  ...dispatchSchema,
+  required: [...dispatchSchema.required, "scheduleReview", "leadSource", "quote", "approvedService"],
+  properties: {
+    ...dispatchSchema.properties,
+    scheduleReview: { type: "string" }, leadSource: { type: "string" }, quote: { type: "string" },
+    approvedService: { type: "string", enum: ["", "residential78", "commercial100"] },
+  },
+};
+
+export async function extractDispatchFields(transcript: string, callDate: string, key: string, messages = false, now = new Date()): Promise<Partial<Fields>> {
   const extracted = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -255,9 +279,9 @@ export async function extractDispatchFields(transcript: string, callDate: string
     body: JSON.stringify({
       model: "gpt-5.4-mini",
       store: false,
-      response_format: { type: "json_schema", json_schema: { name: "dispatch", strict: true, schema: dispatchSchema } },
+      response_format: { type: "json_schema", json_schema: { name: "dispatch", strict: true, schema: messages ? messageSchema : dispatchSchema } },
       messages: [
-        { role: "system", content: dispatchInstructions },
+        { role: "system", content: messages ? dispatchInstructions + "\n" + messageInstructions : dispatchInstructions },
         { role: "user", content: transcript },
       ],
     }),
@@ -268,14 +292,53 @@ export async function extractDispatchFields(transcript: string, callDate: string
   if (!message?.content || message.refusal) throw new Error("Could not extract dispatch details. Review the recording.");
   const data = JSON.parse(message.content) as Record<typeof textKeys[number], string> & {
     equipment: { kind: string; quantity: number | null }[];
+    leadSource?: string; quote?: string; scheduleReview?: string; approvedService?: string;
   };
   const street = [data.houseNumber.trim(), data.streetName.trim()].filter(Boolean).join(" ");
   const address = [street, data.unit, data.city, data.state, data.zip].filter(Boolean).join(", ");
   const appliance = data.equipment.filter(({ kind }) => kind.trim()).map(({ kind, quantity }) =>
     quantity && quantity > 0 ? quantity + " x " + kind : kind).join(", ");
+  if (messages) {
+    if (!/\b(pay|paid|paying|payment|payer|invoice|billing)\b/i.test(transcript)) data.payment = "";
+    if (!/\b(residential|commercial|coin[- ]operated)\b/i.test(transcript)) data.equipmentType = "";
+    if (!/\b(repaired|replaced|installed|serviced|previous repair|prior repair)\b/i.test(transcript.replace(/\b(?:need|needs|may need) to be replaced\b/gi, ""))) data.repairHistory = "";
+  }
   const notes = [
     ["Type", data.equipmentType], ["Error codes", data.errorCodes], ["Prior repairs", data.repairHistory],
     ["Access", data.access], ["Payment", data.payment], ["Requests", data.requests],
   ].filter(([, value]) => value.trim()).map(([label, value]) => label + ": " + value.trim()).join("\n");
-  return readTranscriptFields({ ...data, street, address, appliance, notes }, transcript, callDate);
+  const today = messages && data.relativeVisitDate === "today" && !!data.start;
+  const referenceDate = messages ? (today ? getCharlotteCallDate(now) : "") : callDate;
+  const fields = readTranscriptFields({ ...data, street, address, appliance, notes }, transcript, referenceDate);
+  if (!messages) return fields;
+  const digits = (s: string) => s.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  const phone = digits(fields.phone);
+  const numbers = (s: string) => (s.match(/(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}/g) ?? []).map(digits);
+  const relays = transcript.match(/^[^\r\n]*\d[^\r\n]*\r?\n(?=\s*You have received a new message from a customer via Google Local Services Ads)/gim) ?? [];
+  fields.phone = numbers(transcript).includes(phone) && !relays.some((line) => numbers(line).includes(phone)) ? phone : "";
+  let review = data.scheduleReview?.trim() || "";
+  if (today && fields.date === referenceDate) {
+    const localTime = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York", hourCycle: "h23", hour: "2-digit", minute: "2-digit",
+    }).format(now);
+    if (fields.start <= localTime) review = "The start time has passed in Charlotte. Confirm the visit window.";
+  } else if (review || !fields.date || !transcript.includes(fields.date.slice(0, 4))) {
+    fields.date = "";
+  }
+  const service = data.approvedService === "residential78" ? serviceCall :
+    data.approvedService === "commercial100" ? favoriteServices[0] : undefined;
+  return {
+    ...fields,
+    notes: [notes, data.leadSource && "Source: " + data.leadSource].filter(Boolean).join("\n"),
+    intakeReview: [review, data.quote && "Quoted: " + data.quote].filter(Boolean).join(" "),
+    ...(service && { services: [service] }),
+  };
+}
+
+export async function messageDraft(text: unknown) {
+  if (typeof text !== "string" || !text.trim() || text.length > 50000) throw new Error("Paste up to 50,000 characters of HCP messages.");
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error("OpenAI is not configured.");
+  const transcript = text.trim();
+  return { transcript, fields: await extractDispatchFields(transcript, "", key, true) };
 }

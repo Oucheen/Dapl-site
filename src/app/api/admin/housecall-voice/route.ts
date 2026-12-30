@@ -3,7 +3,7 @@ import { getCurrentAdminPermissions } from "@/lib/admin-auth";
 import { technicianNotes } from "@/lib/dispatch-technician-notes";
 import {
   audioTypes, callServiceLineItems, drafts, extractRecording, getCharlotteCallDate, maxAudioBytes, objectPath,
-  parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
+  messageDraft, parsePastedCall, readCallDate, readFields, recording, storageConfig, updateDraft,
 } from "@/lib/housecall-voice";
 import { assignedCallTechnicians, CallCustomerChoiceRequired, estimateTechnicianTravel, findHcpCustomers, hcpRequest, listHcpEmployees, resolveCallCustomer, visitTimes, type HcpCustomer, type TechnicianTravel } from "@/lib/housecall-voice-dispatch";
 
@@ -73,6 +73,16 @@ export async function POST(request: Request) {
       if (search.length < 3) throw new Error("Enter at least three characters of a phone number or name.");
       return json({ customers: await findHcpCustomers(search) });
     }
+    if (input.action === "messages" || input.action === "manual") {
+      const manual = input.action === "manual";
+      const content = manual ? { transcript: null, fields: {} } : await messageDraft(input.text);
+      const [draft] = await drafts(new URLSearchParams(), "POST", {
+        ...content, recording_name: manual ? "Manual entry" : "HCP Messages",
+        audio_type: "text/plain", created_by: permissions.user.id, status: "review",
+      });
+      if (!draft) throw new Error("Could not create the draft.");
+      return json({ draft }, 201);
+    }
     if (input.action === "paste") {
       const [draft] = await drafts(new URLSearchParams(), "POST", {
         ...parsePastedCall(input.text, readCallDate(input.callDate)), recording_name: "Pasted from ChatGPT",
@@ -117,11 +127,12 @@ export async function POST(request: Request) {
     }
     if (draft.status !== "review") throw new Error("This draft cannot be edited in its current status.");
     if (input.action === "prepare") {
-      if (draft.audio_type === "text/plain") throw new Error("Select an uploaded recording.");
+      const messages = draft.audio_type === "text/plain" && draft.recording_name === "HCP Messages";
+      if (draft.audio_type === "text/plain" && !messages) throw new Error("Select an uploaded recording.");
       const fields = readFields(draft.fields);
       let travel: TechnicianTravel[] | undefined;
       let customers: HcpCustomer[] | undefined;
-      fields.intakeReview = "";
+      if (!messages) fields.intakeReview = "";
       try {
         if (!fields.customer || !fields.street || !fields.city || !fields.state || !/^\d{5}(-\d{4})?$/.test(fields.zip)) {
           throw new Error("Confirm the customer name and complete service address.");
@@ -141,7 +152,8 @@ export async function POST(request: Request) {
         if (input.includeTravel === true) travel = await estimateTechnicianTravel(fields, times);
       } catch (error) {
         if (error instanceof CallCustomerChoiceRequired) customers = error.customers;
-        fields.intakeReview = error instanceof Error ? error.message : "Review the draft before creating a job.";
+        const warning = error instanceof Error ? error.message : "Review the draft before creating a job.";
+        if (!fields.intakeReview.includes(warning)) fields.intakeReview = [fields.intakeReview, warning].filter(Boolean).join(" ");
       }
       return json({
         draft: await updateDraft(draft, { fields, conflicts: null }),
