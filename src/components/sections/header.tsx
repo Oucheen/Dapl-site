@@ -39,10 +39,12 @@ const brandLinks = brandPagesDirectory.map((brand) => ({
 }));
 
 type HeaderProps = {
+  home?: boolean;
   logoHref?: string;
 };
 
-export function Header({ logoHref }: HeaderProps = {}) {
+export function Header({ home, logoHref }: HeaderProps = {}) {
+  const items = home ? navItems.map(item=>item.label==="Booking"?{...item,href:"/#service-areas",label:"Service Areas"}:item) : navItems;
   const brandHref = useBrandHref();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAppliancesOpen, setIsAppliancesOpen] = useState(false);
@@ -153,7 +155,7 @@ export function Header({ logoHref }: HeaderProps = {}) {
           )}
 
           <nav className="hidden items-center gap-4 xl:flex 2xl:gap-6">
-            {navItems.map((item) =>
+            {items.map((item) =>
               item.dropdown ? (
                 <div key={item.href} className="group relative">
                   <a
@@ -194,10 +196,10 @@ export function Header({ logoHref }: HeaderProps = {}) {
               ),
             )}
             <a
-              href="tel:+19803936588"
+              href={home ? "#contact" : "tel:+19803936588"}
               className="depth-btn depth-schedule depth-header"
             >
-              Schedule Your Repair
+              {home ? "Request a Call" : "Schedule Your Repair"}
             </a>
             <BookOnlineButton
               location="site_header"
@@ -205,6 +207,7 @@ export function Header({ logoHref }: HeaderProps = {}) {
             />
           </nav>
 
+          {home && <a href="#contact" className="depth-btn depth-schedule depth-header ml-auto xl:hidden" style={{fontSize:11,paddingInline:10}}>Request a Call</a>}
           <button
             type="button"
             aria-label="Toggle menu"
@@ -239,7 +242,7 @@ export function Header({ logoHref }: HeaderProps = {}) {
             className="absolute left-0 right-0 top-full z-[60] h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-border bg-surface shadow-[0_24px_60px_rgba(15,42,86,0.12)] xl:hidden"
           >
             <nav className="container-shell flex min-h-full flex-col gap-1 py-5">
-              {navItems.map((item) =>
+              {items.map((item) =>
                 item.dropdown ? (
                   <div key={item.href}>
                     <button
@@ -307,11 +310,11 @@ export function Header({ logoHref }: HeaderProps = {}) {
               )}
               <div className="mt-auto grid gap-2 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
                 <a
-                  href="tel:+19803936588"
+                  href={home ? "#contact" : "tel:+19803936588"}
                   onClick={closeMenu}
                   className="depth-btn depth-schedule"
                 >
-                  Schedule Your Repair
+                  {home ? "Request a Call" : "Schedule Your Repair"}
                 </a>
                 <BookOnlineButton
                   location="mobile_header"

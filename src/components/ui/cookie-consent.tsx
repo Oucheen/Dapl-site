@@ -58,25 +58,22 @@ function updateGoogleConsent(choice: ConsentChoice) {
 export function CookieConsent() {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith("/admin") || pathname?.startsWith("/phone");
-  const [isMounted, setIsMounted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
-
-    if (isAdminRoute) {
-      return;
-    }
-
-    try {
-      const savedChoice = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-      setIsVisible(savedChoice !== "accepted" && savedChoice !== "declined");
-    } catch {
-      setIsVisible(true);
-    }
+    if (isAdminRoute) return;
+    const frame = requestAnimationFrame(() => {
+      try {
+        const savedChoice = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+        setIsVisible(savedChoice !== "accepted" && savedChoice !== "declined");
+      } catch {
+        setIsVisible(true);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [isAdminRoute]);
 
-  if (!isMounted || !isVisible || isAdminRoute) {
+  if (!isVisible || isAdminRoute) {
     return null;
   }
 
@@ -92,7 +89,7 @@ export function CookieConsent() {
   };
 
   return (
-    <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl">
+    <div data-cookie-banner className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl">
       <div className="rounded-2xl border border-border/80 bg-white/95 p-4 shadow-[0_22px_60px_rgba(15,42,86,0.16)] backdrop-blur-md sm:flex sm:items-center sm:gap-5 sm:p-5">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-primary">

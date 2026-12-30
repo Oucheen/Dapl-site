@@ -121,7 +121,7 @@ export function ReviewsSection({
                 Google reviews
               </p>
               <h2 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl">
-                Trusted by Charlotte homeowners
+                What our customers say
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-muted sm:text-base">
                 Real feedback from customers who called DAPL Appliance Repair

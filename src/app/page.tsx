@@ -1,3 +1,4 @@
+import "./home.css";
 import { createCitySchema } from "@/lib/public-seo";
 import { AppliancesSection } from "@/components/sections/appliances";
 import { BottomCtaSection } from "@/components/sections/bottom-cta";
@@ -27,7 +28,7 @@ function getLocalBusinessSchema(reviewSummary: ReviewSummary) {
   "@type": "LocalBusiness",
   name: "DAPL Appliance Repair",
   description:
-    "Expert appliance repair services in Charlotte, Greensboro, Winston-Salem, and surrounding NC areas.",
+    "Expert appliance repair services in Charlotte, Greensboro, Winston-Salem, and nearby areas of North and South Carolina.",
   telephone: "+1-980-393-6588",
   email: "dapl.appliance.repair@gmail.com",
   address: {
@@ -87,21 +88,21 @@ export default async function Home() {
   const localBusinessSchema = getLocalBusinessSchema(reviewSummary);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header />
+    <div className="home-wide min-h-screen bg-background text-foreground">
+      <Header home />
       <SectionProgress />
       <main>
         <Hero rating={reviewSummary.rating} reviewCount={reviewSummary.reviewCount} />
         <SavingsSection />
         <AppliancesSection />
         <BrandsSection />
-        <WhyChooseUsSection />
+        <WhyChooseUsSection rating={reviewSummary.rating} reviews={reviewSummary.reviewCountValue} />
         <ServiceAreasSection />
         {REVIEWS_SECTION_ENABLED ? (
           <ReviewsSection reviews={reviewSummary.reviews} summary={reviewSummary} />
         ) : null}
         <FAQSection />
-        <ContactSection />
+        <ContactSection home title="Let’s get your appliance working again." description="Tell us what’s going on. We’ll confirm coverage and timing for your address." />
         <BottomCtaSection />
       </main>
       <Footer />

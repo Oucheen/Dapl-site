@@ -137,3 +137,16 @@
 @media(prefers-reduced-motion:reduce) {
   .panel *,.card::before { transition:none!important; animation:none!important }
 }
+
+.panel[data-home-map]{max-width:none;margin:0;padding:0;background:white;border-radius:0}
+.panel[data-home-map]::before{display:none}
+.panel[data-home-map] .tools,.panel[data-home-map] .deck{width:min(92%,1440px);margin-inline:auto}
+.panel[data-home-map] .tools{display:flex;justify-content:space-between}
+.panel[data-home-map] .tools strong{font-size:14px}
+.panel[data-home-map] .card::before{background:linear-gradient(130deg,#2473b8,#164579)}
+.panel[data-home-map] .card{height:112px;top:24px;justify-content:center;gap:6px}
+.panel[data-home-map] .badge,.panel[data-home-map] .flight{display:none}
+.panel[data-home-map] .stage{height:165px}
+.panel[data-home-map] .card strong{margin:0}
+
+@media(min-width:800px){.panel[data-home-map] .tools,.panel[data-home-map] .deck{width:min(calc(100% - 165px),1440px)}}

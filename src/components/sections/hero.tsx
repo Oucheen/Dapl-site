@@ -1,3 +1,4 @@
+import { ZipSearch } from "./home-controls";
 import { FadeUp } from "@/components/ui/fade-up";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { GoogleReviewsBadge } from "@/components/ui/google-reviews-badge";
@@ -6,12 +7,7 @@ import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 import { CalendarCheck, CheckCircle2, Phone } from "lucide-react";
 import Image from "next/image";
 
-const highlights = [
-  "Same Day Service",
-  "Certified Technicians",
-  "Affordable Pricing",
-  "Satisfaction Guaranteed",
-];
+const highlights = ["Same-day options", "Clear pricing", "Local team"];
 
 export function Hero({
   rating,
@@ -31,18 +27,13 @@ export function Hero({
         fill
         priority
         sizes="100vw"
-        className="-translate-y-12 scale-114 object-cover object-[43%_center] opacity-100 sm:translate-y-0 sm:scale-100 sm:object-[70%_center]"
+        className="home-photo object-cover"
       />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.40)_0%,rgba(255,255,255,0.5)_43%,rgba(255,255,255,0.26)_72%,rgba(255,255,255,0.08)_100%)] sm:bg-[linear-gradient(180deg,rgba(255,255,255,0.9)_0%,rgba(255,255,255,0.74)_43%,rgba(255,255,255,0.42)_72%,rgba(255,255,255,0.16)_100%)] lg:bg-[linear-gradient(90deg,#ffffff_0%,rgba(255,255,255,0.75)_38%,rgba(255,255,255,0.25)_62%,rgba(255,255,255,0)_100%)]" />
-      <div className="absolute inset-y-0 left-0 w-[92%] bg-[linear-gradient(90deg,rgba(255,255,255,0.90)_0%,rgba(255,255,255,0.40)_58%,rgba(255,255,255,0)_100%)] sm:hidden" />
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white/80 to-transparent" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_10%_88%,rgba(207,36,49,0.06),transparent_30%),radial-gradient(circle_at_88%_18%,rgba(15,42,86,0.12),transparent_36%)]" />
-
-      <div className="container-shell relative flex min-h-[calc(100svh-5rem)] items-center py-12 pb-24 sm:py-16 lg:py-20">
-        <FadeUp className="max-w-3xl">
+      <div className="container-shell relative">
+        <FadeUp>
           <GoogleReviewsBadge
             location="homepage_hero"
-            className="mb-5 inline-flex sm:mb-6"
+            className="home-rating inline-flex"
             rating={rating}
             reviewCount={reviewCount}
           />
@@ -50,21 +41,25 @@ export function Hero({
             Charlotte &amp; Triad Appliance Repair
           </p>
           <h1 className="mt-4 text-4xl font-black leading-[0.98] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            We Fix It Right. The First Time.
+            We Fix It Right. <br />
+            <span className="text-accent">The First Time.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-            Expert appliance repair services in Charlotte, Greensboro, Winston-Salem, and
-            surrounding NC areas.
+            Appliance repair in Charlotte, Greensboro, Winston‑Salem and nearby
+            communities in North and South Carolina.
           </p>
-          <ul className="mt-7 grid max-w-xl gap-3 sm:grid-cols-2">
+          <ul className="home-proof">
             {highlights.map((item) => (
-              <li key={item} className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="inline-block h-2 w-2 rounded-full bg-accent" />
+              <li
+                key={item}
+                className="flex items-center gap-2 text-sm font-semibold text-foreground"
+              >
+                <CheckCircle2 size={15} className="text-blue-700" aria-hidden />
                 {item}
               </li>
             ))}
           </ul>
-          <div className="mt-8 hidden flex-wrap gap-3 sm:flex">
+          <div className="home-actions">
             <TrackedAnchor
               href="#contact"
               gtmEvent={{
@@ -74,7 +69,7 @@ export function Hero({
               className="depth-btn depth-schedule"
             >
               <CalendarCheck size={18} aria-hidden="true" />
-              Schedule Your Repair
+              Request a Call
             </TrackedAnchor>
             <BookOnlineButton
               location="homepage_hero"
@@ -94,32 +89,11 @@ export function Hero({
             </TrackedAnchor>
           </div>
 
-          <div className="mt-7 hidden max-w-2xl flex-wrap gap-2.5 sm:flex">
-            {["Same-day options", "Clear diagnosis", "Local service team"].map((item) => (
-              <span
-                key={item}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-white/90 px-3 py-2 text-xs font-bold text-primary shadow-sm backdrop-blur"
-              >
-                <CheckCircle2 className="h-4 w-4 text-accent" aria-hidden="true" />
-                {item}
-              </span>
-            ))}
-          </div>
-
+          <ZipSearch />
         </FadeUp>
       </div>
 
       <MobileStickyActions />
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-14 hidden justify-center xl:flex">
-        <a
-          href="#offer"
-          className="pointer-events-auto inline-flex h-14 w-14 items-center justify-center rounded-full border border-primary/15 bg-white text-[1.35rem] text-primary shadow-md shadow-primary/10 transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lg motion-safe:animate-bounce"
-          aria-label="Scroll to next section"
-        >
-          {"\u2193"}
-        </a>
-      </div>
     </section>
   );
 }

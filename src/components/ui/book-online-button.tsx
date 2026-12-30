@@ -56,7 +56,11 @@ export function BookOnlineButton({
         });
         measureOpenAICustomEvent("booking_started");
 
-        window.HCPWidget?.openModal();
+        if (window.HCPWidget?.openModal) {
+          window.HCPWidget.openModal();
+        } else if (window.location.pathname === "/") {
+          window.location.assign("/booking");
+        }
       }}
       className={`hcp-button ${className}`}
     >

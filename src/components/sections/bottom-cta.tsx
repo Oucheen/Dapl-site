@@ -9,7 +9,7 @@ export function BottomCtaSection() {
         <FadeUp>
           <div className="rounded-3xl border border-white/20 bg-gradient-to-br from-primary to-[#12366f] px-6 py-10 text-center text-primary-foreground shadow-xl shadow-black/20 sm:px-10">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Need fast appliance repair in Charlotte?
+              Need help with a repair today?
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-white/90 sm:text-lg">
               Call now to schedule your service appointment with DAPL Appliance Repair.

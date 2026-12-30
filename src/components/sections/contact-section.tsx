@@ -68,6 +68,7 @@ const initial = {
   time: "Any time",
 };
 type ContactSectionProps = {
+  home?: boolean;
   eyebrow?: string;
   title?: string;
   description?: string;
@@ -81,6 +82,7 @@ type ContactSectionProps = {
 };
 
 export function ContactSection({
+  home = false,
   eyebrow = "Contact",
   title = "Request a callback or schedule service",
   description = "Tell us what is going on and we will get back to you shortly. For urgent issues, call us directly.",
@@ -90,9 +92,24 @@ export function ContactSection({
   defaultPromoCode = "",
   successMessage = "Thank you — your message was sent. We will contact you soon.",
 }: ContactSectionProps = {}) {
+  const [success, setSuccess] = useState(false);
+  const [offer,setOffer] = useState("");
+  const promoCode = defaultPromoCode || offer;
   const [units, setUnits] = useState(() => [newUnit(defaultAppliance)]);
   const {area} = useLocalArea();
   const [fields, setFields] = useState(initial);
+  useEffect(()=>{
+    if(!home)return;
+    function applyPromo(){setOffer("NEW15");setSuccess(false)}
+    function applyLocation(e: Event){
+      setSuccess(false);
+      const {city,state,zip}=(e as CustomEvent).detail;
+      setFields(old=>old.street?old:{...old,city,state,zip});
+    }
+    window.addEventListener("dapl:apply-offer",applyPromo);
+    window.addEventListener("dapl:home-area",applyLocation);
+    return ()=>{ window.removeEventListener("dapl:apply-offer",applyPromo);window.removeEventListener("dapl:home-area",applyLocation); }
+  },[home]);
   const lastArea = useRef<string | undefined>(undefined);
   const [step, setStep] = useState(1);
   const clearSelectedStreet = useCallback(() => {
@@ -100,7 +117,6 @@ export function ContactSection({
   }, []);
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [draftReady, setDraftReady] = useState(false);
   const [more, setMore] = useState(false);
@@ -345,7 +361,7 @@ export function ContactSection({
       email: email.trim(),
       address,
       appliance,
-      promoCode: defaultPromoCode,
+      promoCode,
       leadSource: source,
       preferredDate: date,
       preferredWindow: time,
@@ -372,6 +388,7 @@ export function ContactSection({
         return;
       }
       setSuccess(true);
+      setOffer("");
       try {
         sessionStorage.removeItem(key);
       } catch {}
@@ -385,7 +402,7 @@ export function ContactSection({
           event: "generate_lead",
           form_name: source,
           appliance,
-          promo_code: defaultPromoCode,
+          promo_code: promoCode,
           lead_source: source,
         });
         measureOpenAICustomerAction("lead_created");
@@ -447,9 +464,9 @@ export function ContactSection({
                 </div>
                 <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-widest">
                   <span>Step {step} of {brandName ? 3 : 2}</span>
-                  {defaultPromoCode && (
+                  {promoCode && (
                     <span className="rounded-full bg-green-100 px-3 py-1 text-green-900">
-                      {defaultPromoCode} applied
+                      {promoCode} applied {home && <button type="button" aria-label="Remove promo code" onClick={()=>setOffer("")}>×</button>}
                     </span>
                   )}
                 </div>
