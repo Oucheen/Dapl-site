@@ -74,20 +74,21 @@ const COLORS: DispatchTechnicianColor[] = [
   },
 ];
 
-const GRISHA_COLOR: DispatchTechnicianColor = {
-  section: "border-sky-200 bg-sky-50/60",
-  card: "border-sky-200 bg-sky-50",
-  heading: "text-sky-950",
-  muted: "text-sky-700",
-  markerIcon: "https://maps.google.com/mapfiles/ms/icons/ltblue-dot.png",
-  markerColor: "#38bdf8",
-};
+const staffColors: [RegExp, number, string][] = [
+  [/^dmytro\b/, 1, "#91f1ce"],
+  [/^(grigor\w*|grisha)\b/, 0, "#96d5ff"],
+  [/^yaroslav\b/, 2, "#cc3300"],
+  [/^dispatcher em$/, 6, "#009aa6"],
+  [/^denis d$/, 5, "#996e00"],
+  [/^roman\b/, 3, "#9620b2"],
+  [/^andrii\b/, 5, "#cccc00"],
+];
 
 export function getDispatchTechnicianColor(technician: string, technicians: string[]) {
   const normalizedTechnician = technician.trim().toLowerCase();
 
-  if (normalizedTechnician.includes("grigor") || normalizedTechnician.includes("grigory") || normalizedTechnician.includes("grisha")) {
-    return GRISHA_COLOR;
+  for (const [pattern, index, markerColor] of staffColors) {
+    if (pattern.test(normalizedTechnician)) return { ...COLORS[index], markerColor };
   }
 
   const sortedTechnicians = Array.from(new Set(technicians.filter(Boolean))).sort((left, right) => left.localeCompare(right));

@@ -372,7 +372,7 @@ export default async function DispatchPage({
               const technicianNotes = notesByTechnician.get(technician) ?? [];
 
               return (
-                <section key={technician} className={`w-[320px] shrink-0 rounded-2xl border p-3 shadow-sm ${color.section}`}>
+                <section key={technician} style={{ borderTop: "4px solid " + color.markerColor }} className={`w-[320px] shrink-0 rounded-2xl border p-3 shadow-sm ${color.section}`}>
                   <div className={`flex items-center justify-between gap-2 border-b pb-2 ${color.section.split(" ")[0]}`}>
                     <div>
                       <h2 className={`text-base font-black ${color.heading}`}>{technician}</h2>

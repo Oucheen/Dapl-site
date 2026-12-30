@@ -19,6 +19,17 @@ export type DispatchMapJob = {
 
 type GoogleMapApi = {
   maps: {
+    OverlayView: new () => {
+      setMap(map: GoogleMapInstance | null): void;
+      getPanes(): { overlayMouseTarget: HTMLElement };
+      getProjection(): {
+        fromLatLngToDivPixel(point: unknown): Pixel;
+        fromLatLngToContainerPixel(point: unknown): Pixel;
+      };
+      onAdd(): void;
+      draw(): void;
+      onRemove(): void;
+    };
     importLibrary: (name: "geometry") => Promise<{ encoding: { decodePath(value: string): GoogleLatLng[] } }>;
     Polyline: new (options: Record<string, unknown>) => GooglePolygon;
     Map: new (element: HTMLElement, options: Record<string, unknown>) => GoogleMapInstance;
@@ -186,27 +197,85 @@ function getBoundaryPaths(boundary: ZipBoundaryResponse) {
   return paths;
 }
 
-function getMarkerLabel(job: DispatchMapJob, index: number) {
-  const technician = job.technician
-    .split(",")
-    .map((person) => person.trim().split(/\s+/)[0])
-    .filter(Boolean)
-    .join(", ");
-  return `${job.sequence ?? index + 1} · ${job.time} · ${technician}`;
+function shortName(job: DispatchMapJob) {
+  return job.technician.split(",").map(person => person.trim().split(/\s+/)[0]).join(", ");
 }
 
 function escapeSvgText(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function getMarkerIcon(job: DispatchMapJob, index: number) {
-  const label = getMarkerLabel(job, index);
-  const color = job.markerColor || "#0f172a";
-  const width = Math.min(420, Math.max(190, Math.round(label.length * 8.3 + 26)));
-  const height = 58;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect x="2" y="2" width="${width - 4}" height="35" rx="9" fill="#ffffff" fill-opacity="0.97" stroke="${color}" stroke-width="4"/><text x="13" y="25" fill="#0f172a" font-family="Arial, sans-serif" font-size="16" font-weight="700">${escapeSvgText(label)}</text><circle cx="${Math.round(width / 2)}" cy="48" r="9" fill="${color}" stroke="#ffffff" stroke-width="3"/></svg>`;
+type Pixel = { x: number; y: number };
 
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+function mapLabels(maps: GoogleMapApi["maps"], map: GoogleMapInstance, host: HTMLElement) {
+  const layer = new maps.OverlayView();
+  const root = document.createElement("div");
+  root.style.cssText = "position:absolute;pointer-events:none";
+  const entries: { position: unknown; button: HTMLButtonElement; line: HTMLElement; index: number }[] = [];
+  layer.onAdd = () => layer.getPanes().overlayMouseTarget.append(root);
+  layer.onRemove = () => root.remove();
+  layer.draw = () => {
+    if (!root.isConnected) return;
+    const projection = layer.getProjection();
+    const width = host.clientWidth, height = host.clientHeight;
+    const points = entries.map(entry => {
+      const p = projection.fromLatLngToContainerPixel(entry.position);
+      const visible = p && p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height;
+      entry.button.hidden = entry.line.hidden = !visible;
+      return { ...entry, p, w: entry.button.offsetWidth };
+    }).filter(entry => !entry.button.hidden);
+    const boxes: { x: number; y: number; w: number }[] = [];
+    for (const { position, button, line, p, w } of points) {
+      const div = projection.fromLatLngToDivPixel(position);
+      let best = Infinity, x = 0, y = 0;
+      // Prefer short leaders, leaving space around every address and previous label.
+      for (let row = 0; row <= Math.ceil(height / 42); row++) {
+        for (const dy of row ? [-42 * row, 42 * row] : [0]) {
+          for (const dx of [-w - 26, 26, -w / 2, -w - 70, 70]) {
+            const left = Math.max(6, Math.min(width - w - 6, p.x + dx));
+            const top = Math.max(6, Math.min(height - 42, p.y + dy - 18));
+            if (boxes.some(b => left < b.x + b.w + 5 && left + w + 5 > b.x && Math.abs(top - b.y) < 41)) continue;
+            if (points.some(({p:q}) => q.x > left - 12 && q.x < left + w + 12 && Math.abs(top + 18 - q.y) < 30)) continue;
+            const gap = Math.max(left - p.x, p.x - left - w, 0);
+            const score = Math.hypot(gap + 16, top + 18 - p.y);
+            if (score < best) { best = score; x = left; y = top; }
+          }
+        }
+        if (best < row * 42) break;
+      }
+      // When the viewport is full the numbered pin still opens the job.
+      button.hidden = line.hidden = !Number.isFinite(best);
+      if (button.hidden) continue;
+      boxes.push({ x, y, w });
+      const dx = x - p.x, dy = y - p.y;
+      button.style.transform = "translate(" + (div.x + dx) + "px," + (div.y + dy) + "px)";
+      const tx = Math.max(dx + 16, Math.min(dx + w - 16, 0)), ty = dy + 18;
+      line.style.width = Math.hypot(tx, ty) + "px";
+      line.style.transform = "translate(" + div.x + "px," + (div.y - 2) + "px) rotate(" + Math.atan2(ty, tx) + "rad)";
+    }
+  };
+  layer.setMap(map);
+  return {
+    remove: () => layer.setMap(null),
+    add(job: DispatchMapJob, index: number, position: unknown, open: () => void) {
+      const color = job.markerColor || "#0f172a";
+      const line = document.createElement("div");
+      line.style.cssText = "position:absolute;left:0;top:0;height:4px;transform-origin:left center;box-shadow:0 0 0 1px white;background:" + color;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.style.cssText = "position:absolute;left:0;top:0;z-index:1;pointer-events:auto;cursor:pointer;white-space:nowrap;background:white;color:#102040;border-radius:20px;padding:0 10px 0 4px;height:36px;font:bold 15px Arial;box-shadow:0 1px 4px #0003;border:3px solid " + color;
+      const badge = document.createElement("span");
+      badge.style.cssText = "display:inline-block;text-align:center;min-width:22px;line-height:22px;border-radius:14px;margin-right:6px;background:" + color;
+      badge.style.color = ["#91f1ce","#96d5ff","#cccc00"].includes(color) ? "#102040" : "white";
+      badge.textContent = String(job.sequence ?? index + 1);
+      button.append(badge, shortName(job) + " " + job.time);
+      button.onclick = open;
+      root.append(line, button);
+      entries.push({ position, button, line, index });
+      entries.sort((a,b) => a.index - b.index);
+      layer.draw();
+    },
+  };
 }
 
 export function loadGoogleMaps(apiKey: string) {
@@ -398,6 +467,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
     }
 
     let cancelled = false;
+    let labels: ReturnType<typeof mapLabels> | undefined;
 
     loadGoogleMaps(apiKey)
       .then(() => {
@@ -414,6 +484,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
           fullscreenControl: true,
         });
         const bounds = new googleMaps.LatLngBounds();
+        labels = mapLabels(googleMaps, map, mapRef.current);
         const geocoder = new googleMaps.Geocoder();
         mapInstanceRef.current = map;
         geocoderRef.current = geocoder;
@@ -432,22 +503,15 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
               const marker = new googleMaps.Marker({
                 map,
                 position: results[0].geometry.location,
-                title: `${job.sequence ?? index + 1}. ${job.name} · ${job.time} · ${getMarkerLabel(job, index).split(" · ").slice(2).join(" · ")}`,
-                icon: {
-                  url: getMarkerIcon(job, index),
-                  scaledSize: new googleMaps.Size(
-                    Math.min(420, Math.max(190, Math.round(getMarkerLabel(job, index).length * 8.3 + 26))),
-                    58,
-                  ),
-                  anchor: new googleMaps.Point(
-                    Math.min(420, Math.max(190, Math.round(getMarkerLabel(job, index).length * 8.3 + 26))) / 2,
-                    58,
-                  ),
-                },
+                title: [job.name, job.time, shortName(job)].join(" · "),
+                icon: { path: 0, scale: 10, fillColor: job.markerColor, fillOpacity: 1, strokeColor: "white", strokeWeight: 2 },
+                label: { text: String(job.sequence ?? index + 1), color: ["#91f1ce", "#96d5ff", "#cccc00"].includes(job.markerColor ?? "") ? "#102040" : "white", fontWeight: "bold" },
               });
               const infoWindow = new googleMaps.InfoWindow();
-              infoWindow.setContent(`<strong>${getMarkerLabel(job, index).split(" · ").slice(2).join(" · ")}</strong><br>${job.time}<br>${job.name}<br>${job.address}`);
-              marker.addListener("click", () => infoWindow.open({ map, anchor: marker }));
+              infoWindow.setContent([shortName(job), job.time, job.name, job.address].map(escapeSvgText).join("<br>"));
+              const open = () => infoWindow.open({ map, anchor: marker });
+              marker.addListener("click", open);
+              labels?.add(job, index, position, open);
               bounds.extend(results[0].geometry.location);
               found += 1;
             }
@@ -471,6 +535,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
 
     return () => {
       cancelled = true;
+      labels?.remove();
       if (zipResetTimerRef.current !== null) {
         window.clearTimeout(zipResetTimerRef.current);
         zipResetTimerRef.current = null;
@@ -786,7 +851,7 @@ export function DispatchMap({ jobs, apiKey, maxMarkers = DEFAULT_MAX_MARKERS, ma
       {visibleJobs.length ? (
         <div className="flex flex-wrap items-center gap-2 border-b border-border bg-slate-50 px-3 py-2.5">
           {technicianGroups.map((group) => (
-            <span key={group.technician} style={group.color ? { borderColor: group.color, color: group.color } : undefined} className="inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs font-black text-primary">
+            <span key={group.technician} style={group.color ? { borderColor: group.color } : undefined} className="inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs font-black text-primary">
               <span style={group.color ? { backgroundColor: group.color } : undefined} className="h-2.5 w-2.5 rounded-full bg-primary" />
               {group.technician} · {group.jobs.length} {group.jobs.length === 1 ? "job" : "jobs"}
             </span>
