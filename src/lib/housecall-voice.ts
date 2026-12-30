@@ -251,7 +251,8 @@ Only use explicitly agreed local HH:MM 24-hour start and end times. Ignore rejec
 const messageInstructions = [
   "Analyze this Housecall Pro Inbox thread chronologically. Ignore system notices, links, opt-in, STOP and Sent.",
   "Read LSA customer Q&A and later replies. Never use dispatcher names or relay numbers as customer details.",
-  "Use only a direct phone explicitly given by the customer. Keep unit separate. For a combo use kind 'washer/dryer combo' and quantity 1.",
+  "Use only a direct phone explicitly given by the customer, including a 10-digit number after a ZIP. A no-calls request does not erase a supplied contact number. Never recommend calling if the customer requested messaging only.",
+  "Keep unit separate. For a combo use kind 'washer/dryer combo' and quantity 1.",
   "Do not infer residential status. A rinse/drain cycle is a symptom workaround, not repair history.",
   "Payment must be empty when only a quote is given. Never assume a payer. Do not repeat symptoms as prior repairs.",
   "Use the last confirmed appointment. Message timestamps are not visit times. Keep an accepted time window even if the day is unclear.",
@@ -313,9 +314,11 @@ export async function extractDispatchFields(transcript: string, callDate: string
   if (!messages) return fields;
   const digits = (s: string) => s.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   const phone = digits(fields.phone);
-  const numbers = (s: string) => (s.match(/(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}/g) ?? []).map(digits);
+  // Never combine the last three digits of a ZIP with the beginning of a phone.
+  const numbers = (s: string) => (s.match(/(?<!\d)(?:\+?1[ .-]?)?\(?[2-9]\d{2}\)?[ .-]?[2-9]\d{2}[ .-]?\d{4}(?!\d)/g) ?? []).map(digits);
   const relays = transcript.match(/^[^\r\n]*\d[^\r\n]*\r?\n(?=\s*You have received a new message from a customer via Google Local Services Ads)/gim) ?? [];
   fields.phone = numbers(transcript).includes(phone) && !relays.some((line) => numbers(line).includes(phone)) ? phone : "";
+  const contact = /only message replies\s*\(no calls\)/i.test(transcript) ? "Messages only. Do not call." : "";
   let review = data.scheduleReview?.trim() || "";
   if (today && fields.date === referenceDate) {
     const localTime = new Intl.DateTimeFormat("en-US", {
@@ -329,8 +332,8 @@ export async function extractDispatchFields(transcript: string, callDate: string
     data.approvedService === "commercial100" ? favoriteServices[0] : undefined;
   return {
     ...fields,
-    notes: [notes, data.leadSource && "Source: " + data.leadSource].filter(Boolean).join("\n"),
-    intakeReview: [review, data.quote && "Quoted: " + data.quote].filter(Boolean).join(" "),
+    notes: [contact, notes, data.leadSource && "Source: " + data.leadSource].filter(Boolean).join("\n"),
+    intakeReview: [contact, review, data.quote && "Quoted: " + data.quote].filter(Boolean).join(" "),
     ...(service && { services: [service] }),
   };
 }
