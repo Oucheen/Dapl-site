@@ -45,12 +45,6 @@ const initialDraft: LeadDraft = {
   smsConsent: false,
 };
 
-const chatInviteStorageKey = "dapl_chat_invite_dismissed";
-const firstInviteDelayMs = 4500;
-const firstInviteHideMs = 16000;
-const secondInviteDelayMs = 60000;
-const secondInviteHideMs = 72000;
-
 const applianceOptions = [
   "Refrigerator",
   "Washer",
@@ -244,9 +238,7 @@ function fallbackEmail(phone: string) {
 export function ChatLeadWidget() {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith("/admin");
-  const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [showInvite, setShowInvite] = useState(false);
   const [step, setStep] = useState<ChatStep>("intro");
   const [draft, setDraft] = useState<LeadDraft>(initialDraft);
   const [inputValue, setInputValue] = useState("");
@@ -263,42 +255,6 @@ export function ChatLeadWidget() {
   }, []);
 
   useEffect(() => {
-    if (isAdminRoute) {
-      return;
-    }
-
-    setIsMounted(true);
-    const isInviteDismissed = () =>
-      window.sessionStorage.getItem(chatInviteStorageKey) === "1";
-
-    if (isInviteDismissed()) {
-      return;
-    }
-
-    const showInviteIfAllowed = () => {
-      if (!isInviteDismissed()) {
-        setShowInvite(true);
-      }
-    };
-
-    const firstInviteTimer = window.setTimeout(showInviteIfAllowed, firstInviteDelayMs);
-    const firstHideTimer = window.setTimeout(() => {
-      setShowInvite(false);
-    }, firstInviteHideMs);
-    const secondInviteTimer = window.setTimeout(showInviteIfAllowed, secondInviteDelayMs);
-    const secondHideTimer = window.setTimeout(() => {
-      setShowInvite(false);
-    }, secondInviteHideMs);
-
-    return () => {
-      window.clearTimeout(firstInviteTimer);
-      window.clearTimeout(firstHideTimer);
-      window.clearTimeout(secondInviteTimer);
-      window.clearTimeout(secondHideTimer);
-    };
-  }, [isAdminRoute]);
-
-  useEffect(() => {
     if (isOpen && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 80);
       return () => window.clearTimeout(focusTimer);
@@ -311,7 +267,6 @@ export function ChatLeadWidget() {
 
       if (widget !== "chat") {
         setIsOpen(false);
-        setShowInvite(false);
       }
     };
 
@@ -322,15 +277,13 @@ export function ChatLeadWidget() {
     };
   }, []);
 
-  if (isAdminRoute || !isMounted) {
+  if (isAdminRoute) {
     return null;
   }
 
   const openChat = () => {
     announceWidgetOpened("chat");
     setIsOpen(true);
-    setShowInvite(false);
-    window.sessionStorage.setItem(chatInviteStorageKey, "1");
     sendGTMEvent({
       event: "chat_open",
       location: "chat_widget",
@@ -339,13 +292,6 @@ export function ChatLeadWidget() {
 
   const closeChat = () => {
     setIsOpen(false);
-    setShowInvite(false);
-    window.sessionStorage.setItem(chatInviteStorageKey, "1");
-  };
-
-  const dismissInvite = () => {
-    setShowInvite(false);
-    window.sessionStorage.setItem(chatInviteStorageKey, "1");
   };
 
   const resetChat = () => {
@@ -500,7 +446,6 @@ export function ChatLeadWidget() {
       });
       measureOpenAICustomerAction("lead_created");
       setStatus("success");
-      window.sessionStorage.setItem(chatInviteStorageKey, "1");
     } catch {
       setStatus("error");
       setErrorMessage("Network error. Please call us instead.");
@@ -803,25 +748,6 @@ export function ChatLeadWidget() {
         </section>
       ) : null}
 
-      {showInvite && !isOpen ? (
-        <div className="pointer-events-auto mb-3 mr-1 flex max-w-[18rem] items-start gap-3 rounded-2xl rounded-br-sm border border-border bg-white px-4 py-3 text-sm leading-6 text-foreground shadow-[0_14px_36px_rgba(15,42,86,0.16)]">
-          <button
-            type="button"
-            onClick={openChat}
-            className="min-w-0 flex-1 text-left"
-          >
-            Need help with an appliance? Our assistant bot can collect a quick request here.
-          </button>
-          <button
-            type="button"
-            onClick={dismissInvite}
-            aria-label="Dismiss chat invitation"
-            className="-mr-1 mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-slate-100 hover:text-foreground"
-          >
-            <CloseIcon className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      ) : null}
 
       <button
         type="button"
@@ -833,9 +759,6 @@ export function ChatLeadWidget() {
           isOpen ? "hidden sm:inline-flex" : "inline-flex"
         }`}
       >
-        {showInvite && !isOpen ? (
-          <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-primary" />
-        ) : null}
         {isOpen ? <CloseIcon className="h-5 w-5" /> : <BotIcon className="h-6 w-6" />}
       </button>
     </div>

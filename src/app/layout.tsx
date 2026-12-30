@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/housecall-pro-config";
 import { CookieConsent } from "@/components/ui/cookie-consent";
 import { GlobalWidgets } from "@/components/ui/global-widgets";
-import { HousecallProChatScript } from "@/components/ui/housecall-pro-chat-script";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -66,9 +65,6 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <HousecallProChatScript />
-      </head>
       <GoogleTagManager gtmId="GTM-M2RWZXK9" />
       <Script
         id="openai-pixel"

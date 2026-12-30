@@ -541,11 +541,6 @@ body:has(.home-wide) [data-cookie-banner] :is(p, a) {
 .home-wide .home-region .home-search input:focus-visible {
   outline: none;
 }
-body:has(.home-wide)
-  [data-widget-collapsed]
-  > div:has([aria-label="Dismiss chat invitation"]) {
-  display: none;
-}
 @media (max-width: 767px) {
   .home-wide > nav[aria-label="Page scroll progress"] {
     top: 64px;
