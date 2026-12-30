@@ -1,5 +1,6 @@
 "use client";
 
+import { otherPoints } from "@/content/coverage-points";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, MapPin, Layers, X, Maximize, ChevronLeft, ChevronRight, Plus, Minus, LocateFixed } from "lucide-react";
@@ -111,22 +112,7 @@ async function asset<T>(file: string, signal: AbortSignal): Promise<T> {
   return response.json();
 }
 
-// Projected community centers outside the Census incorporated-place layer.
-// https://en.wikipedia.org/wiki/Indian_Land,_South_Carolina
-// https://en.wikipedia.org/wiki/Steele_Creek,_North_Carolina
-const otherPoints: Record<string, Point> = {
-  "Indian Land": [117, 1498],
-  "Steele Creek": [18, 1366],
-  // NC locality centers projected with the same scale as scripts/build-coverage.mjs.
-  // Coordinates from the respective Wikipedia locality entries and GNIS 990591 (Mount Ulla).
-  "Cleveland": [259, 767],
-  "Woodleaf": [333, 731],
-  "Colfax": [802, 388],
-  "Linwood": [555, 749],
-  "Pleasant Garden": [1010, 541],
-  "Mount Ulla": [222, 842],
-  "Spencer": [468, 801],
-};
+
 const defaults = { charlotte: "Charlotte", triad: "Greensboro" };
 const origins: Record<Region, Point> = { triad: [38, 120], charlotte: [-460, 770] };
 const featuredRoutes: Record<string, string[]> = {

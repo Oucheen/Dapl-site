@@ -1,3 +1,5 @@
+import { localBrands, localAreas } from "@/content/local-directory";
+import { LocalCarousel, LocalNavigation } from "@/components/sections/local-navigation";
 import { socialMetadata, createCitySchema } from "@/lib/public-seo";
 import { CalendarCheck, MapPin, Phone, Clock3 } from "lucide-react";
 import { CoverageHero, CoverageList } from "./coverage-hero";
@@ -121,6 +123,7 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <LocalNavigation key={page.slug} areas={localAreas} brands={localBrands} city={page.city}>
       <Header logoHref="/" />
       <main>
         <Breadcrumbs
@@ -180,7 +183,9 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
               Call +1 (980) 393-6588
             </TrackedAnchor>
           </div>
+          <a href="#local-brands" className="mt-4 inline-flex text-sm font-bold text-primary hover:underline">Find my brand →</a>
         </CoverageHero>
+        <LocalCarousel />
 
         <section className="bg-background py-20">
           <div className="container-shell">
@@ -295,6 +300,7 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
         />
       </main>
       <Footer />
+      </LocalNavigation>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(serviceSchema) }}

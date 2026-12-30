@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { FadeUp } from "@/components/ui/fade-up";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { brandPagesDirectory as brands } from "@/content/brand-pages";
+import { brandPagesDirectory as brands } from "@/content/brand-directory";
 
 export function BrandsSection() {
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -73,7 +73,7 @@ export function BrandsSection() {
                   <Link
                     href={`/brands/${brand.slug}`}
                     className="grid h-full place-items-center px-5 py-6 sm:px-6"
-                    aria-label={`${brand.name} appliance repair in Charlotte, NC`}
+                    aria-label={`${brand.name} appliance repair in NC and SC`}
                   >
                     <div className="flex h-16 w-44 items-center justify-center sm:h-[72px] sm:w-52 md:h-20 md:w-56">
                       <Image

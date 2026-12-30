@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocalArea } from "./local-navigation";
 import { FadeUp } from "@/components/ui/fade-up";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -90,7 +91,9 @@ export function ContactSection({
   successMessage = "Thank you — your message was sent. We will contact you soon.",
 }: ContactSectionProps = {}) {
   const [units, setUnits] = useState(() => [newUnit(defaultAppliance)]);
+  const {area} = useLocalArea();
   const [fields, setFields] = useState(initial);
+  const lastArea = useRef<string | undefined>(undefined);
   const [step, setStep] = useState(1);
   const clearSelectedStreet = useCallback(() => {
     setFields((current) => ({ ...current, street: "" }));
@@ -135,7 +138,7 @@ export function ContactSection({
           insertedSymptoms: [...(unit.insertedSymptoms || []).filter(line => !previous.includes(line)), ...fresh.insertedSymptoms]
         }, ...current.slice(1)];
       });
-      setFields(f => f.street || (f.zip && !zip) ? f : { ...f, city, state, zip });
+      setFields(f => f.street || (!city && !zip) ? f : { ...f, city, state, zip: zip || (city === f.city ? f.zip : "") });
     }
     window.addEventListener("dapl:brand-request", applySelection);
     return () => window.removeEventListener("dapl:brand-request", applySelection);
@@ -169,6 +172,19 @@ export function ContactSection({
       sessionStorage.setItem(key, JSON.stringify({ fields, units }));
     } catch {}
   }, [fields, units, key, draftReady, success]);
+  useEffect(() => {
+    if (!draftReady || !area) return;
+    const frame = requestAnimationFrame(() => {
+      const previous = lastArea.current;
+      lastArea.current = area.city;
+      setFields(f => {
+        if (f.street || (f.city && f.city !== previous && f.city !== area.city)) return f;
+        const zip = area.zips.includes(f.zip) ? f.zip : area.zips.length === 1 ? area.zips[0] : "";
+        return { ...f, city: area.city, state: area.state, zip };
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [area, draftReady, success]);
   const update = (patch: Partial<typeof initial>) => {
     setFields((f) => ({ ...f, ...patch }));
     setError("");

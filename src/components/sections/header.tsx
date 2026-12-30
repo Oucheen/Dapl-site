@@ -1,12 +1,14 @@
 "use client";
 
+import { useBrandHref } from "./local-navigation";
+
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
-import { brandPages } from "@/content/brand-pages";
+import { brandPagesDirectory } from "@/content/brand-directory";
 
 const navItems = [
   { href: "/#offer", label: "Offer" },
@@ -31,7 +33,7 @@ const applianceLinks = [
   { href: "/commercial-refrigerator-repair-charlotte-nc", label: "Commercial Refrigerator Repair" },
 ];
 
-const brandLinks = brandPages.map((brand) => ({
+const brandLinks = brandPagesDirectory.map((brand) => ({
   href: `/brands/${brand.slug}`,
   label: `${brand.name} Appliance Repair`,
 }));
@@ -41,6 +43,7 @@ type HeaderProps = {
 };
 
 export function Header({ logoHref }: HeaderProps = {}) {
+  const brandHref = useBrandHref();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAppliancesOpen, setIsAppliancesOpen] = useState(false);
   const [isBrandsOpen, setIsBrandsOpen] = useState(false);
@@ -171,7 +174,7 @@ export function Header({ logoHref }: HeaderProps = {}) {
                       {(item.dropdown === "appliances" ? applianceLinks : brandLinks).map((link) => (
                         <Link
                           key={link.href}
-                          href={link.href}
+                          href={brandHref(link.href)}
                           className="rounded-xl px-4 py-3 text-sm font-semibold text-foreground/85 transition hover:bg-primary/5 hover:text-primary"
                         >
                           {link.label}
@@ -279,7 +282,7 @@ export function Header({ logoHref }: HeaderProps = {}) {
                             {(item.dropdown === "appliances" ? applianceLinks : brandLinks).map((link) => (
                               <Link
                                 key={link.href}
-                                href={link.href}
+                                href={brandHref(link.href)}
                                 onClick={closeMenu}
                                 className="py-2 text-sm font-semibold text-foreground/75 transition hover:text-primary"
                               >

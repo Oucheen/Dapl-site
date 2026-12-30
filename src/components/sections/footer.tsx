@@ -1,9 +1,11 @@
 "use client";
 
+import { useBrandHref } from "./local-navigation";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { brandPagesDirectory } from "@/content/brand-pages";
+import { brandPagesDirectory } from "@/content/brand-directory";
 import { serviceAreaPagesDirectory } from "@/content/service-areas";
 import { businessSocialLinks } from "@/content/social-links";
 
@@ -38,6 +40,7 @@ const featuredBrands = popularBrands
   .filter((brand): brand is NonNullable<typeof brand> => Boolean(brand));
 
 export function Footer() {
+  const brandHref = useBrandHref();
   const [showAllAreas, setShowAllAreas] = useState(false);
   const [showAllBrands, setShowAllBrands] = useState(false);
   const visibleServiceAreas = showAllAreas ? serviceAreaPagesDirectory : featuredServiceAreas;
@@ -170,7 +173,7 @@ export function Footer() {
                   {visibleBrands.map((brand) => (
                     <Link
                       key={brand.slug}
-                      href={`/brands/${brand.slug}`}
+                      href={brandHref(`/brands/${brand.slug}`)}
                       className="underline-offset-4 hover:text-primary hover:underline"
                     >
                       {brand.name}

@@ -1,0 +1,837 @@
+{
+  "Samsung": {
+    "symptoms": {
+      "Refrigerator": "Ice clumps in the dispenser while the freezer stays cold. Is the bucket frozen together or simply empty?",
+      "Washer": "Water left under the door after a rinse helps distinguish a slow drain from a skipped spin.",
+      "Dryer": "A countdown that falls to one minute with damp towels suggests checking how the cycle senses moisture.",
+      "Dishwasher": "A leak warning just after filling calls for a different inspection than water escaping during pump-out.",
+      "Oven": "If the divider is installed, identify which cavity misses the target and the cooking mode selected.",
+      "Cooktop": "A flashing pan symbol on one induction zone can help narrow down where cookware detection fails.",
+      "Freezer": "Frost under the pullout basket can prevent the drawer from closing flush on both sides."
+    },
+    "faq": [
+      {
+        "question": "Can I book just the ice dispenser on a Samsung French door unit?",
+        "answer": "Yes. Specify whether the bucket contains loose cubes, a solid block or no ice. That separates delivery issues from ice production."
+      }
+    ]
+  },
+  "LG": {
+    "symptoms": {
+      "Washer": "Repeated attempts to balance before spin can extend a cycle. Describe the load and final water level.",
+      "Dryer": "A Flow Sense warning alongside slow drying makes the exhaust path an important part of the visit.",
+      "Refrigerator": "A cold freezer with warm door shelves calls for comparing temperatures across the fresh food compartment.",
+      "Dishwasher": "If an upper rack stays dirty, tell us whether the lower rack washes normally and the dispenser opens.",
+      "Oven": "Uneven browning limited to convection gives a useful comparison with results from conventional bake.",
+      "Cooktop": "A touch panel that lights up yet ignores one zone behaves differently from a completely locked panel.",
+      "Freezer": "Ice cream softening in the top basket first can reveal a temperature difference across the drawer."
+    },
+    "faq": [
+      {
+        "question": "Should I mention a Flow Sense warning if my LG dryer still heats?",
+        "answer": "Yes. Include the indicator and average drying time. Heating and moving moist air out of the drum are separate parts of drying."
+      }
+    ]
+  },
+  "Bosch": {
+    "symptoms": {
+      "Dishwasher": "Water above the filter after the final rinse helps distinguish a drain interruption from ordinary moisture on dishes.",
+      "Oven": "A cooling fan that keeps running after the cavity has cooled deserves a different check from normal cooldown.",
+      "Refrigerator": "Water beneath a bottom drawer can come and go with cooling cycles. Note whether the back wall also ices up.",
+      "Cooktop": "If two adjacent induction zones quit together, include their positions and any symbols that flash in sequence.",
+      "Washer": "A compact washer that pauses with suds still visible may be extending the rinse before spin.",
+      "Dryer": "On a ventless unit, a full-container warning with an empty tank points toward condensate collection."
+    },
+    "faq": [
+      {
+        "question": "Why are my Bosch dishwasher glasses dirty only on top?",
+        "answer": "Water may not be reaching the rack evenly. Mention any recent rack height change and whether detergent remains in the cup."
+      }
+    ]
+  },
+  "Whirlpool": {
+    "symptoms": {
+      "Dryer": "A timed cycle that finishes warm but leaves heavy seams wet calls for a look at drying time and airflow.",
+      "Washer": "A door that remains locked with water visible makes the last completed drain step particularly useful.",
+      "Refrigerator": "If ice production stops but the dispenser still supplies water, include the last successful batch date.",
+      "Dishwasher": "A tablet left intact behind a closed dispenser suggests checking release timing and rack clearance.",
+      "Oven": "If bake takes longer after a cleaning cycle, mention whether broil and the oven light still respond.",
+      "Cooktop": "A radiant element that stays hot on its lowest setting needs a control check. Stop using that zone.",
+      "Freezer": "A frost ridge near one lid corner may reveal where a chest freezer loses its seal.",
+      "Ice Machine": "Thin sheets that break into tiny pieces can help distinguish ice formation issues from bin storage problems.",
+      "Wine Cooler": "A steady display with warm bottles calls for a comparison between the selected setting and actual cabinet temperature."
+    },
+    "faq": [
+      {
+        "question": "Do you need the Whirlpool ice machine model or the refrigerator model?",
+        "answer": "For a built-in ice maker inside a refrigerator, use the refrigerator model. A freestanding or undercounter ice machine has its own identification label."
+      }
+    ]
+  },
+  "GE": {
+    "symptoms": {
+      "Refrigerator": "A dispenser that hums without delivering cubes may have ice in the bucket but trouble moving it forward.",
+      "Washer": "Banging during acceleration and grinding during agitation occur at different points in a top loader's drive cycle.",
+      "Dishwasher": "If the tub fills but spray never starts, note whether you hear a wash motor or only a brief drain.",
+      "Dryer": "A drum that squeaks once per revolution gives a different clue from a continuous high-pitched whistle.",
+      "Oven": "A blank clock after an interruption and an oven that accepts settings without heating need different checks.",
+      "Cooktop": "Continued clicking after a burner lights can affect one igniter or several. Identify which controls were in use.",
+      "Freezer": "An upright unit with frost across the rear panel and warmer upper shelves may have restricted air movement.",
+      "Wine Cooler": "A rattle that starts only as cooling begins can be easier to locate with a short recording.",
+      "Ice Machine": "Hollow cubes and a slower harvest after a filter change make water delivery worth reviewing."
+    },
+    "faq": [
+      {
+        "question": "Why does my GE dishwasher show C1?",
+        "answer": "On models using this code, pumping water out took longer than two minutes. Note whether the tub drained eventually or water remained.",
+        "source": "https://products.geappliances.com/appliance/gea-support-search-content?contentId=16673"
+      },
+      {
+        "question": "Can I request service just for the GE double oven's lower section?",
+        "answer": "Yes. Send the model for the complete assembly and specify which oven still heats and which display responds."
+      }
+    ]
+  },
+  "KitchenAid": {
+    "symptoms": {
+      "Dishwasher": "Grit on upper-rack glasses with clean plates below suggests checking how water reaches the upper spray assembly.",
+      "Refrigerator": "If the center divider on a French door catches, describe which door no longer sits flush.",
+      "Oven": "Uneven results between two racks can help distinguish air circulation issues from a whole-cavity temperature problem.",
+      "Cooktop": "A simmer setting that cycles between a hard boil and no heat deserves a zone-specific control check.",
+      "Ice Machine": "A thick slab that fails to separate into cubes suggests checking the cutting stage after ice forms.",
+      "Wine Cooler": "If a dual-zone cellar cools only the lower shelves, include both readings and the selected limits."
+    },
+    "faq": [
+      {
+        "question": "What does KitchenAid F8E4 indicate?",
+        "answer": "On dishwashers covered by this guide, water was detected in the drip tray. Pause use and tell us if the warning followed installation or a leak.",
+        "source": "https://producthelp.kitchenaid.com/Dishwashers/Product_Info/Dishwasher_Product_Assistance/Dishwasher_Error_Codes_-_Reading"
+      },
+      {
+        "question": "Does it matter if my KitchenAid ice machine makes a slab but no cubes?",
+        "answer": "Yes. Making ice and dividing it into cubes are different steps. Mention whether the slab stays in place or falls into the bin intact."
+      }
+    ]
+  },
+  "Frigidaire": {
+    "symptoms": {
+      "Refrigerator": "Produce freezing near a vent while drinks stay warm elsewhere is a useful clue about air distribution.",
+      "Freezer": "A door alarm with the door shut calls for checking closure, seal contact and the door signal.",
+      "Dishwasher": "A start light that blinks every time the door closes can help identify an interrupted latch sequence.",
+      "Oven": "If the clock advances but preheat never ends, include the target and the highest displayed reading.",
+      "Cooktop": "A large expandable ring that heats only in the center can be traced separately from other surface elements.",
+      "Washer": "Water dripping from the dispenser during fill has a different pattern from a door leak during tumbling.",
+      "Dryer": "Clothes catching at the front of the drum can leave repeated marks or tears on light fabrics."
+    },
+    "faq": [
+      {
+        "question": "Is CL on a Frigidaire dishwasher a parts warning?",
+        "answer": "On models with the Close Door prompt, CL means the machine is waiting for the door to close. Report if it persists with the door fully seated.",
+        "source": "https://owner.frigidaire.com/support-articles/article/1852991-what-do-i-do-if-my-dishwasher-is-showing-a-message-code-"
+      },
+      {
+        "question": "What if my Frigidaire range heats only the inner ring?",
+        "answer": "List the affected element and whether the outer ring indicator turns on. A photo of the control markings helps identify the element configuration."
+      }
+    ]
+  },
+  "Maytag": {
+    "symptoms": {
+      "Washer": "A top loader that senses for several minutes without adding water may be stopping before the wash stage.",
+      "Dryer": "If sensor drying ends abruptly on mixed loads, describe how damp the heavier pieces remain.",
+      "Refrigerator": "A loud buzz during water dispensing with weak flow helps isolate the supply side from cooling performance.",
+      "Dishwasher": "A wet floor near one corner during spray calls for checking the door edge and wash pattern.",
+      "Oven": "A lower cavity that warms slowly while the upper oven works provides a useful comparison for dual models.",
+      "Cooktop": "A loose control that turns without changing heat should be identified by burner position and control style.",
+      "Freezer": "If the compressor seems to run continuously, note whether the temperature still rises overnight."
+    },
+    "faq": [
+      {
+        "question": "Why does F9 E1 appear before my Maytag washer spins?",
+        "answer": "On supported front loaders it means draining took too long. A photo of the remaining water level helps explain why spin was delayed.",
+        "source": "https://producthelp.maytag.com/Laundry/Washers/Front_Load_Washers/Error_Codes/%22F%22_Error_Codes/F9_E1_-_Front_Load_Washer"
+      },
+      {
+        "question": "Can I book a Maytag top loader that never gets past Sensing?",
+        "answer": "Yes. Include how long it waits, whether water enters and whether the lid locks. These details identify the last completed step."
+      }
+    ]
+  },
+  "Kenmore": {
+    "symptoms": {
+      "Washer": "A washer that fills and immediately empties may have a drain installation issue, especially after a move.",
+      "Refrigerator": "A rhythmic knock when the ice maker cycles can be distinguished from a fan noise that stops on opening.",
+      "Dryer": "A dryer that starts cold but cuts out once warm needs the elapsed run time and load size.",
+      "Dishwasher": "Cloudy glasses with detergent grit suggest a different wash issue from mineral spots that appear after drying.",
+      "Oven": "A temperature display that resets mid-bake can explain interrupted cooking even when the oven initially heats.",
+      "Cooktop": "Identify whether a failed burner uses a coil, smooth glass element or gas ignition before requesting parts.",
+      "Freezer": "A sheet of ice under the bottom basket often reappears in a different spot from door-edge frost."
+    },
+    "faq": [
+      {
+        "question": "What does F21 on a Kenmore HE5 refer to?",
+        "answer": "It concerns draining on this front loader. Include the full model number because Kenmore uses different code systems across washer families.",
+        "source": "https://www.searspartsdirect.com/diy/error-codes/washer-repair/1234598/kenmore-he5-front-load-washer/yxwnm"
+      },
+      {
+        "question": "Which number identifies my Kenmore appliance?",
+        "answer": "Copy the full model from the appliance label, including digits before any period. A series name on the front can cover several designs."
+      }
+    ]
+  },
+  "Amana": {
+    "symptoms": {
+      "Washer": "A locked lid and a repeating click before fill can indicate that the cycle never received a closed signal.",
+      "Dryer": "If the timer advances with no drum movement, say whether the motor hums or the machine stays quiet.",
+      "Oven": "A functioning broiler with pale food on the bottom helps narrow down the missing source of heat.",
+      "Refrigerator": "Moisture between doors deserves attention if the gaskets look uneven or the freezer door rebounds.",
+      "Dishwasher": "If wash water stays cold and grease remains, include the selected cycle and any drying problems.",
+      "Freezer": "A chest freezer that clicks at intervals without cooling needs a record of whether it ever starts running."
+    },
+    "faq": [
+      {
+        "question": "What should I report for Amana F9 E1?",
+        "answer": "This front-load washer warning flags a slow drain. Tell us if it began after moving the washer or changing the drain connection.",
+        "source": "https://producthelp.amana.com/Laundry/Washers/Front_Load_Washers/Error_Codes/%22F%22_Error_Codes/F9_E1_-_Front_Load_Washer"
+      },
+      {
+        "question": "Why does the Amana dryer timer move while the drum stays still?",
+        "answer": "The timer can advance without confirming drum movement. Tell us if you heard a motor, a short hum or silence when the cycle started."
+      }
+    ]
+  },
+  "Electrolux": {
+    "symptoms": {
+      "Washer": "An interrupted final rinse with the door still locked calls for checking water removal before investigating release.",
+      "Dryer": "A steam cycle that leaves a wet patch in one place may involve water delivery during refresh.",
+      "Dishwasher": "If the door opens normally but water pools below it, note when during the cycle the drip starts.",
+      "Refrigerator": "Condensation along a drawer front can help locate a gap even if the main door seals fully.",
+      "Oven": "A slow temperature recovery after opening the oven can explain why successive batches cook differently.",
+      "Cooktop": "If a bridge setting works on only one side, identify both linked zones and the cookware footprint.",
+      "Freezer": "A warning that returns after the temperature recovers may be intermittent. Include the reading during the alert."
+    },
+    "faq": [
+      {
+        "question": "What does E21 mean on an Electrolux front loader?",
+        "answer": "The pump-out stage ran too long. Mention whether this happened during the wash or final rinse and whether water remains behind the glass.",
+        "source": "https://owner.electrolux.com/support-articles/article/1820072-laundry-front-loading-washer-displaying-error-code-e21-long-pump-out-time-"
+      },
+      {
+        "question": "What if my Electrolux dryer leaves wet spots only on refresh?",
+        "answer": "Identify the steam option and where the wet patch appears. An isolated wet spot on refresh needs different checks from an entire damp load."
+      }
+    ]
+  },
+  "Haier": {
+    "symptoms": {
+      "Refrigerator": "A compact refrigerator that cools only near the back plate may have a pronounced shelf-to-shelf temperature difference.",
+      "Freezer": "Frost around a small internal flap can keep it from seating and reduce usable freezer space.",
+      "Dishwasher": "A compact machine that stops soon after taking in water needs the last lit wash indicator recorded.",
+      "Oven": "If the temperature drops during a long bake, report whether the display changes or only the cooking result.",
+      "Cooktop": "A zone that refuses to restart after the surface warms up may be responding to a temperature limit.",
+      "Washer": "In a combination unit, a wash that finishes with standing water can prevent the drying stage from starting.",
+      "Dryer": "When a combo load comes out warm and damp, note the drying selection and approximate amount of laundry."
+    },
+    "faq": [
+      {
+        "question": "Why does a Haier combo stop with Err2?",
+        "answer": "The combination washer and dryer guide identifies a drainage problem. Let us know if it stops before drying begins.",
+        "source": "https://www.haierappliances.com/support/support-content/34889"
+      },
+      {
+        "question": "Can I report a Haier compact fridge installed under a desk?",
+        "answer": "Yes. Mention the space around it and whether the small freezer section still gets cold. A photo of the installation can help."
+      }
+    ]
+  },
+  "Hotpoint": {
+    "symptoms": {
+      "Oven": "A faint glow with no rise in oven temperature calls for checking the heating sequence for that specific fuel type.",
+      "Cooktop": "A burner that heats intermittently when its dial stays still needs attention to the matching control and element.",
+      "Washer": "If the basket never reaches spin speed, note whether the agitator moved during wash.",
+      "Refrigerator": "Soft frozen food along the door but firm packages at the back can signal uneven sealing.",
+      "Dishwasher": "A dial that stalls before rinse can leave wash water in the tub with detergent still present.",
+      "Dryer": "A motor sound without tumbling on a timer model helps narrow the inspection to drum movement."
+    },
+    "faq": [
+      {
+        "question": "Does F05 mean the same thing on every Hotpoint washer?",
+        "answer": "The UK washer guide associates F05 with a waste pipe blockage or pump issue. For a US appliance we need the model number to check which code list applies.",
+        "source": "https://www.hotpoint.co.uk//service/washer-dryer-repair/error-codes"
+      },
+      {
+        "question": "Do you need the fuel type for a Hotpoint oven appointment?",
+        "answer": "Yes. Include gas or electric and whether the surface burners still work. The heating systems and parts vary by configuration."
+      }
+    ]
+  },
+  "Magic Chef": {
+    "symptoms": {
+      "Refrigerator": "Ice building against the back of a mini fridge may crowd the shelves even while the door compartment warms.",
+      "Wine Cooler": "A cooler that displays one temperature while bottles fluctuate needs the model and the shelf affected.",
+      "Oven": "Uneven heating in a compact oven is easier to assess with the rack position and selected cooking function.",
+      "Washer": "If a portable washer fills slowly at a sink, describe the faucet connection and the point where filling stops.",
+      "Dishwasher": "On a countertop dishwasher, water backing up at the sink connection may interrupt the final drain."
+    },
+    "faq": [
+      {
+        "question": "Why does the Magic Chef MCSTCW17W5 show E1?",
+        "answer": "The portable washer has not reached its required water level within 30 minutes. Include the faucet setup and whether any water entered.",
+        "source": "https://manuals.plus/m/05a45fc0878410b5e116b91b8289713f92184cd01ae0aaa2d81289d25dfeb868_optim.pdf#page=18"
+      },
+      {
+        "question": "Which connection should I describe for a Magic Chef countertop dishwasher?",
+        "answer": "Tell us whether it hooks to a faucet or fixed plumbing and whether the leak starts during fill or when water returns to the sink."
+      }
+    ]
+  },
+  "Crosley": {
+    "symptoms": {
+      "Washer": "If a cycle stops between wash and spin, standing water helps separate drainage trouble from a drive issue.",
+      "Freezer": "A power light that stays on while food softens tells us the cabinet has power but cooling needs inspection.",
+      "Dryer": "A scraping sound at the front edge that changes with drum speed helps locate wear.",
+      "Refrigerator": "Water collecting inside the crisper after each cooling cycle may follow a blocked drainage path.",
+      "Dishwasher": "If the wash arms leave the same rack area dirty each time, note the pattern and detergent condition."
+    },
+    "faq": [
+      {
+        "question": "What does E21 mean in the Crosley washer guide?",
+        "answer": "The linked guide directs attention to the drain hose and filter. Include your model and tell us if the tub still holds water.",
+        "source": "https://www.crosley.com/uploads/1/0/8/1/108167455/use___care_guide_45125.pdf#page=36"
+      },
+      {
+        "question": "Is a photo useful for a Crosley freezer with recurring frost?",
+        "answer": "A wide photo showing where frost begins helps us distinguish a lid-edge pattern from buildup across the interior wall."
+      }
+    ]
+  },
+  "Roper": {
+    "symptoms": {
+      "Washer": "A lid light that flashes before the basket moves can explain why a load never reaches high spin.",
+      "Dryer": "A dryer that runs only while the start button is held needs a check of the start and run controls.",
+      "Refrigerator": "If a top freezer stays cold but milk warms below, compare airflow near the upper and lower shelves."
+    },
+    "faq": [
+      {
+        "question": "Is the Lid Locked light on a Roper RTW4516FW normal?",
+        "answer": "Yes, the lid locks for higher spin speeds. Tell us if the light flashes or remains on after the basket stops and the cycle ends.",
+        "source": "https://www.roperappliances.com/content/dam/global/documents/roperappliances/Use-and-Care-Guide-RTW4516FW.pdf#page=3"
+      },
+      {
+        "question": "Do pauses during a Roper wash cycle mean it stopped?",
+        "answer": "Short pauses can occur as the washer changes stages. Record which indicator stays on if the machine never moves on to rinse or spin."
+      }
+    ]
+  },
+  "Admiral": {
+    "symptoms": {
+      "Washer": "Heavy loads that remain wet after the water disappears suggest a different spin issue from a tub that never empties.",
+      "Dryer": "A repeated thump as the drum turns may be easier to hear at startup than under a full load.",
+      "Refrigerator": "If the interior light works and cooling stops between cycles, record how long the quiet periods last."
+    },
+    "faq": [
+      {
+        "question": "When should an Admiral ATW4675YQ1 lid release?",
+        "answer": "The lock stays engaged while the basket slows. Wait for the Lid Locked light to go out and report if the lid stays locked after the machine stops.",
+        "source": "https://www.appliancefactoryparts.com/content/pdfs/212508-1.pdf#page=6"
+      },
+      {
+        "question": "What details help with an Admiral dryer that thumps?",
+        "answer": "Tell us if the sound repeats with each drum turn or fades as the dryer warms. A short recording from outside the unit is useful."
+      }
+    ]
+  },
+  "Estate": {
+    "symptoms": {
+      "Washer": "When a top loader agitates but then sits silently, the dial position can pinpoint the transition that failed.",
+      "Dryer": "A mechanical timer that never reaches Off may extend drying well beyond the chosen duration.",
+      "Refrigerator": "Frost spreading from one freezer corner after the door closes can reveal a local gap in the gasket."
+    },
+    "faq": [
+      {
+        "question": "Why does my Estate ETW4400XQ fill but sit still with the lid up?",
+        "answer": "The washer requires a closed lid for agitation and spin. If both remain inactive with the lid shut, include the cycle and dial position.",
+        "source": "https://manualsfile.com/product/4adgfcas4.html"
+      },
+      {
+        "question": "How can I describe an Estate refrigerator without a temperature display?",
+        "answer": "Include the dial position and any independent thermometer reading you already have. Describe which shelves warm up first."
+      }
+    ]
+  },
+  "Fisher & Paykel": {
+    "symptoms": {
+      "Dishwasher": "On a double DishDrawer, water left in only the upper drawer narrows the drain checks to that drawer and its connections.",
+      "Refrigerator": "If the refrigerator beeps when the doors appear closed, note whether a drawer or shelf sits forward.",
+      "Washer": "A bowl that repeatedly slows and tries to rebalance can leave sheets twisted and wet.",
+      "Dryer": "Lint warnings that return with short drying cycles make the timing of the alert useful for diagnosis.",
+      "Oven": "If a function selector responds but the display never confirms a temperature, include the selected mode.",
+      "Cooktop": "A pan detected on individual zones but lost in linked mode suggests checking the paired controls.",
+      "Freezer": "A freezer drawer that slides back open may have ice or uneven resistance along one runner.",
+      "Wine Cooler": "When a bottle rack catches the glass, note whether the door seal also pulls away on that side."
+    },
+    "faq": [
+      {
+        "question": "What does A3 mean on a DishDrawer?",
+        "answer": "The affected drawer cannot drain. Tell us which drawer shows A3 and whether the other one completes its program.",
+        "source": "https://support.fisherpaykel.com/au/s/article/a-code-displaying-on-dishdrawer-dishwasher"
+      },
+      {
+        "question": "Where do I find the right Fisher & Paykel product details for a stacked pair?",
+        "answer": "Use the label on the affected machine. The washer and dryer have separate model information even when installed together."
+      }
+    ]
+  },
+  "Cafe": {
+    "symptoms": {
+      "Oven": "If one wall oven loses its settings during preheat, indicate upper or lower and whether the clock resets.",
+      "Dishwasher": "An empty tub and a fill warning soon after Start point to the water intake stage.",
+      "Refrigerator": "A dispenser that works for cold water but fails on a specialty setting deserves a feature-specific description.",
+      "Cooktop": "If a control ring lights without changing output, identify the exact knob and zone it operates.",
+      "Wine Cooler": "Moisture concentrated on one side of the glass can help distinguish room humidity from a door fit issue.",
+      "Ice Machine": "A wet bin with steadily shrinking cubes calls for comparing production with how quickly ice melts."
+    },
+    "faq": [
+      {
+        "question": "What is the H20 message on a Cafe dishwasher?",
+        "answer": "On models using GE Appliances' H20 alert, too little water enters during fill. Include the program and whether the message occurs at startup or later.",
+        "source": "https://products.geappliances.com/appliance/gea-support-search-content?contentId=000060671"
+      },
+      {
+        "question": "What if my Cafe refrigerator dispenses cold water but one special feature fails?",
+        "answer": "Name the feature and describe what the dispenser screen shows. Include the full refrigerator model because dispenser options vary."
+      }
+    ]
+  },
+  "Monogram": {
+    "symptoms": {
+      "Refrigerator": "A paneled column that alarms after closing may have uneven reveal along the hinge or handle side.",
+      "Oven": "When the upper oven works but the lower display goes dark, include the configuration of the stacked units.",
+      "Dishwasher": "A hidden control panel that accepts a cycle but cancels as the door shuts may need a latch check.",
+      "Cooktop": "A griddle that heats only along one edge should be listed separately from the adjacent burners.",
+      "Wine Cooler": "A cabinet that runs warmer after surrounding cabinetry changes may need an installation clearance review.",
+      "Freezer": "A freezer column with frost around the top hinge may be losing seal contact behind a custom panel.",
+      "Ice Machine": "If water appears under a built-in ice maker only during drain cycles, describe the drain arrangement."
+    },
+    "faq": [
+      {
+        "question": "Why does my Monogram dispenser flash and beep?",
+        "answer": "On select side-by-side models with the door alarm enabled, this happens after more than two minutes with a door open. Report if it continues with both doors closed.",
+        "source": "https://products.geappliances.com/appliance/gea-support-search-content?contentId=36002"
+      },
+      {
+        "question": "Should I remove the cabinet panel before a Monogram visit?",
+        "answer": "Leave the panel in place. A photo showing the door gaps and the adjacent cabinets helps us plan access to the built-in unit."
+      }
+    ]
+  },
+  "JennAir": {
+    "symptoms": {
+      "Oven": "If the oven stops heating when convection begins, include the mode name and whether the fan starts.",
+      "Cooktop": "For downdraft models, distinguish weak extraction from a surface element that will not respond.",
+      "Refrigerator": "A bottom drawer that freezes vegetables while shelves stay warm suggests comparing individual compartment settings.",
+      "Dishwasher": "Water in the base after a recent installation calls for reviewing the supply and drain connections.",
+      "Wine Cooler": "A new vibration through adjacent cabinets may follow compressor cycles or contact with the built-in opening.",
+      "Freezer": "If the door alarm returns after a drawer is closed, note whether the interior light also stays on."
+    },
+    "faq": [
+      {
+        "question": "What does JennAir F8E4 mean after dishwasher installation?",
+        "answer": "It signals water in the drip tray on the listed models. Stop using the dishwasher and mention any recent work on the supply or drain.",
+        "source": "https://producthelp.jennair.com/Dishwashers/Product_Info/Dishwasher_Product_Assistance/Dishwasher_Error_Codes_-_Reading"
+      },
+      {
+        "question": "Can you check the fan on a JennAir downdraft cooktop?",
+        "answer": "Include the cooktop model and whether the fan is silent or running with weak airflow. Mention if it is a separate ventilation unit so we can confirm scope."
+      }
+    ]
+  },
+  "Thermador": {
+    "symptoms": {
+      "Oven": "A steam oven that requests water with a full tank may be failing to register the reservoir.",
+      "Dishwasher": "A fill alert before spray starts calls for checking incoming flow and how the dishwasher measures it.",
+      "Refrigerator": "When separate columns share trim, identify which control displays the warning and which side feels warm.",
+      "Cooktop": "If a low simmer cycles intermittently, include the burner position and whether higher settings are affected.",
+      "Freezer": "A warm column with heavy snow near the air outlets needs an airflow and frost inspection.",
+      "Wine Cooler": "A bottle compartment that warms only during long cooling runs may have uneven air circulation."
+    },
+    "faq": [
+      {
+        "question": "Does Thermador E14 identify a failed part?",
+        "answer": "The dishwasher may have a flow meter issue or a problem with incoming water. The code alone does not identify which one.",
+        "source": "https://www.thermador.com/us/en/c/post-purchase/bltd56588cf37dfef60/support/dishwashers/error-codes"
+      },
+      {
+        "question": "Is intermittent heat always a fault on a Thermador ExtraLow burner?",
+        "answer": "ExtraLow can cycle the flame to maintain a low setting. Tell us if the issue also affects regular heat settings or a different burner."
+      }
+    ]
+  },
+  "Viking": {
+    "symptoms": {
+      "Oven": "If broiling works but roasting takes longer than expected, specify the cavity and fuel source.",
+      "Cooktop": "On a rangetop with a griddle, note which cooking surface fails and whether its indicator comes on.",
+      "Refrigerator": "If the refrigerator fan becomes noisy before temperature rises, note where the sound is strongest.",
+      "Dishwasher": "A sanitize light that stays off after a shortened cycle needs context about the program and options selected.",
+      "Freezer": "If the freezer alarm coincides with an ice buildup around the dispenser chute, mention both symptoms.",
+      "Wine Cooler": "Uneven shelf temperatures with fog near the hinge can point toward air entering the storage compartment."
+    },
+    "faq": [
+      {
+        "question": "Is F2 on my Viking dishwasher an error?",
+        "answer": "On the 1 and 3 Series control layout in this manual, F2 labels the Sanitize function. A flashing message elsewhere on the display needs separate identification.",
+        "source": "https://www.vikingrange.com/MEDIA_CustomProductCatalog/m7233960_F21465_EN.pdf#page=14"
+      },
+      {
+        "question": "How should I describe a Viking range with a working oven and a cold griddle?",
+        "answer": "Identify the griddle as the affected surface and include the range width and model. This helps distinguish an integrated griddle from a removable plate."
+      }
+    ]
+  },
+  "Sub-Zero": {
+    "symptoms": {
+      "Refrigerator": "If a service message alternates with the temperature, record both compartment readings and the full display sequence.",
+      "Freezer": "A drawer gasket that folds inward may allow frost to form beneath the upper drawer front.",
+      "Wine Cooler": "A single warm zone in a stacked wine unit requires the affected zone number and both actual temperatures.",
+      "Ice Machine": "If production falls off after several normal batches, note the interval between drops and the bin level."
+    },
+    "faq": [
+      {
+        "question": "Why does EC40 alternate with Service on my Sub-Zero?",
+        "answer": "On the 600, 648PRO and 700 Series this can indicate extended freezer compressor operation. Include compartment temperatures and any recent door-ajar event.",
+        "source": "https://www.subzero-wolf.com/assistance/answers/sub-zero/common/sub-zero-error-code-ec40-and-service-flashing"
+      },
+      {
+        "question": "What if my Sub-Zero drawers are warm but the tall refrigerator is fine?",
+        "answer": "Tell us whether the drawers have their own model label and controls. Separate undercounter units may need their own service entry."
+      }
+    ]
+  },
+  "Wolf": {
+    "symptoms": {
+      "Oven": "A delayed preheat in one cavity can affect bake and convection differently. Include the mode and any lock message.",
+      "Cooktop": "If a burner repeatedly tries to relight at a steady setting, describe its position and whether other burners click."
+    },
+    "faq": [
+      {
+        "question": "What does F1 mean on a Wolf L Series wall oven?",
+        "answer": "The control did not sense the expected door lock or unlock position within 60 seconds. Leave the door unforced and note when the message appeared.",
+        "source": "https://www.subzero-wolf.com/assistance/answers/wolf/l-series-wall-oven/l-series-wall-oven-error-code-f1"
+      },
+      {
+        "question": "Which Wolf model should I send if my cooktop sits above a wall oven?",
+        "answer": "Send the label for the affected appliance. A separate cooktop and wall oven can have different model numbers even when they share a cabinet."
+      }
+    ]
+  },
+  "Miele": {
+    "symptoms": {
+      "Dishwasher": "A drain fault with water covering the filter may interrupt the program before drying begins.",
+      "Washer": "If the dispenser reports an empty detergent cartridge prematurely, include the affected slot and cycle count.",
+      "Dryer": "A condensate alert on a heat pump dryer may depend on whether water collects in a tank or drains directly.",
+      "Oven": "If steam escapes at one door corner during a cooking program, report the mode and gasket location.",
+      "Cooktop": "An induction display that alternates between a power level and a symbol may be losing pan detection.",
+      "Refrigerator": "A door that closes slowly but never seals can let condensation accumulate behind the interior drawers.",
+      "Freezer": "If an alarm appears during automatic defrost, note whether the temperature returns to its setting afterward.",
+      "Wine Cooler": "A persistent fan hum with a warm middle shelf warrants comparing readings between storage zones."
+    },
+    "faq": [
+      {
+        "question": "Why is there water in my Miele dishwasher with F11?",
+        "answer": "For G1xxx through G6xxx models, this fault concerns drainage. Note how much water is visible and whether the pump was audible.",
+        "source": "https://www.mieleusa.com/support/customer-assistance/dishwashing-1316/all/fault_f11_g_1xxxg_6xxx-92911423883"
+      },
+      {
+        "question": "Can I request service for one Miele TwinDos compartment?",
+        "answer": "Yes. Note the compartment number and whether the alert concerns cartridge recognition or detergent delivery. Include any exact display wording."
+      }
+    ]
+  },
+  "Dacor": {
+    "symptoms": {
+      "Oven": "A door that remains locked after the oven cools needs the displayed code and the last selected program.",
+      "Cooktop": "When touch controls ignore a single slider, identify its position and whether the rest of the panel responds.",
+      "Refrigerator": "If a panel-ready refrigerator door drags before closing, note which corner touches the cabinetry.",
+      "Dishwasher": "A cycle that ends with a full detergent cup may have stopped before release or encountered a dispenser obstruction.",
+      "Wine Cooler": "If one temperature setting changes on its own, report whether the control panel also beeps or resets."
+    },
+    "faq": [
+      {
+        "question": "What does C-d1 mean on a Dacor DOP48M86DLS range?",
+        "answer": "The manual points to a door lock out of position. Include which door is affected and whether the oven had just completed a cleaning cycle.",
+        "source": "https://www.canadianappliance.ca/pdf/dacor/freestanding-gas-range/DOP48M86DLS-user-and-care-manual-canada.pdf#page=71"
+      },
+      {
+        "question": "Does a Dacor double oven need two requests if both clocks reset?",
+        "answer": "Describe both displays in one request for a single double oven. Note whether they reset together or only when one cavity heats."
+      }
+    ]
+  },
+  "Asko": {
+    "symptoms": {
+      "Dishwasher": "A water outlet warning after rinsing makes the level above the filter a useful detail.",
+      "Washer": "A wash that stops during rinse with the pump still audible can leave a door locked and water visible.",
+      "Dryer": "If the laundry room becomes humid during a dryer cycle, include the dryer's venting arrangement."
+    },
+    "faq": [
+      {
+        "question": "What does F11 indicate on an ASKO DFI544H/1?",
+        "answer": "This model reports a drain fault. Tell us if water covers the filter after the program stops. The linked manual is in Russian.",
+        "source": "https://ru.asko.com/upload/iblock/4ab/xiux65pvzoyz5gtdl9d57389vhdz9b7n.PDF#page=36"
+      },
+      {
+        "question": "What should I include for an ASKO dryer installed inside a closet?",
+        "answer": "List the model and whether it vents outside, collects water in a tank or connects to a drain. Mention any recent change to the enclosure."
+      }
+    ]
+  },
+  "Beko": {
+    "symptoms": {
+      "Refrigerator": "A fresh food compartment that warms while the freezer display stays steady needs a separate temperature reading.",
+      "Dishwasher": "Powder caked in a damp cup can accompany weak spray even when the door opens fully.",
+      "Washer": "A spin that repeatedly restarts with one heavy item may trigger an imbalance message.",
+      "Dryer": "A heat pump cycle that grows progressively longer calls for reviewing lint alerts and moisture collection.",
+      "Oven": "If a fan-assisted program browns one side first, describe which part of the tray stays pale.",
+      "Cooktop": "A surface indicator that remains lit long after cooling calls for a check of the temperature signal.",
+      "Freezer": "An alarm after a door opening that lasts through the night deserves the highest observed temperature."
+    },
+    "faq": [
+      {
+        "question": "Why did my Beko washer skip spin with E18?",
+        "answer": "On the B7WFU69418WB-ES, an unbalanced load can prevent spin from starting. Mention if the same thing happens with ordinary mixed loads.",
+        "source": "https://www.beko.com/content/dam/slovenia-si-aem/slovenia-si-aemProductCatalog/product-documents/7004140004-B7WFU69418WB-ES/en-US-7004140004-MDM2-USER-MANUAL-FILE-en-US.pdf#page=46"
+      },
+      {
+        "question": "What if the Beko fridge display looks normal but the food compartment is warm?",
+        "answer": "Include the setting and a separate temperature reading if available. Note whether the freezer remains cold and which shelf feels warmest."
+      }
+    ]
+  },
+  "Blomberg": {
+    "symptoms": {
+      "Washer": "A compact front loader that vibrates inside a closet may move only when spin speed builds.",
+      "Dishwasher": "A pump that runs continuously with a flashing warning can signal the dishwasher has entered flood protection.",
+      "Refrigerator": "A refrigerator fitted behind a panel may fail to close if the panel catches the adjacent door.",
+      "Dryer": "If a ventless dryer stops with a water warning, identify the tank or direct drain setup.",
+      "Oven": "A blank display after a timed cooking program may affect the clock as well as the heating controls.",
+      "Cooktop": "A heating zone that shuts down when another starts needs the positions and selected power levels.",
+      "Freezer": "Frost between stacked bins can prevent full drawer travel even if the outer door looks closed."
+    },
+    "faq": [
+      {
+        "question": "What does a flashing E:01 mean on a Blomberg LDVN2284?",
+        "answer": "This model can activate protection against overflow or leakage. Stop the cycle and report whether the pump keeps running.",
+        "source": "https://www.blomberguk.com/products/download?filename=LDVN2284_IB_Blomberg_TC.pdf#page=32"
+      },
+      {
+        "question": "Can I request service for a stacked Blomberg compact washer?",
+        "answer": "Yes. Mention that the dryer is stacked and describe the available access on each side. Leave the pair in place for the visit."
+      }
+    ]
+  },
+  "Speed Queen": {
+    "symptoms": {
+      "Washer": "If a washer finishes with water in the basket, report whether the drain sound continued until the display changed.",
+      "Dryer": "A load that needs extra time only on automatic cycles gives a useful comparison with timed drying."
+    },
+    "faq": [
+      {
+        "question": "What does Er, dr mean on a Speed Queen AWNE92?",
+        "answer": "The control reports water remaining at the end of the wash cycle. Tell us whether the tub drained partially before the message appeared.",
+        "source": "https://speedqueen.com/au/wp-content/uploads/sites/21/2019/05/AWNE92-BLACK-USER-GUIDE-AWNE92SN305AW01.pdf#page=23"
+      },
+      {
+        "question": "What information helps with a Speed Queen washer that stops mid-load?",
+        "answer": "Tell us if it uses a mechanical dial or digital controls. A photo of the dial position or status lights identifies the stage more precisely than elapsed time alone."
+      }
+    ]
+  },
+  "Insignia": {
+    "symptoms": {
+      "Refrigerator": "A garage refrigerator that fluctuates with room temperature needs the installation location and model number.",
+      "Freezer": "An upright cabinet that runs nonstop with a cold bottom and warm top may have uneven airflow.",
+      "Washer": "A slow fill with a repeating light pattern can identify which water level the cycle failed to reach.",
+      "Dryer": "If a cycle starts and ends within minutes, note whether the panel remains powered or goes blank.",
+      "Dishwasher": "Dishes left soapy with water in the sump can indicate an interrupted rinse or incomplete drain."
+    },
+    "faq": [
+      {
+        "question": "What does E1 on the Insignia NS-TWM41WH8A indicate?",
+        "answer": "This fill warning can appear when water takes more than 30 minutes to reach the required level. Tell us whether the flow slowed or stopped entirely.",
+        "source": "https://files.bbystatic.com/ElZs4Ms2pW3UMNyWLR2bFA%3D%3D/4E06E79C-8D79-41BB-98C1-2E2D65992EB7.pdf#page=30"
+      },
+      {
+        "question": "Should I mention that my Insignia freezer is in a garage?",
+        "answer": "Yes. Include the approximate room temperature when the problem appears and any recent weather change so we can check the model's operating range."
+      }
+    ]
+  },
+  "Hisense": {
+    "symptoms": {
+      "Refrigerator": "A click every few minutes with no steady cooling sound helps identify a possible startup interruption.",
+      "Freezer": "If frozen items soften during a mode change, include the selected compartment mode and displayed temperature.",
+      "Dishwasher": "An outlet fault near the end of washing may leave water above the filter after the pump stops.",
+      "Wine Cooler": "A display that holds steady while the top bottles warm calls for checking airflow between shelves."
+    },
+    "faq": [
+      {
+        "question": "What is a Hisense dishwasher F11 outlet fault?",
+        "answer": "On models covered by this manual, the dishwasher reports trouble removing water. Mention whether water remains above the filter.",
+        "source": "https://files.hisense-usa.com/download/f2564775f8864f59#page=25"
+      },
+      {
+        "question": "What should I send if my Hisense wine cooler display changes by itself?",
+        "answer": "Note whether the digits show a new setting briefly or stay changed. Include the selected temperature unit and any flashing icons."
+      }
+    ]
+  },
+  "Avanti": {
+    "symptoms": {
+      "Wine Cooler": "A flashing sensor message and a steadily warm cabinet are different clues. Record the message before it disappears.",
+      "Refrigerator": "A compact unit that cycles frequently beneath a counter may need a clearance and temperature review.",
+      "Freezer": "If ice forms around the lid after moving the unit, describe whether the cabinet and lid sit square.",
+      "Washer": "A portable machine that empties onto the floor during spin needs the drain hose location documented.",
+      "Dishwasher": "For a compact dishwasher that fills and then beeps, record which program lights flash together."
+    },
+    "faq": [
+      {
+        "question": "Does a flashing Avanti E1 mean the wine is too warm?",
+        "answer": "The WCF281E3SS guide identifies a temperature sensor fault. The code cannot tell you the actual bottle temperature.",
+        "source": "https://assets.ajmadison.com/ajmadison/itemdocs/wcf281e3ss_avanti_wine_cooler_manual.pdf#page=13"
+      },
+      {
+        "question": "Does the hookup matter for an Avanti portable washer leak?",
+        "answer": "Yes. A leak at the faucet adapter during fill and water escaping at the drain during spin involve different connections."
+      }
+    ]
+  },
+  "Danby": {
+    "symptoms": {
+      "Refrigerator": "A mini fridge that begins rattling after relocation may be vibrating against a cabinet during compressor startup.",
+      "Freezer": "If frost builds only on the underside of a chest lid, mention any gaps along the rim.",
+      "Wine Cooler": "A cellar with a working light but no display may have lost control power while other functions remain active.",
+      "Washer": "A portable washer that pauses between fills may lose flow at its faucet adapter.",
+      "Dishwasher": "An early intake warning with little water in the tub can interrupt the cycle before the detergent releases."
+    },
+    "faq": [
+      {
+        "question": "Why does my Danby DDW1804EW show E1?",
+        "answer": "Restricted water intake or low pressure can prevent filling. Report whether the warning appeared after plumbing work or from the first use.",
+        "source": "https://cdnns.danby.com/4973611/DDW1804EW_DDW1804EB_DDW1804EBSS_EFSOM_20210824.pdf#page=13"
+      },
+      {
+        "question": "Can I request service for a Danby dishwasher in a small apartment?",
+        "answer": "Yes. Specify whether it is countertop, portable or built in. Mention any faucet adapter so the technician can plan for the connection."
+      }
+    ]
+  },
+  "Summit": {
+    "symptoms": {
+      "Refrigerator": "An undercounter door that rebounds after closing may be meeting resistance at the toe kick or hinge.",
+      "Freezer": "If a built-in freezer cools slowly after installation, include the opening size and visible ventilation space.",
+      "Wine Cooler": "A sensor warning on a two-zone cabinet needs the exact code alongside the upper and lower readings.",
+      "Oven": "If a compact oven stops before reaching temperature, note whether the timer or heat indicator shuts off first.",
+      "Cooktop": "A small two-zone cooktop that loses both elements together needs a different check from a single weak ring."
+    },
+    "faq": [
+      {
+        "question": "Which zone does E1 or E2 refer to on a Summit wine cooler?",
+        "answer": "In the linked dual-zone guide, both messages refer to the upper air temperature sensor. Include the model so we can match the control layout.",
+        "source": "https://www.summitappliance.com/document/682#page=9"
+      },
+      {
+        "question": "What dimensions help with a Summit undercounter refrigerator request?",
+        "answer": "Send the model first, then the approximate opening width and any trim that blocks access. Leave the appliance installed."
+      }
+    ]
+  },
+  "U-Line": {
+    "symptoms": {
+      "Wine Cooler": "A wine unit with a vibrating shelf may become noisy only when the circulation fan starts.",
+      "Refrigerator": "If a drawer refrigerator runs warm after a remodel, note any changes around the front grille.",
+      "Ice Machine": "A water supply lamp with an empty bin helps distinguish low incoming flow from a bin-level interruption.",
+      "Freezer": "If frost blocks drawer travel, identify whether the buildup starts at the rear or along the face."
+    },
+    "faq": [
+      {
+        "question": "What does the water drop lamp mean on a U-Line UONP115?",
+        "answer": "The No Water indicator signals low water supply. Mention whether it stays on continuously or appears after several batches.",
+        "source": "https://www.u-line.com/userguide/pdf/index/sku/UONP115-SS01C/?new_version=78366#page=16"
+      },
+      {
+        "question": "Why is my U-Line ice bin wet even though ice keeps forming?",
+        "answer": "Some ice melts during storage. If water pools, tell us whether the machine uses a drain pump or gravity drain and when the pooling began."
+      }
+    ]
+  },
+  "True Residential": {
+    "symptoms": {
+      "Refrigerator": "A high-temperature notice on a built-in unit is easier to trace with the affected compartment and alarm history.",
+      "Wine Cooler": "If bottles on one rack are warmer than those below, include the rack position and zone setting.",
+      "Ice Machine": "Slow ice production in an outdoor kitchen can vary with ambient conditions. Include where the machine is installed.",
+      "Freezer": "If the lower drawer seals but the top one sweats, note any visible gap along the front edge."
+    },
+    "faq": [
+      {
+        "question": "What does REFRIGERATOR HIGH TEMP mean on a True TR-30RBF?",
+        "answer": "The refrigerator zone has exceeded its high alarm threshold. Record the displayed temperature and whether the freezer has a separate alert.",
+        "source": "https://true-residential.com/wp-content/uploads/2023/09/853752_TR-30RBF-Install-Manual_REV_C_EN80.pdf#page=49"
+      },
+      {
+        "question": "What if only one zone on my True wine cabinet triggers an alarm?",
+        "answer": "Copy the full zone name from the alert. Include the settings for both zones so the technician can compare their behavior."
+      }
+    ]
+  },
+  "Scotsman": {
+    "symptoms": {
+      "Ice Machine": "On a cuber, ice may form but hang up during release. A flashing controller number and the time since the last drop help distinguish a harvest delay from a slow freeze."
+    },
+    "faq": [
+      {
+        "question": "What does a flashing 2 mean on a Scotsman Prodigy cuber?",
+        "answer": "The controller is retrying after harvest took too long. Tell us if the 2 flashes or stays steady, since the controller distinguishes those states.",
+        "source": "https://www.scotsman-ice.com/service/Technical%20Training/Prodigy%20Elite-%20Prodigy%20Cuber.pdf#page=33"
+      },
+      {
+        "question": "How do I tell you which Scotsman ice machine I have?",
+        "answer": "Include the model prefix and whether it normally makes cubes, nuggets or flakes. Also mention if ice is stored in a separate bin."
+      }
+    ]
+  },
+  "Hoshizaki": {
+    "symptoms": {
+      "Ice Machine": "A crescent cuber that stops after several long batches may sound a repeating alarm. Count the beeps between pauses and note whether ice formed before shutdown."
+    },
+    "faq": [
+      {
+        "question": "Why does my Hoshizaki KM cuber beep three times in a group?",
+        "answer": "On the KM models in this manual, two consecutive freeze cycles exceeded the timer limit. Include the exact KM model and the interval between groups.",
+        "source": "https://secure.hoshizakiamerica.com/docs/manuals/KM-X22_X30MAK_930MAK2_1130MAK2_inst.pdf#page=34"
+      },
+      {
+        "question": "What if my Hoshizaki makes ice but the bin never fills?",
+        "answer": "Mention the usual batch size, the time between drops and whether ice melts quickly in storage. Include separate head and bin model numbers if available."
+      }
+    ]
+  },
+  "Perlick": {
+    "symptoms": {
+      "Wine Cooler": "If the wine reserve alarms with the door closed, record the actual display and the selected storage temperature.",
+      "Refrigerator": "Condensation along one drawer rail may reveal uneven closure even when the other drawer sits flush.",
+      "Ice Machine": "If an undercounter machine makes clear ice but the bin fills with water, include the type of drain installed.",
+      "Freezer": "An outdoor freezer with a fluctuating reading needs the ambient conditions and timing of each temperature warning."
+    },
+    "faq": [
+      {
+        "question": "What is a flashing HA on a Perlick undercounter display?",
+        "answer": "The compartment exceeded its high temperature alarm setting. Note which compartment triggered it and whether the reading is coming back down.",
+        "source": "https://www.perlick.com/pub/media//akeneo_connector/media_files/Z/2/Z2669___Undercounter_Use_and_Care_Guide_REV_12.15.20_5545__2__4761.pdf#page=9"
+      },
+      {
+        "question": "What if my Perlick drawer closes but condensation keeps returning?",
+        "answer": "Note which edge gets wet and whether the other drawer stays dry. A front photo can show uneven alignment or interference from a custom handle."
+      }
+    ]
+  }
+}

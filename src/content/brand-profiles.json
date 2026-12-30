@@ -1,0 +1,380 @@
+[
+  {
+    "name": "Whirlpool",
+    "slug": "whirlpool-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/whirlpool.png",
+    "focus": "dryer heat and washer cycles",
+    "tip": "If a dryer takes two cycles, tell us whether the drum gets warm. Mention whether timed drying behaves differently from an automatic cycle.",
+    "question": "What does F9 E1 mean on a front-load washer?",
+    "answer": "On applicable Whirlpool models this means draining took longer than expected. Tell us whether it paused before spinning or finished with water inside."
+  },
+  {
+    "name": "GE",
+    "slug": "ge-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/general-electric.png",
+    "focus": "refrigerator leaks and washer noise",
+    "tip": "For water around a refrigerator, the first wet spot matters. Tell us if it appears below the drawers, under the door or near the dispenser.",
+    "question": "Can you check a washer that is noisy only during spin?",
+    "answer": "Yes. Describe whether the noise builds with speed or begins when the tub drains. Mention any cabinet movement."
+  },
+  {
+    "name": "Samsung",
+    "slug": "samsung-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/samsung.png",
+    "focus": "refrigerator ice and washer drainage",
+    "tip": "If the dispenser runs but no cubes fall, tell us whether the ice bin is full or empty. The technician can then distinguish an ice production problem from a dispensing issue.",
+    "question": "What does 5C mean on my washer?",
+    "answer": "On applicable Samsung washers, 5C indicates a drainage issue. Note whether water remains inside and when the code appeared."
+  },
+  {
+    "name": "LG",
+    "slug": "lg-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/lg-electronics.png",
+    "focus": "washer spin and refrigerator cooling",
+    "tip": "For a washer that pauses before spin, note whether the clothes are wet or the drum still holds water. Mention any noise from the pump during the pause.",
+    "question": "What should I report with an OE code?",
+    "answer": "OE indicates a drainage issue on applicable LG washers. Include the selected cycle, remaining water level and any door lock symptoms."
+  },
+  {
+    "name": "KitchenAid",
+    "slug": "kitchenaid-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/kitchen-aid.png",
+    "focus": "dishwasher spray and oven temperature",
+    "tip": "If only one rack comes clean, tell us which one. The position of food residue can help narrow down where wash water is failing to reach.",
+    "question": "What should I note about uneven baking?",
+    "answer": "Include the mode, rack position and which side of the tray browns first. For a double oven, identify the cavity."
+  },
+  {
+    "name": "Bosch",
+    "slug": "bosch-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/bosch-1.png",
+    "focus": "dishwasher drainage and oven heat",
+    "tip": "A dishwasher that finishes with water above the filter needs a different assessment from one that simply leaves dishes wet. Describe the level and the last display message.",
+    "question": "Does E24 mean my dishwasher needs a new pump?",
+    "answer": "Bosch associates E24 with drainage problems on applicable dishwashers. The code alone does not identify a failed part. Include the E-Nr if available."
+  },
+  {
+    "name": "Frigidaire",
+    "slug": "frigidaire-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/frigidaire.png",
+    "focus": "freezer frost and cooling loss",
+    "tip": "A band of frost at the door and a layer on the rear wall are different symptoms. Describe where the frost first appeared and how quickly it returned.",
+    "question": "Can you help if only the fresh food section is warm?",
+    "answer": "Yes. Include the freezer temperature if known and any changes in fan noise."
+  },
+  {
+    "name": "Maytag",
+    "slug": "maytag-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/maytag-3.png",
+    "focus": "washer vibration and dryer heat",
+    "tip": "If the washer stops with a wet load, note whether the tub drained before the spin attempt and whether the basket started to accelerate.",
+    "question": "What if my dryer stops early?",
+    "answer": "Tell us whether a timed cycle also cuts out, how damp the clothes are and whether the dryer restarts immediately."
+  },
+  {
+    "name": "Kenmore",
+    "slug": "kenmore-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/kenmore.png",
+    "focus": "washer drainage and refrigerator noise",
+    "tip": "Kenmore appliances span many configurations. Include the complete model number with any prefix and punctuation to help identify the design.",
+    "question": "How do I describe a recurring refrigerator noise?",
+    "answer": "Note whether it comes from behind the cabinet, the freezer or the ice bin, and whether opening a door changes it."
+  },
+  {
+    "name": "Amana",
+    "slug": "amana-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/amana.png",
+    "focus": "dryer startup and oven preheating",
+    "tip": "When pressing Start, silence, a single click and a steady hum give us different clues. Mention whether the drum moves and how the previous cycle ended.",
+    "question": "What if the oven broils but will not bake?",
+    "answer": "Include both modes and say whether preheating completes. Add the fuel type if known."
+  },
+  {
+    "name": "Electrolux",
+    "slug": "electrolux-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/electrolux.png",
+    "focus": "washer spin and dryer controls",
+    "tip": "For a stacked pair, identify the upper or lower machine and any limits on access. Tell us if the display stays lit when a cycle stops.",
+    "question": "Can I request help with a locked washer door?",
+    "answer": "Yes. Note the cycle displayed, any visible water and how long the door has stayed locked."
+  },
+  {
+    "name": "Haier",
+    "slug": "haier-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/haier.png",
+    "focus": "compact refrigeration and laundry",
+    "tip": "Describe the cabinet around a compact refrigerator and which compartment is warm. Installation details help us plan access in a small kitchen.",
+    "question": "How do I describe a combination washer and dryer?",
+    "answer": "Select the stage that fails and include the full model. Mention whether washing finishes before drying begins."
+  },
+  {
+    "name": "Hotpoint",
+    "slug": "hotpoint-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/hotpoint.png",
+    "focus": "oven heat and burner issues",
+    "tip": "Tell us whether the oven and cooking surface share a range. Note if the problem affects one burner, every burner or the oven alone.",
+    "question": "What if preheating takes too long?",
+    "answer": "Compare the usual time with what you see now. Mention whether the oven eventually reaches the setting."
+  },
+  {
+    "name": "Magic Chef",
+    "slug": "magic-chef-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/magic-chef.png",
+    "focus": "compact cooling and wine storage",
+    "tip": "If a wine cabinet feels warm, compare the display with what you noticed inside. Include any condensation around the glass or seal.",
+    "question": "What if only one wine cooler zone is warm?",
+    "answer": "Identify the affected zone, its setting and the other zone’s reading if available."
+  },
+  {
+    "name": "Crosley",
+    "slug": "crosley-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/crosley.png",
+    "focus": "washer cycles and upright freezers",
+    "tip": "When a washer fills but stops, describe the last movement you saw. Mention whether the lid locked or the machine began to drain.",
+    "question": "Can you check an older freezer?",
+    "answer": "Share the model and how long the cooling problem has lasted. We can discuss service options and parts availability for that unit."
+  },
+  {
+    "name": "Roper",
+    "slug": "roper-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/roper.png",
+    "focus": "top-load washers and dryers",
+    "tip": "The timing of a pause can narrow the search. Tell us whether the washer stops after filling, before draining or as the basket starts to turn.",
+    "question": "What if the dryer tumbles but stays cold?",
+    "answer": "Report whether the drum turns normally, whether heat was present earlier and whether the dryer is gas or electric."
+  },
+  {
+    "name": "Admiral",
+    "slug": "admiral-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/admiral-wordmark.svg",
+    "focus": "dryer noise and washer drainage",
+    "tip": "Describe a dryer sound by its rhythm. A thump once per turn differs from continuous squealing or a short noise at startup.",
+    "question": "What information helps with a washer that leaves clothes wet?",
+    "answer": "Note standing water, whether the basket spins and whether every load is affected."
+  },
+  {
+    "name": "Estate",
+    "slug": "estate-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/estate.png",
+    "focus": "laundry timers and cooling",
+    "tip": "For long drying times, tell us whether the timer stops moving or the cycle ends with damp clothes. Mention the setting used.",
+    "question": "Can I request help for both laundry machines?",
+    "answer": "Yes. Add the second appliance to the form and describe each machine and its symptoms separately."
+  },
+  {
+    "name": "Fisher & Paykel",
+    "slug": "fisher-paykel-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/fisher-paykel.png",
+    "focus": "drawer dishwashers and refrigeration",
+    "tip": "For a drawer dishwasher, identify the affected drawer and whether the other one works normally. Include any tone or flashing pattern.",
+    "question": "Can I request service for just one drawer?",
+    "answer": "Yes. Tell us whether it fails to close, will not start or retains water. Include the drawer position."
+  },
+  {
+    "name": "Cafe",
+    "slug": "cafe-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/cafe.png",
+    "focus": "oven controls and dishwasher leaks",
+    "tip": "For a double oven, specify which cavity is affected and whether the controls work for the other one. Include the mode that was active when heating stopped.",
+    "question": "What details matter for a dishwasher leak?",
+    "answer": "Describe where water appears and whether it starts during filling, washing or draining. Mention custom door panels."
+  },
+  {
+    "name": "Monogram",
+    "slug": "monogram-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/monogram.png",
+    "focus": "built-in cooling and wall ovens",
+    "tip": "A built-in appliance may be surrounded by custom trim. Tell us about furniture panels and tight clearances around the doors.",
+    "question": "Do you need the layout of my cooling units?",
+    "answer": "Yes. Mention whether the freezer and refrigerator are separate columns or one cabinet and which side is affected."
+  },
+  {
+    "name": "JennAir",
+    "slug": "jennair-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/jennair.png",
+    "focus": "cooktop controls and wall ovens",
+    "tip": "If a control responds but a cooking zone stays cold, identify its position and surface type. Include any flashing warning.",
+    "question": "Can I book service if the oven stops after preheating?",
+    "answer": "Yes. Include the set temperature, mode and whether the display switches off or returns to the clock."
+  },
+  {
+    "name": "Thermador",
+    "slug": "thermador-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/thermador.png",
+    "focus": "oven preheat and dishwasher spray",
+    "tip": "If preheating takes longer than usual, say whether the oven reaches its target eventually and whether the delay is limited to convection.",
+    "question": "What if my dishwasher fills but does not wash?",
+    "answer": "Describe circulation sounds, whether the detergent dispenser opens and whether water drains at the end."
+  },
+  {
+    "name": "Viking",
+    "slug": "viking-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/viking.png",
+    "focus": "range burners and oven heat",
+    "tip": "Identify the burner position and whether adjacent burners behave differently. Mention any separate issue with the oven.",
+    "question": "What if one oven cavity runs cooler than the other?",
+    "answer": "Tell us which side, cooking mode and temperature setting were affected. This helps us compare heating systems."
+  },
+  {
+    "name": "Sub-Zero",
+    "slug": "sub-zero-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/sub-zero.png",
+    "focus": "built-in cooling and ice production",
+    "tip": "A warm drawer, a warm upper section and cabinet-wide cooling loss call for different checks. Describe each compartment separately.",
+    "question": "What should I include for wine storage service?",
+    "answer": "Send the model, temperature readings for each zone and any door alarm or service message."
+  },
+  {
+    "name": "Wolf",
+    "slug": "wolf-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/wolf.png",
+    "focus": "oven and cooktop heating",
+    "tip": "For a range, distinguish a surface problem from an oven problem. Describe the burner position or oven mode and whether other functions still work.",
+    "question": "Can you check uneven cooking in convection mode?",
+    "answer": "Yes. Tell us how standard bake compares, the rack position and where food browns first."
+  },
+  {
+    "name": "Miele",
+    "slug": "miele-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/miele.png",
+    "focus": "dishwasher drainage and laundry cycles",
+    "tip": "Copy any message before it disappears. Describe the program and whether the appliance was filling, washing or draining when it stopped.",
+    "question": "What helps with a dryer that ends too soon?",
+    "answer": "Include the program, load size and whether all items are damp or just thicker seams."
+  },
+  {
+    "name": "Dacor",
+    "slug": "dacor-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/dacor.png",
+    "focus": "oven temperature and cooktop controls",
+    "tip": "When a wall oven loses heat, note if it happens during preheat or after reaching the target and whether the timer keeps counting down.",
+    "question": "How do I describe a cooktop control problem?",
+    "answer": "Identify the zone, its response to a setting change and whether any indicator stays on after cooking."
+  },
+  {
+    "name": "Asko",
+    "slug": "asko-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/asko.png",
+    "focus": "dishwasher leaks and laundry drainage",
+    "tip": "For water below the dishwasher, note whether it begins near a door corner or under the cabinet. Include the stage when it first appears.",
+    "question": "Can you check a washer that pauses at rinse?",
+    "answer": "Yes. Note whether it drains the wash water first and whether a message or remaining time appears."
+  },
+  {
+    "name": "Beko",
+    "slug": "beko-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/beko.png",
+    "focus": "fridge temperature and dishwashing",
+    "tip": "If food freezes in the refrigerator section, describe the shelf or drawer and whether other compartments hold the expected temperature.",
+    "question": "What if detergent stays in the dishwasher?",
+    "answer": "Mention whether the dispenser opened, where residue remained and whether both racks were affected."
+  },
+  {
+    "name": "Blomberg",
+    "slug": "blomberg-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/blomberg.png",
+    "focus": "compact laundry and dishwasher service",
+    "tip": "A washer in a closet or beneath a counter may require access planning. Describe the installation and any water visible behind the door.",
+    "question": "What if the dishwasher leaves dishes wet?",
+    "answer": "Include whether the cycle finished, which materials remained wet and whether water stayed in the tub."
+  },
+  {
+    "name": "Speed Queen",
+    "slug": "speed-queen-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/speed-queen.png",
+    "focus": "washer spin and dryer performance",
+    "tip": "For a noisy spin cycle, tell us whether vibration starts as the basket accelerates or continues at full speed. Note whether water drains normally.",
+    "question": "Can you check a dryer that needs two cycles?",
+    "answer": "Yes. Mention whether the load gets warm and whether the machine ends early or runs for the full selected time."
+  },
+  {
+    "name": "Insignia",
+    "slug": "insignia-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/insignia.png",
+    "focus": "refrigerator and freezer temperatures",
+    "tip": "Tell us if the freezer is a chest or upright unit. For a convertible cabinet, include the selected mode and temperature shown.",
+    "question": "What if the freezer runs constantly?",
+    "answer": "Describe whether food stays frozen, where frost collects and whether the door or lid closes evenly."
+  },
+  {
+    "name": "Hisense",
+    "slug": "hisense-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/hisense.png",
+    "focus": "fridge noise and intermittent cooling",
+    "tip": "Note how long each warm period lasts and whether the temperature display changes. Include any sound just before cooling resumes.",
+    "question": "What if the refrigerator clicks repeatedly?",
+    "answer": "Describe the source, the time between clicks and whether both compartments are affected."
+  },
+  {
+    "name": "Avanti",
+    "slug": "avanti-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/avanti.png",
+    "focus": "wine coolers and compact refrigerators",
+    "tip": "If a wine cooler fan gets louder, describe whether the sound is constant or limited to cooling periods. Include any change in the display reading.",
+    "question": "What if moisture collects on the glass?",
+    "answer": "Tell us whether it is inside or outside, whether it pools at the bottom and how the door fits."
+  },
+  {
+    "name": "Danby",
+    "slug": "danby-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/danby.png",
+    "focus": "compact fridge leaks and freezer frost",
+    "tip": "If water collects inside a compact fridge, note whether it is below a shelf, near the rear wall or outside the cabinet. Identify the installation location.",
+    "question": "Can you check frost inside a chest freezer?",
+    "answer": "Yes. Tell us whether frost follows the lid edge or covers the walls and whether the lid sits level."
+  },
+  {
+    "name": "Summit",
+    "slug": "summit-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/summit.png",
+    "focus": "undercounter cooling and wine storage",
+    "tip": "For a cooler that struggles to hold temperature, describe the opening and front grille. Mention if adjacent cabinetry limits access.",
+    "question": "What if the unit has a custom door?",
+    "answer": "Mention the panel and handle style, opening direction and any obstruction in front of the unit."
+  },
+  {
+    "name": "U-Line",
+    "slug": "u-line-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/u-line.png",
+    "focus": "wine storage and ice machines",
+    "tip": "If the bin fills slowly, describe ice size and shape and whether water collects below the unit. Mention adjacent cooling equipment.",
+    "question": "How do I report a warm beverage center?",
+    "answer": "Select refrigerator or wine cooler according to the model. Add the cabinet style and temperature reading in the notes."
+  },
+  {
+    "name": "True Residential",
+    "slug": "true-residential-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/true-residential.png",
+    "focus": "built-in cooling and wine storage",
+    "tip": "Identify which section lost temperature first. If other sections are stable, mention any drawer or door that no longer sits flush.",
+    "question": "Can I book service for a refrigerator drawer?",
+    "answer": "Share the position and model. Tell us whether the issue involves movement, sealing or temperature so we can confirm service scope."
+  },
+  {
+    "name": "Scotsman",
+    "slug": "scotsman-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/scotsman.png",
+    "focus": "ice output and leaks",
+    "tip": "An empty bin can mean production stopped or demand exceeds output. Describe how much ice accumulated overnight and any change in cube or nugget size.",
+    "question": "What if the machine runs but never drops ice?",
+    "answer": "Note whether water enters, whether you hear a repeating cycle and what the indicator lights show. Include the installation type."
+  },
+  {
+    "name": "Hoshizaki",
+    "slug": "hoshizaki-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/hoshizaki.png",
+    "focus": "ice production and interrupted cycles",
+    "tip": "If production starts and pauses, note the time between cycles. A repeating beep pattern or change in ice thickness can help identify the stage to review.",
+    "question": "Should I count the beeps?",
+    "answer": "Yes. Record the count between pauses and the exact model. The meaning depends on the control system."
+  },
+  {
+    "name": "Perlick",
+    "slug": "perlick-appliance-repair-charlotte-nc",
+    "logo": "/brands-normalized/perlick.png",
+    "focus": "beverage cooling and ice machines",
+    "tip": "Describe whether a cabinet noise changes as the drawer or door opens and whether the unit holds temperature despite the noise.",
+    "question": "What details help with an outdoor installation?",
+    "answer": "Tell us the model, whether it sits in an enclosed island and what access is available. We will confirm whether we can service that installation."
+  }
+]

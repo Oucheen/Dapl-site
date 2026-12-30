@@ -403,7 +403,7 @@ export function ServicePageTemplate({
                     <Link
                       href={brandPage ? `/brands/${brandPage.slug}` : "/#brands"}
                       className="flex h-full min-h-[88px] items-center justify-center rounded-xl border border-border bg-white px-4 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md sm:min-h-[128px] sm:rounded-2xl sm:px-5 sm:py-5"
-                      aria-label={`${brand} appliance repair in Charlotte, NC`}
+                      aria-label={`${brand} appliance repair in NC and SC`}
                     >
                       {brandLogoMap[brand] ? (
                         <Image

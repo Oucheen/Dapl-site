@@ -1,3 +1,9 @@
+import { localBrands, localAreas } from "@/content/local-directory";
+import {
+  LocalCarousel,
+  LocalNavigation,
+  RelatedBrandLink,
+} from "@/components/sections/local-navigation";
 import { socialMetadata, createCitySchema } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -29,7 +35,6 @@ export function buildBrandMetadata(page: BrandPageContent): Metadata {
   return {
     title: page.metaTitle,
     description: page.metaDescription,
-    keywords: page.keywords,
     alternates: {
       canonical: `/brands/${page.slug}`,
     },
@@ -43,11 +48,14 @@ export function buildBrandMetadata(page: BrandPageContent): Metadata {
 
 export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
   const studio = catalog[page.name as keyof typeof catalog];
-  const services = studio.products.map(({ type }) =>
-    brandServiceCategories.find(service => service.applianceName === type)!
+  const services = studio.products.map(
+    ({ type }) =>
+      brandServiceCategories.find((service) => service.applianceName === type)!,
   );
   const brandUrl = `https://www.daplappliance.com/brands/${page.slug}`;
-  const relatedBrands = brandPagesDirectory.filter((brand) => brand.slug !== page.slug);
+  const relatedBrands = brandPagesDirectory.filter(
+    (brand) => brand.slug !== page.slug,
+  );
 
   const serviceSchema = {
     "@context": "https://schema.org",
@@ -68,7 +76,9 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
         addressCountry: "US",
       },
     },
-    areaServed: createCitySchema("Charlotte", "NC"),
+    areaServed: localAreas.map((area) =>
+      createCitySchema(area.city, area.state),
+    ),
     brand: {
       "@type": "Brand",
       name: page.name,
@@ -111,152 +121,196 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header logoHref="/" />
-      <main>
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Brands" },
-            { label: `${page.name} Appliance Repair` },
-          ]}
-        />
+      <LocalNavigation key={page.slug} areas={localAreas} brands={localBrands}>
+        <Header logoHref="/" />
+        <main>
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Brands" },
+              { label: `${page.name} Appliance Repair` },
+            ]}
+          />
 
-        <BrandStudio name={page.name} slug={page.slug} {...studio} />
+          <BrandStudio name={page.name} slug={page.slug} {...studio} />
+          <LocalCarousel brand={page.name} />
 
-        <section className="bg-background py-20">
-          <div className="container-shell">
-            <FadeUp>
-              <SectionHeading
-                eyebrow={`${page.name} Repair Services`}
-                title={`Common ${page.name} problems we help with`}
-                description={page.heroDescription}
-              />
-            </FadeUp>
+          <section className="bg-background py-20">
+            <div className="container-shell">
+              <FadeUp>
+                <SectionHeading
+                  eyebrow={`${page.name} Repair Services`}
+                  title={`Common ${page.name} repair requests`}
+                  description={page.heroDescription}
+                />
+              </FadeUp>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {page.commonIssues.map((issue, index) => (
-                <FadeUp key={issue.title} delay={index * 0.04}>
-                  <article className="flex h-full flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm">
-                    <h3 className="text-lg font-bold text-primary">{issue.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-muted">{issue.text}</p>
-                  </article>
-                </FadeUp>
-              ))}
+              <div className="mt-10 grid justify-center gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr))]">
+                {page.commonIssues.map((issue, index) => (
+                  <FadeUp key={issue.title} delay={index * 0.04}>
+                    <article className="flex h-full flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm">
+                      <h3 className="text-lg font-bold text-primary">
+                        {issue.title}
+                      </h3>
+                      <p className="mt-3 text-sm leading-7 text-muted">
+                        {issue.text}
+                      </p>
+                    </article>
+                  </FadeUp>
+                ))}
+              </div>
             </div>
-          </div>
-            <div className="container-shell mt-10 text-center">
-              <h3 className="text-xl font-bold text-primary">{page.introTitle}</h3>
-              <p className="mx-auto mt-3 max-w-3xl text-muted">{page.introText}</p>
-              <ul className="mt-5 flex flex-wrap justify-center gap-3">
-                {page.serviceNotes.map(note => <li className="rounded-2xl border border-border bg-white px-4 py-2 text-sm" key={note}>{note}</li>)}
-              </ul>
-            </div>
-        </section>
+            <p className="container-shell mt-9 text-center text-sm leading-7 text-muted">
+              DAPL provides independent {page.name} service in the{" "}
+              <Link
+                href="/appliance-repair-charlotte-nc"
+                className="font-semibold text-primary underline"
+              >
+                Charlotte area
+              </Link>
+              ,{" "}
+              <Link
+                href="/appliance-repair-greensboro-nc"
+                className="font-semibold text-primary underline"
+              >
+                Greensboro
+              </Link>
+              ,{" "}
+              <Link
+                href="/appliance-repair-winston-salem-nc"
+                className="font-semibold text-primary underline"
+              >
+                Winston-Salem
+              </Link>{" "}
+              and nearby communities. Confirm your street address when
+              scheduling.
+            </p>
+          </section>
 
-        <section className="bg-[#f2f5f9] py-20">
-          <div className="container-shell">
-            <FadeUp>
-              <SectionHeading
-                eyebrow="Appliance Categories"
-                title={`${page.name} appliance categories we can review`}
-                description={`Choose a service for ${page.name} repair details, common symptoms, and scheduling.`}
-              />
-            </FadeUp>
+          <section className="bg-[#f2f5f9] py-20">
+            <div className="container-shell">
+              <FadeUp>
+                <SectionHeading
+                  eyebrow="Appliance Categories"
+                  title={`${page.name} appliance categories we can review`}
+                  description={`Choose a service for ${page.name} repair details, common symptoms, and scheduling.`}
+                />
+              </FadeUp>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {services.map((service, index) => (
-                <FadeUp key={service.slug} delay={index * 0.03}>
-                  <Link
-                    href={`/${service.slug}`}
-                    className="flex h-full min-h-[150px] flex-col rounded-2xl border border-border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md"
-                  >
-                    <span className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
-                      {page.name}
-                    </span>
-                    <span className="mt-3 text-base font-bold text-primary">
-                      {service.applianceName} Repair
-                    </span>
-                    <span className="mt-3 text-sm leading-6 text-muted">
-                      {getServiceCategoryCardDescription(service.applianceName)}
-                    </span>
-                  </Link>
-                </FadeUp>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-background py-20">
-          <div className="container-shell">
-            <FadeUp>
-              <SectionHeading
-                eyebrow="Related Brands"
-                title="Explore more brand repair pages"
-                description="Compare common appliance issues across other major brands we work with in Charlotte homes."
-              />
-            </FadeUp>
-
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {relatedBrands.slice(0, 4).map((brand, index) => (
-                <FadeUp key={brand.slug} delay={index * 0.04}>
-                  <Link
-                    href={`/brands/${brand.slug}`}
-                    className="grid h-full min-h-32 place-items-center rounded-2xl border border-border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md"
-                  >
-                    <Image
-                      src={brand.logo}
-                      alt={`${brand.name} logo`}
-                      width={190}
-                      height={76}
-                      className="max-h-16 w-full object-contain"
-                      unoptimized
-                    />
-                    <span className="sr-only">{brand.name} appliance repair</span>
-                  </Link>
-                </FadeUp>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-[#f2f5f9] py-20">
-          <div className="container-shell">
-            <FadeUp>
-              <SectionHeading
-                eyebrow={`${page.name} Repair FAQ`}
-                title="Questions Charlotte customers often ask"
-                description={`A few quick answers before scheduling ${page.name} appliance service.`}
-              />
-            </FadeUp>
-
-            <div className="mx-auto mt-10 max-w-4xl space-y-4">
-              {page.faqs.map((item, index) => (
-                <FadeUp key={item.question} delay={index * 0.05}>
-                  <details className="group rounded-2xl border border-border bg-white p-5 shadow-sm">
-                    <summary className="cursor-pointer list-none text-left text-base font-semibold text-foreground marker:hidden">
-                      <span className="flex items-center justify-between gap-4">
-                        {item.question}
-                        <span className="text-primary transition group-open:rotate-45">+</span>
+              <div className="mt-10 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]">
+                {services.map((service, index) => (
+                  <FadeUp key={service.slug} delay={index * 0.03}>
+                    <Link
+                      href={`/${service.slug}`}
+                      className="flex h-full min-h-[150px] flex-col rounded-2xl border border-border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md"
+                    >
+                      <span className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
+                        {page.name}
                       </span>
-                    </summary>
-                    <p className="mt-4 text-sm leading-7 text-muted">{item.answer}</p>
-                  </details>
-                </FadeUp>
-              ))}
+                      <span className="mt-3 text-base font-bold text-primary">
+                        {service.applianceName} Repair
+                      </span>
+                      <span className="mt-3 text-sm leading-6 text-muted">
+                        {getServiceCategoryCardDescription(
+                          service.applianceName,
+                        )}
+                      </span>
+                    </Link>
+                  </FadeUp>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <ContactSection
-          brandName={page.name}
-          eyebrow={`Book ${page.name} Service`}
-          title={`Schedule ${page.name} appliance repair`}
-          description={`Tell us which ${page.name} appliance needs help, what symptoms you are seeing, and your service address.`}
-          source={`${page.slug}-page`}
-          successMessage="Thank you. Your request was sent and we will contact you soon."
-        />
-      </main>
-      <Footer />
+          <section className="bg-background py-20">
+            <div className="container-shell">
+              <FadeUp>
+                <SectionHeading
+                  eyebrow="Related Brands"
+                  title="Explore more brand repair pages"
+                  description="Choose a different brand and keep your selected service area."
+                />
+              </FadeUp>
+
+              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {relatedBrands.slice(0, 4).map((brand, index) => (
+                  <FadeUp key={brand.slug} delay={index * 0.04}>
+                    <RelatedBrandLink
+                      slug={brand.slug}
+                      className="grid h-full min-h-32 place-items-center rounded-2xl border border-border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md"
+                    >
+                      <Image
+                        src={brand.logo}
+                        alt={`${brand.name} logo`}
+                        width={190}
+                        height={76}
+                        className="max-h-16 w-full object-contain"
+                        unoptimized
+                      />
+                      <span className="sr-only">
+                        {brand.name} appliance repair
+                      </span>
+                    </RelatedBrandLink>
+                  </FadeUp>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-[#f2f5f9] py-20">
+            <div className="container-shell">
+              <FadeUp>
+                <SectionHeading
+                  eyebrow={`${page.name} Repair FAQ`}
+                  title="Questions about your repair"
+                  description={`A few quick answers before scheduling ${page.name} appliance service.`}
+                />
+              </FadeUp>
+
+              <div className="mx-auto mt-10 max-w-4xl space-y-4">
+                {page.faqs.map((item, index) => (
+                  <FadeUp key={item.question} delay={index * 0.05}>
+                    <details className="group rounded-2xl border border-border bg-white p-5 shadow-sm">
+                      <summary className="cursor-pointer list-none text-left text-base font-semibold text-foreground marker:hidden">
+                        <span className="flex items-center justify-between gap-4">
+                          {item.question}
+                          <span className="text-primary transition group-open:rotate-45">
+                            +
+                          </span>
+                        </span>
+                      </summary>
+                      <p className="mt-4 text-sm leading-7 text-muted">
+                        {item.answer}
+                        {item.source && (
+                          <>
+                            {" "}
+                            <a
+                              href={item.source}
+                              className="font-semibold text-primary underline"
+                            >
+                              {page.name} reference guide
+                            </a>
+                          </>
+                        )}
+                      </p>
+                    </details>
+                  </FadeUp>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <ContactSection
+            brandName={page.name}
+            eyebrow={`Book ${page.name} Service`}
+            title={`Schedule ${page.name} appliance repair`}
+            description={`Tell us which ${page.name} appliance needs help, what symptoms you are seeing, and your service address.`}
+            source={`${page.slug}-page`}
+            successMessage="Thank you. Your request was sent and we will contact you soon."
+          />
+        </main>
+        <Footer />
+      </LocalNavigation>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(serviceSchema) }}
