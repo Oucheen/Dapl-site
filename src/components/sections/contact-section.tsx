@@ -92,10 +92,6 @@ export function ContactSection({
   defaultPromoCode = "",
   successMessage = "Thank you — your message was sent. We will contact you soon.",
 }: ContactSectionProps = {}) {
-  const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState(1);
-  const [error, setError] = useState("");
-  const review = home || !!brandName;
   const [success, setSuccess] = useState(false);
   const [offer,setOffer] = useState("");
   const promoCode = defaultPromoCode || offer;
@@ -106,26 +102,22 @@ export function ContactSection({
     if(!home)return;
     function applyPromo(){setOffer("NEW15");setSuccess(false)}
     function applyLocation(e: Event){
-      if (busy) return;
       setSuccess(false);
-      const {city,state,zip,callback}=(e as CustomEvent).detail;
-      setStep(1);
-      setError("");
-      setFields(old => ({
-        ...old, city, state, zip,
-        contact: callback ? "Call me" : old.contact,
-        ...(old.zip && (old.zip !== zip || old.city !== city) ? {street:"", unit:""} : {}),
-      }));
+      const {city,state,zip}=(e as CustomEvent).detail;
+      setFields(old=>old.street?old:{...old,city,state,zip});
     }
     window.addEventListener("dapl:apply-offer",applyPromo);
     window.addEventListener("dapl:home-area",applyLocation);
     return ()=>{ window.removeEventListener("dapl:apply-offer",applyPromo);window.removeEventListener("dapl:home-area",applyLocation); }
-  },[home,busy]);
+  },[home]);
   const lastArea = useRef<string | undefined>(undefined);
+  const [step, setStep] = useState(1);
   const clearSelectedStreet = useCallback(() => {
     setFields((current) => ({ ...current, street: "" }));
   }, []);
   const [sms, setSms] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [draftReady, setDraftReady] = useState(false);
   const [more, setMore] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -358,7 +350,7 @@ export function ContactSection({
       return setError(
         "Please shorten the repair descriptions. Go back to edit them.",
       );
-    if (review && step === 2) {
+    if (brandName && step === 2) {
       setFields({ ...fields, name, street, city, state, zip, unit, email });
       go(3);
       return;
@@ -460,7 +452,7 @@ export function ContactSection({
                   autoComplete="off"
                 />
                 <div className="mb-5 flex gap-2">
-                  {(review ? [1, 2, 3] : [1, 2]).map((n) => (
+                  {(brandName ? [1, 2, 3] : [1, 2]).map((n) => (
                     <div
                       key={n}
                       className={
@@ -471,7 +463,7 @@ export function ContactSection({
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-widest">
-                  <span>Step {step} of {review ? 3 : 2}</span>
+                  <span>Step {step} of {brandName ? 3 : 2}</span>
                   {promoCode && (
                     <span className="rounded-full bg-green-100 px-3 py-1 text-green-900">
                       {promoCode} applied {home && <button type="button" aria-label="Remove promo code" onClick={()=>setOffer("")}>×</button>}
@@ -481,19 +473,16 @@ export function ContactSection({
                 <h3 className="mb-5 mt-1 text-2xl font-bold tracking-tight">
                   {step === 1 ? "What needs repair?" : step === 2 ? "Service details" : "Review your request"}
                 </h3>
-                {home && fields.zip && step === 1 && <p className="mb-4 text-sm font-semibold text-primary">
-                  {[fields.city, fields.state].filter(Boolean).join(", ")} {fields.zip}
-                </p>}
                 <fieldset disabled={busy} className="min-w-0 space-y-5">
                   {step === 3 ? (
                     <div className="space-y-4 rounded-xl border border-border bg-white p-5 text-sm break-words">
-                      <strong>{brandName && brandName + " · "} {describe(units).appliance}</strong>
+                      <strong>{brandName} · {describe(units).appliance}</strong>
                       <p className="whitespace-pre-line">{describe(units).symptoms}</p>
                       {describe(units).model && <p>Model · {describe(units).model}</p>}
                       <button type="button" className={choice(false)} onClick={() => go(1)}>Edit repair</button>
                       <hr />
                       <p>{fields.name} · {fields.phone} · {fields.contact}<br />{fields.email}</p>
-                      <p>{fields.street}{fields.unit && " " + fields.unit}, {fields.city}, {fields.state} {fields.zip}</p>
+                      <p>{fields.street} {fields.unit}, {fields.city}, {fields.state} {fields.zip}</p>
                       <p>Preferred visit · {fields.date || "Flexible date"} · {fields.time}</p>
                       <button type="button" className={choice(false)} onClick={() => go(2)}>Edit service details</button>
                       <p>We’ll contact you to confirm availability.</p>
@@ -919,7 +908,7 @@ export function ContactSection({
                     >
                       {step === 1
                         ? "Continue"
-                        : step === 2 && review ? "Review request" : busy
+                        : step === 2 && brandName ? "Review request" : busy
                           ? "Sending…"
                           : "Request service"}
                       <ArrowRight size={18} />

@@ -1,5 +1,4 @@
 import { ZipSearch } from "./home-controls";
-import { homeAreas } from "./service-areas-section";
 import { FadeUp } from "@/components/ui/fade-up";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { GoogleReviewsBadge } from "@/components/ui/google-reviews-badge";
@@ -90,11 +89,11 @@ export function Hero({
             </TrackedAnchor>
           </div>
 
-          <ZipSearch areas={homeAreas} />
+          <ZipSearch />
         </FadeUp>
       </div>
 
-      <MobileStickyActions home />
+      <MobileStickyActions />
     </section>
   );
 }

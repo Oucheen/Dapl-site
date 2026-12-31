@@ -2,7 +2,7 @@ import { localAreas } from "@/content/local-directory";
 import { ServiceAreaCarousel } from "./service-area-carousel";
 import geography from "../../../public/maps/carolinas.json";
 import { otherPoints } from "@/content/coverage-points";
-function getHomeAreas() {
+export function ServiceAreasSection() {
   const points: Record<string, number[]> = {
     ...geography.points,
     ...otherPoints,
@@ -23,15 +23,9 @@ function getHomeAreas() {
             : "charlotte",
     }),
   );
-  return areas;
-}
-
-export const homeAreas = getHomeAreas();
-
-export function ServiceAreasSection() {
   return (
     <section id="service-areas">
-      <ServiceAreaCarousel areas={homeAreas} />
+      <ServiceAreaCarousel areas={areas} />
     </section>
   );
 }

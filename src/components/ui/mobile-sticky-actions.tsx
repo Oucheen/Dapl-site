@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 
-export function MobileStickyActions({ home = false }: { home?: boolean } = {}) {
+export function MobileStickyActions() {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function MobileStickyActions({ home = false }: { home?: boolean } = {}) {
     >
       <div
         className={`grid gap-2 transition-[grid-template-columns] duration-200 ${
-          home ? "grid-cols-2" : showBackToTop ? "grid-cols-[1fr_1fr_1fr_3rem]" : "grid-cols-3"
+          showBackToTop ? "grid-cols-[1fr_1fr_1fr_3rem]" : "grid-cols-3"
         }`}
       >
         <TrackedAnchor
@@ -66,7 +66,7 @@ export function MobileStickyActions({ home = false }: { home?: boolean } = {}) {
           <Clock3 className="h-4 w-4" aria-hidden="true" />
           Book Online
         </BookOnlineButton>
-        {!home && <TrackedAnchor
+        <TrackedAnchor
           href="#contact"
           gtmEvent={{
             event: "schedule_click",
@@ -76,7 +76,7 @@ export function MobileStickyActions({ home = false }: { home?: boolean } = {}) {
         >
           <CalendarCheck className="h-4 w-4" aria-hidden="true" />
           Schedule
-        </TrackedAnchor>}
+        </TrackedAnchor>
         {showBackToTop ? (
           <button
             type="button"

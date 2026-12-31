@@ -207,6 +207,7 @@ export function Header({ home, logoHref }: HeaderProps = {}) {
             />
           </nav>
 
+          {home && <a href="#contact" className="depth-btn depth-schedule depth-header ml-auto xl:hidden" style={{fontSize:11,paddingInline:10}}>Request a Call</a>}
           <button
             type="button"
             aria-label="Toggle menu"

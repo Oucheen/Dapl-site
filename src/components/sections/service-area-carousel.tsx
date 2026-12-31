@@ -46,7 +46,20 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
   const active = nearby
     ? undefined
     : areas.find((a) => a.slug === matches[index]?.slug);
+  useEffect(() => {
+    if (nearby) return;
+    function lookup(e: Event) {
+      const zip = (e as CustomEvent<string>).detail;
 
+      setPaused(true);
+      setQuery(zip);
+      setIndex(0);
+      setRegion("all");
+      setDirection(0);
+    }
+    window.addEventListener("dapl:coverage", lookup);
+    return () => window.removeEventListener("dapl:coverage", lookup);
+  }, [nearby]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -152,7 +165,7 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
               {active ? (
                 <>
                   <h3 aria-live="polite" className="text-xl font-bold">
-                    {active.label}{active.zips.includes(term) && " · ZIP " + term}
+                    {active.label}
                   </h3>
                   <p className="my-3 text-sm text-muted">
                     Availability depends on your address and route.
