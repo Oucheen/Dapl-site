@@ -261,7 +261,7 @@ export async function POST(request: Request) {
   const message = typeof data.message === "string" ? data.message.trim() : "";
   const smsConsent = data.smsConsent === true;
 
-  const assistant = leadSource === "homepage-repair-assistant";
+  const assistant = leadSource === "homepage-repair-assistant" || leadSource === "service-repair-assistant";
   if (assistant && (!name || !/^[0-9]{10}$/.test(phone.replace(/\D/g, "")) ||
       (zipCode && !/^[0-9]{5}$/.test(zipCode)) || contactMethod !== "Call me" || smsConsent)) {
     return NextResponse.json({ error: "Check your callback details." }, { status: 400 });

@@ -58,7 +58,7 @@ export function BookOnlineButton({
 
         if (window.HCPWidget?.openModal) {
           window.HCPWidget.openModal();
-        } else if (window.location.pathname === "/") {
+        } else if (window.location.pathname === "/" || document.getElementById("service-assistant")) {
           window.location.assign("/booking");
         }
       }}

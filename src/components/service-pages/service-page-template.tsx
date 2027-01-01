@@ -2,20 +2,18 @@ import { socialMetadata, createCitySchema } from "@/lib/public-seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarCheck, Phone, ArrowRight, MapPin } from "lucide-react";
+import { ServiceHero, ServiceBreadcrumbs } from "./service-hero";
+import { serviceModel } from "./service-model";
+import { localAreas, localBrands } from "@/content/local-directory";
+import { LocalNavigation, RelatedBrandLink } from "../sections/local-navigation";
 import { ContactSection } from "@/components/sections/contact-section";
 import { Footer } from "@/components/sections/footer";
 import { Header } from "@/components/sections/header";
 import { RelatedServicesCarousel } from "@/components/service-pages/related-services-carousel";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { FadeUp } from "@/components/ui/fade-up";
-import { GoogleReviewsBadge } from "@/components/ui/google-reviews-badge";
 import { MobileStickyActions } from "@/components/ui/mobile-sticky-actions";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 import { brandPagesDirectory, getBrandPageByName } from "@/content/brand-pages";
-import { serviceAreaPagesDirectory } from "@/content/service-areas";
 import { servicePagesDirectory, type ServicePageContent } from "@/content/service-pages";
 
 const brandLogoMap = Object.fromEntries(
@@ -81,27 +79,6 @@ const relatedServicePriorityMap: Record<string, string[]> = {
   ],
 };
 
-const heroBackgroundByAppliance: Record<string, string> = {
-  Refrigerator: "/images/refrigerator-flag-hero.png",
-  Washer: "/images/washer-flag-hero.png",
-  Dryer: "/images/dryer-flag-hero.png",
-  Dishwasher: "/images/dishwasher-flag-hero.png",
-  Oven: "/images/oven-flag-hero.png",
-  Cooktop: "/images/cooktop-flag-hero.png",
-  Freezer: "/images/freezer-flag-hero.png",
-  "Ice Machine": "/images/ice-machine-flag-hero.png",
-  "Wine Cooler": "/images/wine-cooler-flag-hero.png",
-  "Commercial Refrigerator": "/images/commercial-refrigerator-flag-hero.png",
-};
-
-const featuredServiceAreaNames = [
-  "Charlotte",
-  "Mint Hill",
-  "Matthews",
-  "Huntersville",
-  "Fort Mill",
-  "Waxhaw",
-];
 
 type ServicePageTemplateProps = {
   page: ServicePageContent;
@@ -138,21 +115,14 @@ export function ServicePageTemplate({
 }: ServicePageTemplateProps) {
   const serviceLabel = `${page.applianceName} Repair`;
   const applianceLower = page.applianceName.toLowerCase();
-  const serviceAudience =
-    page.applianceName === "Commercial Refrigerator"
-      ? "Charlotte-area businesses and property owners"
-      : "Charlotte homeowners";
   const brandSectionDescription =
     page.applianceName === "Commercial Refrigerator"
       ? "We work on many common commercial refrigeration and cooling brands found across Charlotte businesses."
       : `We work on many common household ${applianceLower} brands found across Charlotte homes.`;
-  const heroBackground =
-    heroBackgroundByAppliance[page.applianceName] ?? "/images/appliance-hero-flag-base.png";
-  const featuredServiceAreas = featuredServiceAreaNames
-    .map((city) => serviceAreaPagesDirectory.find((area) => area.city === city))
-    .filter((area): area is (typeof serviceAreaPagesDirectory)[number] => Boolean(area));
-  const featuredBrands = page.brands.slice(0, 12);
-  const additionalBrandCount = Math.max(page.brands.length - featuredBrands.length, 0);
+  const model = serviceModel(page.applianceName, page.image);
+  const brands = page.brands;
+  const featuredBrands = brands.slice(0, 12);
+  const additionalBrandCount = Math.max(brands.length - featuredBrands.length, 0);
   const preferredRelatedSlugs = relatedServicePriorityMap[page.slug] ?? [];
   const relatedServices = servicePagesDirectory
     .filter((item) => item.slug !== page.slug)
@@ -230,136 +200,15 @@ export function ServicePageTemplate({
     })),
   };
 
-  const featuredAreaLabel = featuredServiceAreas
-    .slice(0, 4)
-    .map((area) => `${area.city}, ${area.state}`)
-    .join(" · ");
-
   return (
+    <LocalNavigation key={page.slug} areas={localAreas} brands={localBrands}>
     <div className="min-h-screen bg-background pb-20 text-foreground sm:pb-0">
       <Header logoHref="/" />
       <main>
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Appliance Repair Charlotte, NC", href: "/appliance-repair-charlotte-nc" },
-            { label: serviceLabel },
-          ]}
-        />
+        <ServiceBreadcrumbs label={serviceLabel} />
 
-        <section
-          id="top"
-          className="relative flex min-h-[calc(100svh-8.25rem)] items-start overflow-hidden bg-surface py-3 sm:py-7 lg:py-8"
-        >
-          <Image
-            src={heroBackground}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[68%_center] sm:object-[72%_center] lg:object-contain lg:object-right"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.93)_38%,rgba(255,255,255,0.58)_62%,rgba(255,255,255,0.12)_100%)]" />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,42,86,0.03),rgba(255,255,255,0.16)_72%,rgba(255,255,255,0.82)_100%)]" />
-          <div className="container-shell relative grid items-center gap-6">
-            <FadeUp>
-              <GoogleReviewsBadge location={page.slug} className="mb-1 inline-flex sm:mb-2" />
-              <p className="mt-3 whitespace-nowrap text-[0.68rem] font-black uppercase tracking-[0.13em] text-primary/75 sm:mt-5 sm:text-sm sm:tracking-[0.24em]">
-                DAPL Appliance Repair · Charlotte, NC
-              </p>
-              <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-[1.02] tracking-tight text-foreground sm:mt-4 sm:text-5xl lg:text-6xl">
-                {page.heroTitle}
-              </h1>
-              <p className="mt-3 max-w-2xl overflow-hidden text-base leading-6 text-muted [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] sm:mt-4 sm:block sm:text-lg sm:leading-8">
-                {page.heroDescription}
-              </p>
-
-              <div className="mt-5 hidden flex-wrap gap-2.5 sm:flex">
-                <span className="inline-flex items-center rounded-full border border-primary/10 bg-white/95 px-3.5 py-2 text-sm font-semibold text-foreground shadow-sm">
-                  <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-accent" />
-                  Same-day options when available
-                </span>
-                <span className="inline-flex items-center rounded-full border border-primary/10 bg-white/95 px-3.5 py-2 text-sm font-semibold text-foreground shadow-sm">
-                  <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-accent" />
-                  Clear diagnosis before major repairs
-                </span>
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-primary">
-                <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
-                <span>Serving</span>
-                <span className="min-w-0">{featuredAreaLabel}</span>
-                <span className="text-muted">and nearby areas</span>
-              </div>
-
-              <div className="mt-6 hidden max-w-2xl gap-3 sm:grid sm:grid-cols-[1fr_0.72fr_1.08fr]">
-                <TrackedAnchor
-                  href="#contact"
-                  gtmEvent={{
-                    event: "schedule_click",
-                    location: page.slug,
-                    appliance: page.applianceName,
-                  }}
-                  aria-label={`Schedule ${serviceLabel}`}
-                  className="depth-btn depth-schedule"
-                >
-                  <CalendarCheck size={18} aria-hidden="true" />
-                  Schedule repair
-                </TrackedAnchor>
-                <BookOnlineButton
-                  location={page.slug}
-                  gtmEvent={{ appliance: page.applianceName }}
-                  className="depth-btn depth-book"
-                />
-                <TrackedAnchor
-                  href="tel:+19803936588"
-                  gtmEvent={{
-                    event: "phone_click",
-                    location: page.slug,
-                    link_type: "primary_cta",
-                    appliance: page.applianceName,
-                  }}
-                  className="depth-btn depth-call"
-                >
-                  <Phone size={18} aria-hidden="true" />
-                  Call +1 (980) 393-6588
-                </TrackedAnchor>
-              </div>
-
-              <div className="mt-5 hidden max-w-2xl rounded-2xl border border-primary/10 bg-white/90 p-3.5 shadow-sm backdrop-blur sm:block sm:p-4">
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-accent">
-                  What happens next
-                </p>
-                <ol className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {["Call / book", "Diagnosis", "Approve plan", "Repair & test"].map(
-                    (step, index) => (
-                      <li key={step} className="flex items-center gap-1.5 text-xs font-bold text-primary sm:text-sm">
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[0.7rem] text-white">
-                          {index + 1}
-                        </span>
-                        <span className="whitespace-nowrap">{step}</span>
-                        {index < 3 ? (
-                          <ArrowRight className="ml-auto hidden h-4 w-4 text-accent sm:block" aria-hidden="true" />
-                        ) : null}
-                      </li>
-                    ),
-                  )}
-                </ol>
-              </div>
-
-            </FadeUp>
-
-          </div>
-          <a
-            href="#details"
-            className="service-hero-arrow absolute bottom-3 left-1/2 hidden h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-primary/15 bg-white text-[1.35rem] text-primary shadow-md shadow-primary/10 transition hover:border-primary/25 hover:shadow-lg md:inline-flex"
-            aria-label="Scroll to details"
-          >
-            {"\u2193"}
-          </a>
-        </section>
-
-        <MobileStickyActions />
+        <ServiceHero appliance={page.applianceName} slug={page.slug} {...model} />
+        <MobileStickyActions afterHero />
 
         <section id="details" className="bg-background py-16 sm:py-20">
           <div className="container-shell">
@@ -367,7 +216,7 @@ export function ServicePageTemplate({
               <SectionHeading
                 eyebrow={`Common ${page.applianceName} Problems`}
                 title="What we help fix"
-                description={`We focus on the ${applianceLower} issues ${serviceAudience} deal with most often, with practical guidance before major repair decisions.`}
+                description={page.heroDescription}
               />
             </FadeUp>
             <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -397,13 +246,13 @@ export function ServicePageTemplate({
             <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
               {featuredBrands.map((brand, index) => {
                 const brandPage = getBrandPageByName(brand);
+                if (!brandPage) return null;
 
                 return (
                   <FadeUp key={brand} delay={index * 0.05}>
-                    <Link
-                      href={brandPage ? `/brands/${brandPage.slug}` : "/#brands"}
+                    <RelatedBrandLink
+                      slug={brandPage.slug}
                       className="flex h-full min-h-[88px] items-center justify-center rounded-xl border border-border bg-white px-4 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md sm:min-h-[128px] sm:rounded-2xl sm:px-5 sm:py-5"
-                      aria-label={`${brand} appliance repair in NC and SC`}
                     >
                       {brandLogoMap[brand] ? (
                         <Image
@@ -419,7 +268,7 @@ export function ServicePageTemplate({
                           {brand}
                         </span>
                       )}
-                    </Link>
+                    </RelatedBrandLink>
                   </FadeUp>
                 );
               })}
@@ -504,7 +353,7 @@ export function ServicePageTemplate({
 
         <ContactSection
           eyebrow={bookingEyebrow}
-          title={bookingTitle}
+          title={bookingTitle.replace(" in Charlotte, NC", "")}
           description={bookingDescription}
           source={bookingSource}
           defaultAppliance={page.applianceName}
@@ -556,5 +405,6 @@ export function ServicePageTemplate({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
     </div>
+    </LocalNavigation>
   );
 }

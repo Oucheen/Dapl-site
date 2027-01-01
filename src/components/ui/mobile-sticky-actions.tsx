@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 
-export function MobileStickyActions({ home = false }: { home?: boolean } = {}) {
+export function MobileStickyActions({ home = false, afterHero = false }: { home?: boolean; afterHero?: boolean } = {}) {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function MobileStickyActions({ home = false }: { home?: boolean } = {}) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  if (home && !showBackToTop) return null;
+  if ((home || afterHero) && !showBackToTop) return null;
 
   return (
     <div
