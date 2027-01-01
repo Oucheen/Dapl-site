@@ -110,6 +110,6 @@
 }
 
 @media (max-width: 870px) {
-  :global(body):has(.hero[data-repair-visible], .hero ~ :global(#contact[data-repair-visible]))
+  :global(body):has(.hero[data-repair-visible], .hero ~ :global([data-repair-visible]), .hero ~ * :global([data-repair-visible]))
     :global([data-widget-collapsed="true"]) { display: none; }
 }

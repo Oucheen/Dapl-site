@@ -5,6 +5,7 @@ type RequestData = {
   name: string;
   phone: string;
   appliance: string;
+  model?: string;
   address: string;
   zipCode: string;
   leadSource: string;

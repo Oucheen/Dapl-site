@@ -1,0 +1,680 @@
+{
+  "Refrigerator": {
+    "types": [
+      {
+        "name": "French door",
+        "image": "/brand-studio/blomberg-refrigerator.webp",
+        "hint": "Tell us if the fresh food section or the freezer drawer is warming.",
+        "decision": "Include drawer alignment and ice delivery in the estimate if those systems are also affected."
+      },
+      {
+        "name": "Side-by-side",
+        "image": "/brand-studio/frigidaire-refrigerator.webp",
+        "hint": "Which side changed first? Include readings for both compartments.",
+        "decision": "Compare the cost of addressing both compartments with a replacement that fits the opening and door clearance."
+      },
+      {
+        "name": "Top freezer",
+        "image": "/brand-studio/admiral-refrigerator.webp",
+        "hint": "Note whether the upper freezer still keeps items frozen.",
+        "decision": "Check door seal condition, cabinet wear and the history of cooling repairs before deciding."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Not cooling evenly",
+        "prompt": "Which shelf feels warmer than usual?"
+      },
+      {
+        "title": "Frost in freezer",
+        "prompt": "Is frost on the rear wall or around the drawer?"
+      },
+      {
+        "title": "Water leak",
+        "prompt": "Where did you first see the puddle?"
+      },
+      {
+        "title": "No ice",
+        "prompt": "Is the bin empty or full of clumped cubes?"
+      },
+      {
+        "title": "Buzzing or clicking",
+        "prompt": "Does the sound repeat as cooling starts?"
+      },
+      {
+        "title": "Door or controls",
+        "prompt": "Does the door sit flush when closed?"
+      }
+    ],
+    "articles": [
+      "refrigerator-not-cooling-common-causes",
+      "repair-or-replace-refrigerator"
+    ],
+    "faq": [
+      {
+        "question": "Can I request service just for the dispenser?",
+        "answer": "Yes. Include whether the ice bin fills and whether water still flows from the dispenser."
+      },
+      {
+        "question": "What if the freezer is cold but the refrigerator is warm?",
+        "answer": "Identify the affected shelves and tell us if you noticed frost, a change in airflow or a door alarm."
+      },
+      {
+        "question": "How do I describe a built-in refrigerator?",
+        "answer": "Include the model, which door or drawer is affected and whether there are custom cabinet panels."
+      }
+    ]
+  },
+  "Washer": {
+    "types": [
+      {
+        "name": "Front load",
+        "image": "/brand-studio/beko-washer.webp",
+        "hint": "Is there water visible behind the door after the last cycle?",
+        "decision": "Ask whether the estimate includes the door seal, drain system or drum work, and compare the full installed cost."
+      },
+      {
+        "name": "Top load",
+        "image": "/brand-studio/amana-washer.webp",
+        "hint": "Tell us whether the lid locks and the basket begins to spin.",
+        "decision": "Compare a single control or latch repair with the condition of the basket and suspension."
+      },
+      {
+        "name": "Stacked washer",
+        "image": "/brand-studio/lg-washer.webp",
+        "hint": "Tell us whether the pair shares controls or uses two separate panels.",
+        "decision": "Check compatibility with the upper dryer and stacking hardware before pricing a replacement."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Spin cycle stops",
+        "prompt": "Did the basket reach its usual speed?"
+      },
+      {
+        "title": "Standing water",
+        "prompt": "How much water remained after the load?"
+      },
+      {
+        "title": "Water leak",
+        "prompt": "Was the washer filling or emptying?"
+      },
+      {
+        "title": "Slow fill",
+        "prompt": "Which water temperature was selected?"
+      },
+      {
+        "title": "Shaking or banging",
+        "prompt": "Did the last load contain bedding?"
+      },
+      {
+        "title": "Door or controls",
+        "prompt": "Did the lid unlock after the cycle?"
+      }
+    ],
+    "articles": [
+      "washer-wont-spin-common-causes",
+      "washer-leaking-from-bottom"
+    ],
+    "faq": [
+      {
+        "question": "Should I include the dryer model for a stacked pair?",
+        "answer": "Yes, if you have both labels. Mention which unit is affected and whether the pair shares a control panel."
+      },
+      {
+        "question": "What if my washer only stops with bedding?",
+        "answer": "Report the program, load size and any balance message. Mention how the last ordinary load finished."
+      },
+      {
+        "question": "Is the position of a leak useful?",
+        "answer": "Yes. Include the first wet spot you saw and whether water appeared during filling, rinsing or draining."
+      }
+    ]
+  },
+  "Dryer": {
+    "types": [
+      {
+        "name": "Electric dryer",
+        "image": "/brand-studio/asko-dryer.webp",
+        "hint": "Describe whether heat and tumbling stopped at the same time.",
+        "decision": "Ask whether the problem involves the appliance or its installation before comparing replacement prices."
+      },
+      {
+        "name": "Gas dryer",
+        "image": "/brand-studio/estate-dryer.webp",
+        "hint": "Include the model and whether the last load warmed up at first.",
+        "decision": "Factor in connection and installation costs along with delivery when comparing a new gas unit."
+      },
+      {
+        "name": "Stacked dryer",
+        "image": "/brand-studio/fisher-paykel-dryer.webp",
+        "hint": "Tell us what is below the dryer and how much access there is.",
+        "decision": "Check whether a new dryer can mount on the current washer and which stacking kit it needs."
+      }
+    ],
+    "problems": [
+      {
+        "title": "No heat",
+        "prompt": "Did the clothes feel warm at the end?"
+      },
+      {
+        "title": "Long dry times",
+        "prompt": "How long did towels take compared with usual?"
+      },
+      {
+        "title": "Drum won’t turn",
+        "prompt": "Did the timer keep counting down?"
+      },
+      {
+        "title": "Unusual noise",
+        "prompt": "Was there a steady squeal or a thump with each turn?"
+      },
+      {
+        "title": "Stops mid-cycle",
+        "prompt": "What time was left on the display?"
+      },
+      {
+        "title": "Odor or airflow",
+        "prompt": "Stop using a dryer with a burning smell. If you suspect fire or a gas leak, leave and call 911 from outside."
+      }
+    ],
+    "articles": [
+      "dryer-taking-too-long-to-dry",
+      "dryer-smells-like-burning"
+    ],
+    "faq": [
+      {
+        "question": "What if the dryer gets hot but towels stay damp?",
+        "answer": "Mention the selected setting, any airflow warning and how wet the towels were after washing."
+      },
+      {
+        "question": "Do you need to know the fuel type?",
+        "answer": "Yes, if known. A model number helps identify the heat source and equipment configuration."
+      },
+      {
+        "question": "Should I run a dryer again to record a burning smell?",
+        "answer": "No. Leave it off and describe the last cycle. If you suspect a fire or gas leak, leave the building and call 911 from outside."
+      }
+    ]
+  },
+  "Dishwasher": {
+    "types": [
+      {
+        "name": "Front controls",
+        "image": "/brand-studio/beko-dishwasher.webp",
+        "hint": "Include the last light or message visible on the front panel.",
+        "decision": "Consider the condition of the racks and door in addition to the quoted control or pump repair."
+      },
+      {
+        "name": "Top controls",
+        "image": "/brand-studio/amana-dishwasher.webp",
+        "hint": "Tell us if the controls respond before the door closes.",
+        "decision": "Check door clearance and handle depth as well as the installation cost of a new unit."
+      },
+      {
+        "name": "Drawer style",
+        "image": "/brand-studio/avanti-dishwasher.webp",
+        "hint": "Indicate the affected drawer and whether the other drawer works.",
+        "decision": "For a double drawer unit, ask which parts serve each drawer and compare a single repair with replacing the pair."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Won’t drain",
+        "prompt": "Did the water return after the sink drained?"
+      },
+      {
+        "title": "Water leak",
+        "prompt": "Where did water appear along the door?"
+      },
+      {
+        "title": "Poor cleaning",
+        "prompt": "Which rack still had food on it?"
+      },
+      {
+        "title": "Cycle stops",
+        "prompt": "Which program stopped and at what stage?"
+      },
+      {
+        "title": "Grinding or humming",
+        "prompt": "Did the sound start during washing or draining?"
+      },
+      {
+        "title": "Latch or controls",
+        "prompt": "Does the door close flush with the cabinets?"
+      }
+    ],
+    "articles": [
+      "clean-dishwasher-filter-and-repair-signs",
+      "dishwasher-white-residue-on-dishes"
+    ],
+    "faq": [
+      {
+        "question": "What if dishes on just one rack stay dirty?",
+        "answer": "Identify the rack, what remains on the dishes and whether the detergent cup opened. This helps focus the wash performance check."
+      },
+      {
+        "question": "Do I need to remove a custom door panel?",
+        "answer": "No. Leave the panel in place and mention it when requesting the visit."
+      },
+      {
+        "question": "Can I request a visit for a double drawer dishwasher?",
+        "answer": "Send the model number and identify the affected drawer. We will confirm whether we can service that configuration."
+      }
+    ]
+  },
+  "Oven": {
+    "types": [
+      {
+        "name": "Gas oven",
+        "image": "/appliances/oven.png",
+        "hint": "Tell us whether Bake, Broil or both stopped working.",
+        "decision": "Compare the quote with installation and connection costs for a replacement."
+      },
+      {
+        "name": "Electric oven",
+        "image": "/brand-studio/bosch-oven.webp",
+        "hint": "Mention whether the display resets when a mode starts.",
+        "decision": "Ask which heating function is affected and whether the controls and door are otherwise sound."
+      },
+      {
+        "name": "Wall oven",
+        "image": "/brand-studio/ge-oven.webp",
+        "hint": "Mention the cabinet opening and any appliance mounted above it.",
+        "decision": "Include possible trim and cabinet changes when pricing a replacement that fits the existing opening."
+      },
+      {
+        "name": "Double oven",
+        "image": "/brand-studio/monogram-oven.webp",
+        "hint": "Identify the upper or lower cavity and shared controls.",
+        "decision": "If one cavity fails, ask which parts the ovens share before comparing the estimate with replacing the pair."
+      },
+      {
+        "name": "Convection oven",
+        "image": "/brand-studio/cafe-oven.webp",
+        "hint": "Compare the last convection bake with conventional mode.",
+        "decision": "Consider which modes you use regularly and whether a repair can restore those functions."
+      },
+      {
+        "name": "Freestanding range",
+        "image": "/appliances/oven.png",
+        "hint": "Let us know whether the cooktop was affected too.",
+        "decision": "Include delivery and removal in the total. A repair may preserve a cooktop that still works well."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Not heating",
+        "prompt": "Did the oven stay cold or just fall short of the setting?"
+      },
+      {
+        "title": "Uneven baking",
+        "prompt": "Which side of the tray browned first?"
+      },
+      {
+        "title": "Slow preheat",
+        "prompt": "How long did it take to reach the usual setting?"
+      },
+      {
+        "title": "Won’t start or stop",
+        "prompt": "Did the display accept the selected cooking mode?"
+      },
+      {
+        "title": "Door issue",
+        "prompt": "Does the door sit unevenly or fail to latch?"
+      },
+      {
+        "title": "Error or controls",
+        "prompt": "What message appeared on the panel?"
+      }
+    ],
+    "articles": [
+      "oven-taking-too-long-to-preheat",
+      "oven-not-heating-evenly"
+    ],
+    "faq": [
+      {
+        "question": "Can I request service for one half of a double oven?",
+        "answer": "Yes. Identify the upper or lower oven and tell us whether the other cavity and shared controls still work."
+      },
+      {
+        "question": "What if my oven preheats but loses heat while baking?",
+        "answer": "Mention when the change occurred, which mode was active and whether the clock or temperature setting reset."
+      },
+      {
+        "question": "Do I need a model number before requesting service?",
+        "answer": "You can start with the brand and symptoms. For a wall oven, the model helps us confirm the installation and plan access."
+      }
+    ]
+  },
+  "Cooktop": {
+    "types": [
+      {
+        "name": "Gas burners",
+        "image": "/brand-studio/wolf-cooktop.webp",
+        "hint": "Identify the burner position and whether more than one is affected.",
+        "decision": "Compare the quoted repair with the cost of a new surface, installation and gas connection."
+      },
+      {
+        "name": "Radiant electric",
+        "image": "/brand-studio/beko-cooktop.webp",
+        "hint": "Is one ring affected or does the whole surface lose heat?",
+        "decision": "Include the condition of the glass, the controls and the countertop opening in your decision."
+      },
+      {
+        "name": "Induction",
+        "image": "/brand-studio/blomberg-cooktop.webp",
+        "hint": "Mention the pan symbol or warning shown for the affected zone.",
+        "decision": "Check whether the estimate covers a single zone or shared electronics, and price a replacement that fits the cutout."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Burner stays cold",
+        "prompt": "Which cooking zone stopped heating?"
+      },
+      {
+        "title": "Ignition issue",
+        "prompt": "If you smell gas, leave the building and call 911 from outside."
+      },
+      {
+        "title": "Uneven heat",
+        "prompt": "Does one ring heat more strongly than another?"
+      },
+      {
+        "title": "Won’t respond",
+        "prompt": "Did a lock symbol or message appear?"
+      },
+      {
+        "title": "Knob or element",
+        "prompt": "Was the knob loose or the setting unresponsive?"
+      },
+      {
+        "title": "Weak output",
+        "prompt": "Did output change on one zone or all of them?"
+      }
+    ],
+    "articles": [
+      "prevent-appliance-breakdowns-before-holidays",
+      "prepare-appliances-before-charlotte-summer-vacation"
+    ],
+    "faq": [
+      {
+        "question": "Can I book just one cooking zone?",
+        "answer": "Yes. Include the zone location and whether the controls for the remaining zones still respond."
+      },
+      {
+        "question": "What should I choose for a cooktop built into a range?",
+        "answer": "Choose Cooktop for a surface problem and mention that it shares a cabinet with the oven. Report any oven symptoms too."
+      },
+      {
+        "question": "Do you need to know if there is a downdraft vent?",
+        "answer": "Yes. Describe the installation and tell us whether the cooking surface, ventilation or both are affected."
+      }
+    ]
+  },
+  "Freezer": {
+    "types": [
+      {
+        "name": "Upright freezer",
+        "image": "/brand-studio/crosley-freezer.webp",
+        "hint": "Mention the first shelf that warmed and the alarm message.",
+        "decision": "Compare the repair with the condition of the door, hinges and cabinet insulation."
+      },
+      {
+        "name": "Chest freezer",
+        "image": "/appliances/freezer.png",
+        "hint": "Describe any frost along the lid and the location of the unit.",
+        "decision": "Consider lid alignment, the age of the cabinet and how a replacement would fit through entryways."
+      },
+      {
+        "name": "Built-in freezer",
+        "image": "/brand-studio/sub-zero-freezer.webp",
+        "hint": "Tell us if it is a separate column or part of a refrigerator.",
+        "decision": "Allow for matching panels and installation when comparing a replacement with repair."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Not freezing",
+        "prompt": "Is the whole cabinet affected or just one shelf?"
+      },
+      {
+        "title": "Heavy frost",
+        "prompt": "Where did the first frost appear?"
+      },
+      {
+        "title": "Water leak",
+        "prompt": "Did water appear inside or on the floor?"
+      },
+      {
+        "title": "Unusual noise",
+        "prompt": "Is the noise steady or intermittent?"
+      },
+      {
+        "title": "Temperature swings",
+        "prompt": "What readings were visible during the alarm?"
+      },
+      {
+        "title": "Seal or controls",
+        "prompt": "Does the lid or drawer close evenly?"
+      }
+    ],
+    "articles": [
+      "what-to-do-when-freezer-stops-freezing",
+      "freezer-frost-buildup-causes"
+    ],
+    "faq": [
+      {
+        "question": "Can I request a visit for a garage freezer?",
+        "answer": "Yes. Tell us whether it is a chest or upright unit and if the change coincided with a change in room conditions."
+      },
+      {
+        "question": "Does the frost location matter?",
+        "answer": "A ridge at one corner and an even coating on the back wall give us different starting points. Describe the location without scraping it away."
+      },
+      {
+        "question": "Which model should I send for a freezer column?",
+        "answer": "Use the freezer’s own label if available. A neighboring refrigerator may have a different model number."
+      }
+    ]
+  },
+  "Ice Machine": {
+    "types": [
+      {
+        "name": "Undercounter",
+        "image": "/brand-studio/ge-ice-machine.webp",
+        "hint": "Include cabinet access, vent position and any visible drain issue.",
+        "decision": "Check dimensions, drainage and panel fit before comparing installation costs."
+      },
+      {
+        "name": "Standalone",
+        "image": "/brand-studio/scotsman-ice-machine.webp",
+        "hint": "Tell us the normal ice shape and how the last batch differed.",
+        "decision": "Compare the quote with the cost of a unit that meets the same daily ice demand."
+      },
+      {
+        "name": "Separate bin",
+        "image": "/brand-studio/hoshizaki-ice-machine.webp",
+        "hint": "Include the ice head and bin models for an equipment review.",
+        "decision": "Ask whether the existing bin can stay and whether a new head needs water or drain changes."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Low output",
+        "prompt": "How much ice collected overnight compared with usual?"
+      },
+      {
+        "title": "No ice",
+        "prompt": "Did production stop suddenly or decline gradually?"
+      },
+      {
+        "title": "Water leak",
+        "prompt": "Is there water under the cabinet or around the bin?"
+      },
+      {
+        "title": "Ice shape changes",
+        "prompt": "Are cubes hollow, undersized or stuck together?"
+      },
+      {
+        "title": "Loud cycles",
+        "prompt": "Which part of the batch cycle sounds different?"
+      },
+      {
+        "title": "Startup or controls",
+        "prompt": "Is any indicator flashing or beeping?"
+      }
+    ],
+    "articles": [
+      "ice-maker-not-making-ice",
+      "prevent-appliance-breakdowns-before-holidays"
+    ],
+    "faq": [
+      {
+        "question": "Which model matters for an ice machine with a separate bin?",
+        "answer": "Start with the ice-making head. Include the bin label too if ice is melting or water collects below it."
+      },
+      {
+        "question": "Can I request service if the machine still makes some ice?",
+        "answer": "Yes. Describe the usual output, last complete batch and any change in cube size or shape."
+      },
+      {
+        "question": "What if the ice maker is inside my refrigerator?",
+        "answer": "Choose Refrigerator Repair for an integrated ice maker. Include the refrigerator model and whether the water dispenser works."
+      }
+    ]
+  },
+  "Wine Cooler": {
+    "types": [
+      {
+        "name": "Single zone",
+        "image": "/brand-studio/avanti-wine-cooler.webp",
+        "hint": "Include the set temperature and the latest displayed value.",
+        "decision": "Weigh the quote against the installed cost of a unit with comparable bottle capacity."
+      },
+      {
+        "name": "Dual zone",
+        "image": "/brand-studio/hisense-wine-cooler.webp",
+        "hint": "Which section is warming? Include readings from both.",
+        "decision": "Ask whether one zone or a shared cooling system needs work before comparing costs."
+      },
+      {
+        "name": "Undercounter",
+        "image": "/brand-studio/perlick-wine-cooler.webp",
+        "hint": "Describe the front grille and cabinet opening.",
+        "decision": "Allow for ventilation clearance, door swing and cabinet depth when pricing a new cooler."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Unstable temperature",
+        "prompt": "Which zone changes first?"
+      },
+      {
+        "title": "No cooling",
+        "prompt": "Are all the shelves affected?"
+      },
+      {
+        "title": "Condensation",
+        "prompt": "Is the moisture on the glass or collecting below bottles?"
+      },
+      {
+        "title": "Unusual noise",
+        "prompt": "Does the sound follow a cooling cycle?"
+      },
+      {
+        "title": "Display issue",
+        "prompt": "What does the display show when it changes?"
+      },
+      {
+        "title": "Door or airflow",
+        "prompt": "Does the door seal evenly against the frame?"
+      }
+    ],
+    "articles": [
+      "wine-cooler-not-cooling",
+      "prepare-appliances-before-charlotte-summer-vacation"
+    ],
+    "faq": [
+      {
+        "question": "Can I request service for a single warm zone?",
+        "answer": "Yes. Include the target and displayed temperature for each zone and which one changed first."
+      },
+      {
+        "question": "Why do you ask about the cabinet opening?",
+        "answer": "Freestanding and built-in designs have different ventilation needs. The model and grille location help us review the installation."
+      },
+      {
+        "question": "Should I move the cooler out before the visit?",
+        "answer": "Leave it in place. Tell us about nearby cabinetry, door swing and any panels that limit access."
+      }
+    ]
+  },
+  "Commercial Refrigerator": {
+    "types": [
+      {
+        "name": "Single door",
+        "image": "/appliances/commercial-refrigerator.png",
+        "hint": "Share the model and access hours for a reach-in unit.",
+        "decision": "Compare the repair cost with delivery access and the time needed to put a replacement into service."
+      },
+      {
+        "name": "Double door",
+        "image": "/appliances/commercial-refrigerator.png",
+        "hint": "Identify the warmer side and any door that does not close evenly.",
+        "decision": "Ask whether the issue affects one door or the shared cooling equipment and compare downtime."
+      },
+      {
+        "name": "Undercounter",
+        "image": "/appliances/commercial-refrigerator.png",
+        "hint": "Include dimensions and surrounding equipment for eligibility review.",
+        "decision": "Check ventilation, depth and worktop clearance before budgeting for replacement."
+      }
+    ],
+    "problems": [
+      {
+        "title": "Cabinet warming",
+        "prompt": "Which cabinet and shelf are affected?"
+      },
+      {
+        "title": "Unstable temperature",
+        "prompt": "When did the readings begin to drift?"
+      },
+      {
+        "title": "Water leak",
+        "prompt": "Is water inside the cabinet or on the floor?"
+      },
+      {
+        "title": "Loud operation",
+        "prompt": "Does the noise come and go with cooling?"
+      },
+      {
+        "title": "Airflow or seal",
+        "prompt": "Which door or drawer no longer closes flush?"
+      },
+      {
+        "title": "Display or startup",
+        "prompt": "What is the exact alarm or display message?"
+      }
+    ],
+    "articles": [
+      "refrigerator-buzzing-clicking-noise",
+      "repair-or-replace-refrigerator"
+    ],
+    "faq": [
+      {
+        "question": "Do you service every type of commercial equipment?",
+        "answer": "We review select commercial refrigerators. Send the equipment type, brand, model and site address so we can confirm eligibility."
+      },
+      {
+        "question": "Can I list more than one cabinet at a business?",
+        "answer": "Yes. Use the detailed request and list each unit separately with its location, model and current symptoms."
+      },
+      {
+        "question": "What site details should I include?",
+        "answer": "Provide the business name, suite, delivery entrance if applicable, access hours and the person who can approve work."
+      }
+    ]
+  }
+}

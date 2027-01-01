@@ -67,6 +67,7 @@ const initial = {
   time: "Any time",
 };
 type ContactSectionProps = {
+  serviceDetails?: boolean;
   home?: boolean;
   eyebrow?: string;
   title?: string;
@@ -81,6 +82,7 @@ type ContactSectionProps = {
 };
 
 export function ContactSection({
+  serviceDetails = false,
   home = false,
   eyebrow = "Contact",
   title = "Request a callback or schedule service",
@@ -123,11 +125,11 @@ export function ContactSection({
   const key =
     "dapl-request:" + source + ":" + defaultAppliance + ":" + defaultPromoCode;
   useEffect(() => {
-    if (!brandName) return;
+    if (!brandName && !serviceDetails) return;
     function applySelection(event: Event) {
       const selection = (event as CustomEvent).detail;
       if (selection?.source !== source || selection.brand !== brandName || busy) return;
-      const { type, problem, answer, city, state, zip } = selection;
+      const { type, problem, answer, city, state, zip, model, name, phone } = selection;
       if (!Object.hasOwn(issues, type)) return;
       setStep(1);
       setSuccess(false);
@@ -137,6 +139,7 @@ export function ContactSection({
         const text = [problem, answer].filter(Boolean).join(" — ");
         const fresh = {
           ...newUnit(type),
+          model: model || "",
           assistantText: text,
           details: text,
           insertedSymptoms: text ? text.split("\n") : [],
@@ -153,11 +156,16 @@ export function ContactSection({
           insertedSymptoms: [...(unit.insertedSymptoms || []).filter(line => !previous.includes(line)), ...fresh.insertedSymptoms]
         }, ...current.slice(1)];
       });
-      setFields(f => f.street || (!city && !zip) ? f : { ...f, city, state, zip: zip || (city === f.city ? f.zip : "") });
+      setFields(f => ({
+        ...f,
+        ...(!f.street && city ? {city, state, zip: zip || (city === f.city ? f.zip : "")} : {}),
+        ...(serviceDetails ? {name: name || f.name, phone: phone || f.phone} : {}),
+      }));
     }
-    window.addEventListener("dapl:brand-request", applySelection);
-    return () => window.removeEventListener("dapl:brand-request", applySelection);
-  }, [source, brandName, busy]);
+    const eventName = serviceDetails ? "dapl:service-request" : "dapl:brand-request";
+    window.addEventListener(eventName, applySelection);
+    return () => window.removeEventListener(eventName, applySelection);
+  }, [source, brandName, busy, serviceDetails]);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
@@ -393,7 +401,7 @@ export function ContactSection({
     }
   }
   return (
-    <section id="contact" className="bg-surface py-20">
+    <section id={serviceDetails ? "detailed-contact" : "contact"} className="bg-surface py-20">
       <div className="container-shell">
         <FadeUp>
           <SectionHeading

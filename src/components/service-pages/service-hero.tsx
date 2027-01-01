@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "../ui/section-heading";
 import { Breadcrumbs } from "../ui/breadcrumbs";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type FormEvent } from "react";
 import {
   ArrowRight, CalendarDays, Check, ChevronDown, ChevronLeft, CircleCheck,
   Droplets, Ellipsis, Fan, Flame, MapPin, Phone, Plus, Power, Settings2,
@@ -16,9 +16,17 @@ import { sendRepairRequest } from "../sections/send-repair-request";
 import { GoogleReviewsBadge } from "../ui/google-reviews-badge";
 import { BookOnlineButton } from "../ui/book-online-button";
 import { TrackedAnchor } from "../ui/tracked-anchor";
+import { ServiceExplorer, type ExplorerData } from "./service-explorer";
+import layout from "./service-explorer.module.css";
 import styles from "./service-hero.module.css";
 
 type Props = {
+  data: ExplorerData;
+  coverage: string;
+  children: ReactNode;
+  fullRequest: ReactNode;
+  bookingTitle: string;
+  bookingSource: string;
   rating: string;
   reviewCount: string;
   appliance: string;
@@ -66,8 +74,13 @@ export function ServiceBreadcrumbs({ label }: { label: string }) {
   ]} />;
 }
 
-export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, reviewCount }: Props) {
+export function ServiceHero({ data, coverage, children, fullRequest, bookingTitle, bookingSource, appliance, slug, image, symptoms, brands, rating, reviewCount }: Props) {
   const { area, areas, select } = useLocalArea();
+  const [kind, setKind] = useState("");
+  const [model, setModel] = useState("");
+  const [showFull, setShowFull] = useState(false);
+  const lower = useRef<HTMLDivElement>(null);
+  const lowerActive = useRef(false);
   const [step, setStep] = useState(0);
   const [issue, setIssue] = useState("");
   const [details, setDetails] = useState("");
@@ -90,12 +103,12 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
         );
       }
     });
-    const contact = document.getElementById("contact");
+    const sections = document.querySelectorAll("#contact, #types, #brands, #details, #full-request");
     if (hero.current) observer.observe(hero.current);
-    if (contact) observer.observe(contact);
+    sections.forEach(section => observer.observe(section));
     return () => {
       observer.disconnect();
-      contact?.removeAttribute("data-repair-visible");
+      sections.forEach(section => section.removeAttribute("data-repair-visible"));
     };
   }, []);
   const panel = useRef<HTMLDivElement>(null);
@@ -113,7 +126,7 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
     setError("");
     setHighlight("");
     requestAnimationFrame(() => {
-      const el = panel.current;
+      const el = lowerActive.current ? lower.current : panel.current;
       if (!el) return;
       el.querySelector("h2")?.focus({ preventScroll: true });
       const rect = el.getBoundingClientRect();
@@ -127,7 +140,7 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
     setIssue(text);
     if (text === other) {
       setError("");
-      requestAnimationFrame(() => panel.current?.querySelector("textarea")?.focus());
+      requestAnimationFrame(() => (lowerActive.current ? lower : panel).current?.querySelector("textarea")?.focus());
     } else go(1);
   }
 
@@ -138,6 +151,8 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
   }
 
   function reset() {
+    setKind("");
+    setModel("");
     setName("");
     setPhone("");
     setZip("");
@@ -175,12 +190,15 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
         name: name.trim(), phone, appliance,
         address: confirmed?.label || "",
         zipCode: zip,
+        model: model.trim(),
         contactMethod: "Call me",
         leadSource: "service-repair-assistant",
         company: new FormData(e.currentTarget).get("company"),
         message: [
           "Callback requested. Confirm service address and timing by phone.",
           !confirmed && "Coverage not confirmed.",
+          kind && "Type: " + kind,
+          model.trim() && "Model: " + model.trim(),
           brand.trim() && "Brand: " + brand.trim(),
           "Symptoms: " + symptom,
         ].filter(Boolean).join("\n"),
@@ -198,32 +216,10 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
     <button className="depth-btn depth-schedule w-full" type="submit">{label}<ArrowRight size={16} /></button>
   );
 
-  return (
-    <>
-      <section ref={hero} id="top" className={styles.hero} data-start={step === 0}>
-        <Image src="/images/appliance-hero-flag-base.png" alt="" fill sizes="100vw" className={styles.flag} />
-        <div className={styles.layout}>
-          <div className={styles.copy}>
-            <div className={styles.row}>
-              <GoogleReviewsBadge rating={rating} reviewCount={reviewCount} location={slug} className={styles.rating} />
-              {busy ? <span>{location}</span> : (
-                <Directory mode="change" className={styles.city} onSelect={() => {
-                  if (step === 5) return reset();
-                  setChecked(false);
-                  setConfirmed(undefined);
-                  setZip("");
-                  if (step >= 2) go(2);
-                }}>
-                  <MapPin size={15} />{area?.label || "Charlotte, NC"}<ChevronDown size={14} />
-                </Directory>
-              )}
-            </div>
-            <p className={styles.label}>DAPL Appliance Repair</p>
-            <h1>{appliance} Repair <span>in {step >= 3 && !confirmed ? "your area" : area?.label || "Charlotte, NC"}</span></h1>
-            {step === 0 && <p className={styles.intro}>Choose a symptom below or tap a point on the {appliance.toLowerCase()}.</p>}
-            <div className={styles.proof}><CircleCheck />Same-day options when available <CircleCheck />Clear diagnosis</div>
-          </div>
-          <div className={styles.card} id="service-assistant" ref={panel}>
+  function assistant(bottom: boolean) {
+    const listId = bottom ? "booking-brands" : "service-brands";
+    return (
+          <div className={styles.card} id={bottom ? "request-assistant" : "service-assistant"} ref={bottom ? lower : panel} onFocusCapture={() => { lowerActive.current = bottom; }} onClickCapture={() => { lowerActive.current = bottom; }}>
             <div className={styles.progress} aria-hidden>{titles.slice(0,5).map((title,i) => <i key={title} data-active={step >= i} />)}</div>
             <form onSubmit={submit}>
               <input type="text" name="company" autoComplete="off" className="sr-only" aria-hidden tabIndex={-1} />
@@ -234,6 +230,7 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
                 </div>}
                 <h2 tabIndex={-1}>{titles[step]}</h2>
                 {step === 0 && <>
+                  {(kind || brand) && <p>{[kind, brand].filter(Boolean).join(" · ")}</p>}
                   <div className={styles.grid}>
                     {[...symptoms, other].map(text => {
                       const Icon = symptomIcon(text);
@@ -249,22 +246,26 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
                   </>}
                 </>}
                 {step === 1 && <>
-                  <p>{appliance} · {symptom}</p>
+                  <p>{kind || appliance} · {symptom}</p>
                   {brands.length > 0 && <div className={styles.chips}>
                     {brands.slice(0,6).map(b => <button key={b} type="button" onClick={() => {setBrand(b);go(2);}}>{b}</button>)}
                   </div>}
                   <label>Brand (optional)
-                    <input value={brand} onChange={e => setBrand(e.target.value)} list="service-brands" maxLength={80}
+                    <input value={brand} onChange={e => setBrand(e.target.value)} list={listId} maxLength={80}
                       placeholder={brands.length ? "Select or type your brand" : "Enter your brand"} />
                   </label>
-                  <datalist id="service-brands">{brands.map(b => <option key={b} value={b} />)}</datalist>
-                  <button type="button" onClick={() => {setBrand("");go(2);}}>I’m not sure · Skip this step →</button>
+                  <datalist id={listId}>{brands.map(b => <option key={b} value={b} />)}</datalist>
+                  <label>Model (optional)
+                    <input value={model} onChange={e => setModel(e.target.value)} maxLength={100} placeholder="Model number" />
+                  </label>
+                  <button type="button" onClick={() => {setBrand("");setModel("");go(2);}}>I’m not sure · Skip this step →</button>
                   {next("Continue")}
                 </>}
                 {step === 2 && <>
+                  <p>{[brand, kind || appliance, symptom].filter(Boolean).join(" · ")}</p>
                   <label>Service ZIP code
                     <input inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder="5-digit ZIP code"
-                      value={zip} onChange={e => {setZip(e.target.value.replace(/\D/g,""));setChecked(false);setError("");}} />
+                      value={zip} onChange={e => {setConfirmed(undefined);setZip(e.target.value.replace(/\D/g,""));setChecked(false);setError("");}} />
                   </label>
                   {!checked ? next("Check ZIP") : <>
                     <p role="status">{matches.length ? "Confirm your city" : "This ZIP is outside our listed routes. We can call to check coverage."}</p>
@@ -276,7 +277,7 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
                 </>}
                 {(step === 3 || step === 4) && <>
                   <div className={styles.summary}>
-                    {[symptom, brand.trim() || "Brand not specified", location].map((value,i) => (
+                    {[kind ? kind + " · " + symptom : symptom, [brand.trim(),model.trim()].filter(Boolean).join(" · ") || "Brand not specified", location].map((value,i) => (
                       <div key={i}><Check size={16} /><span>{value}</span><button type="button" aria-label={"Edit " + ["problem","brand","ZIP"][i]}
                         onClick={() => {setChecked(false);go(i);}}>Edit</button></div>
                     ))}
@@ -306,6 +307,56 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
               <BookOnlineButton location={slug} gtmEvent={{appliance}} disabled={busy}><CalendarDays size={16} /> Book Online</BookOnlineButton>
             </div>
           </div>
+    );
+  }
+
+  function request(problem?: string, manufacturer?: string) {
+    if (busy || step === 5) return;
+    lowerActive.current = true;
+    if (manufacturer) setBrand(manufacturer);
+    if (problem) setIssue(problem);
+    setChecked(false);
+    go(problem || symptom ? (manufacturer ? 2 : 1) : 0);
+  }
+
+  function openDetails() {
+    setShowFull(true);
+    window.dispatchEvent(new CustomEvent("dapl:service-request", {detail: {
+      source: bookingSource, type: appliance, model, name, phone,
+      problem: [kind, brand.trim(), symptom].filter(Boolean).join(" — "),
+      city: confirmed?.city ?? area?.city, state: confirmed?.state ?? area?.state,
+      zip: zip.length === 5 ? zip : "",
+    }}));
+    requestAnimationFrame(() => document.getElementById("full-request")?.scrollIntoView({block:"start"}));
+  }
+
+  return (
+    <>
+      <section ref={hero} id="top" className={styles.hero} data-start={step === 0}>
+        <Image src="/images/appliance-hero-flag-base.png" alt="" fill sizes="100vw" className={styles.flag} />
+        <div className={styles.layout}>
+          <div className={styles.copy}>
+            <div className={styles.row}>
+              <GoogleReviewsBadge rating={rating} reviewCount={reviewCount} location={slug} className={styles.rating} />
+              {busy ? <span>{location}</span> : (
+                <Directory mode="change" className={styles.city} onSelect={() => {
+                  lowerActive.current = false;
+                  if (step === 5) return reset();
+                  setChecked(false);
+                  setConfirmed(undefined);
+                  setZip("");
+                  if (step >= 2) go(2);
+                }}>
+                  <MapPin size={15} />{area?.label || "Charlotte, NC"}<ChevronDown size={14} />
+                </Directory>
+              )}
+            </div>
+            <p className={styles.label}>DAPL Appliance Repair</p>
+            <h1>{appliance} Repair <span>in {step >= 3 && !confirmed ? "your area" : area?.label || "Charlotte, NC"}</span></h1>
+            {step === 0 && <p className={styles.intro}>Choose a symptom below or tap a point on the {appliance.toLowerCase()}.</p>}
+            <div className={styles.proof}><CircleCheck />Same-day options when available <CircleCheck />Clear diagnosis</div>
+          </div>
+          {assistant(false)}
           <div className={styles.art}>
             <div className={styles.machine}>
               <Image src={image} alt={appliance} fill priority sizes="(max-width: 850px) 45vw, 400px" className="object-contain" />
@@ -313,7 +364,7 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
                 <button key={text} type="button" disabled={busy || step === 5}
                   data-active={highlight === text || issue === text} style={{top: positions[i] + "%"}}
                   onMouseEnter={() => setHighlight(text)} onMouseLeave={() => setHighlight("")}
-                  onClick={() => choose(text)}><Plus size={18} /><span>{text}</span></button>
+                  onClick={() => { lowerActive.current = false; choose(text); }}><Plus size={18} /><span>{text}</span></button>
               ))}
             </div>
           </div>
@@ -324,6 +375,25 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, 
         {["Request service", "Diagnosis", "Approve estimate", "Repair & test"].map((text,i) =>
           <div key={text}><span>0{i+1}</span>{text}</div>)}
       </div>
+      <ServiceExplorer data={data} appliance={appliance} kind={kind} brand={brand}
+        busy={busy || step === 5} selectType={setKind} request={request} coverage={coverage} />
+      {children}
+      <section id="contact" className={layout.booking}>
+        <div className={layout.wrap}>
+          <div>
+            <small>Book {appliance} service</small>
+            <h2 className={layout.title}>{bookingTitle}</h2>
+            <p className={layout.intro}>Tell us what changed. We’ll call to confirm your address, model and appointment options.</p>
+            <p className={layout.status}>{[kind || appliance, symptom, brand, confirmed?.label || area?.label, zip].filter(Boolean).join(" · ")}</p>
+            {step !== 5 && <button className={layout.more} disabled={busy} aria-expanded={showFull}
+              aria-controls="full-request" onClick={() => showFull ? setShowFull(false) : openDetails()}>
+              {showFull ? "Hide detailed form" : "Add address, preferred time or another appliance"}
+            </button>}
+          </div>
+          {assistant(true)}
+        </div>
+      </section>
+      <div hidden={!showFull} id="full-request" className="scroll-mt-28">{fullRequest}</div>
     </>
   );
 }
