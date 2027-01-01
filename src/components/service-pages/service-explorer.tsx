@@ -87,7 +87,7 @@ export function ServiceExplorer({
       </section>
       <section id="details">
         <div className={styles.wrap}>
-          <SectionHeading eyebrow={`Common ${appliance} Problems`} title="What’s happening with your appliance?"
+          <SectionHeading eyebrow={`Common ${appliance} Problems`} title={`What’s happening with your ${title}?`}
             description={coverage} />
           <div className={styles.problems}>
             {issues.map((issue, i) => (

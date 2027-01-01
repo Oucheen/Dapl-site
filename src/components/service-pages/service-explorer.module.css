@@ -15,8 +15,8 @@
 .hint:empty{display:none}
 .hint button,.hint a,.problems button,.more,.articles span,.link{color:#0b64ad;font-weight:680;font-size:14px}
 .hint button[aria-expanded=true] svg{transform:rotate(180deg)}
-.problems{align-items:start}
-.problems article{padding:24px}
+.problems article{display:flex;flex-direction:column;padding:24px}
+.problems article button{align-self:flex-start;margin-top:auto}
 .problems summary{cursor:pointer;list-style:none}
 .problems summary::-webkit-details-marker{display:none}
 .problems summary span:first-child{justify-content:space-between;letter-spacing:-.02em;font-size:19px}
@@ -52,7 +52,8 @@
 .articles img{width:100%;height:205px;object-fit:cover}
 .articles h3{padding:20px;font-size:20px;font-weight:720;letter-spacing:-.025em;line-height:1.25}
 .articles span{margin-top:auto;padding:0 20px 22px}
-@media(hover:hover){.types button:hover,.logos>div:hover,.articles a:hover,.problems article:hover{transform:translateY(-3px);border-color:#8bbbea;box-shadow:0 10px 22px #133a661a}}
+@media(hover:hover){.types button:hover,.logos>div:hover,.articles a:hover{transform:translateY(-3px);border-color:#8bbbea;box-shadow:0 10px 22px #133a661a}}
+@media(hover:hover){.problems article:hover{border-color:#8bbbea;box-shadow:0 10px 22px #133a661a}}
 @media(max-width:1050px){.types[data-six=true],.logos{grid-template-columns:repeat(3,minmax(0,1fr))}.problems{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:870px){.decision .wrap,.booking .wrap{grid-template-columns:minmax(0,1fr);gap:24px;max-width:580px}.decision img{height:230px}.decision p{min-height:0}.booking .wrap>div:last-child{justify-self:center}}
 @media(max-width:620px){.types[data-six=true],.logos{grid-template-columns:repeat(2,minmax(0,1fr))}.types,.logos,.problems{gap:10px}.types button{font-size:13px;padding:12px 4px}.product{height:84px}.product img{max-width:92%}.problems{grid-template-columns:1fr}.problems article{padding:18px}.logos button{padding:12px 18px 24px;min-height:80px}.logos img{height:46px}.tabs button{font-size:13px;padding:9px 11px}.hint{gap:10px}.articles img{height:166px}}

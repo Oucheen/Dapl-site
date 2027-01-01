@@ -1,5 +1,6 @@
 import "./home.css";
 import { createCitySchema } from "@/lib/public-seo";
+import { HomeAreaProvider } from "@/components/sections/home-area";
 import { AppliancesSection } from "@/components/sections/appliances";
 import { BottomCtaSection } from "@/components/sections/bottom-cta";
 import { ContactSection } from "@/components/sections/contact-section";
@@ -96,12 +97,14 @@ export default async function Home() {
       <Header home />
       <SectionProgress />
       <main>
-        <Hero rating={reviewSummary.rating} reviewCount={reviewSummary.reviewCount} />
-        <SavingsSection />
-        <AppliancesSection />
-        <BrandsSection />
-        <WhyChooseUsSection rating={reviewSummary.rating} reviews={reviewSummary.reviewCountValue} />
-        <ServiceAreasSection />
+        <HomeAreaProvider>
+          <Hero rating={reviewSummary.rating} reviewCount={reviewSummary.reviewCount} />
+          <SavingsSection />
+          <AppliancesSection />
+          <BrandsSection />
+          <WhyChooseUsSection rating={reviewSummary.rating} reviews={reviewSummary.reviewCountValue} />
+          <ServiceAreasSection />
+        </HomeAreaProvider>
         {REVIEWS_SECTION_ENABLED ? (
           <ReviewsSection reviews={reviewSummary.reviews} summary={reviewSummary} />
         ) : null}

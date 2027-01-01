@@ -183,8 +183,8 @@ export async function ServicePageTemplate({
       {
         "@type": "ListItem",
         position: 2,
-        name: "Appliance Repair Charlotte, NC",
-        item: "https://www.daplappliance.com/appliance-repair-charlotte-nc",
+        name: "Appliances",
+        item: "https://www.daplappliance.com/#appliances",
       },
       {
         "@type": "ListItem",

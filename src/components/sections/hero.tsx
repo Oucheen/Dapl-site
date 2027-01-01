@@ -43,7 +43,7 @@ export function Hero({
             We Fix It Right. <br />
             <span className="text-accent">The First Time.</span>
           </h1>
-          <RepairAssistant areas={localAreas.map(({ label, zips }) => ({ label, zips }))}>
+          <RepairAssistant areas={localAreas.map(({ label, zips, slug }) => ({ label, zips, slug }))}>
             <p className="repair-description mt-5 max-w-2xl text-lg leading-8 text-muted">
               Appliance repair in Charlotte, Greensboro, Winston‑Salem and nearby
               communities in North and South Carolina.

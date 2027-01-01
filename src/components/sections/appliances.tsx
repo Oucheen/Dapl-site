@@ -1,5 +1,6 @@
 "use client";
 
+import { useHomeArea } from "./home-area";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { appliances } from "@/content/appliance-directory";
 
 export function AppliancesSection() {
+  const { slug } = useHomeArea();
   return (
     <section id="appliances" className="bg-[#f2f7fc] py-20">
       <div className="container-shell">
@@ -56,7 +58,7 @@ export function AppliancesSection() {
                 className="group overflow-hidden rounded-lg border border-border bg-surface text-center shadow-sm transition-shadow hover:shadow-md sm:rounded-2xl"
               >
                 {item.href ? (
-                  <Link href={item.href} className="block">
+                  <Link href={slug ? item.href + "#area=" + slug : item.href} className="block">
                     {cardBody}
                   </Link>
                 ) : (

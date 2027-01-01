@@ -59,17 +59,15 @@ export function ServiceHeading({ eyebrow, title, description }: {
   description: string;
 }) {
   const { area } = useLocalArea();
-  const localize = (text: string) => text
-    .replaceAll("{city}", area?.city ?? "Charlotte")
-    .replaceAll("{location}", area?.label ?? "Charlotte, NC");
-  return <SectionHeading eyebrow={eyebrow} title={localize(title)} description={localize(description)} />;
+  return <SectionHeading eyebrow={eyebrow} title={area ? title.replace("{city}", area.city) : "Frequently asked questions"} description={description} />;
 }
 
 export function ServiceBreadcrumbs({ label }: { label: string }) {
   const { area } = useLocalArea();
   return <Breadcrumbs items={[
     { label: "Home", href: "/" },
-    { label: "Appliance Repair " + (area?.label || "Charlotte, NC"), href: "/" + (area?.slug || "appliance-repair-charlotte-nc") },
+    area ? { label: "Appliance Repair " + area.label, href: "/" + area.slug }
+      : { label: "Appliances", href: "/#appliances" },
     { label },
   ]} />;
 }
@@ -347,12 +345,12 @@ export function ServiceHero({ data, coverage, children, fullRequest, bookingTitl
                   setZip("");
                   if (step >= 2) go(2);
                 }}>
-                  <MapPin size={15} />{area?.label || "Charlotte, NC"}<ChevronDown size={14} />
+                  <MapPin size={15} />{area?.label || "Choose city"}<ChevronDown size={14} />
                 </Directory>
               )}
             </div>
             <p className={styles.label}>DAPL Appliance Repair</p>
-            <h1>{appliance} Repair <span>in {step >= 3 && !confirmed ? "your area" : area?.label || "Charlotte, NC"}</span></h1>
+            <h1>{appliance} Repair <span>{area && (step < 3 || confirmed) ? "in " + area.label : "near you"}</span></h1>
             {step === 0 && <p className={styles.intro}>Choose a symptom below or tap a point on the {appliance.toLowerCase()}.</p>}
             <div className={styles.proof}><CircleCheck />Same-day options when available <CircleCheck />Clear diagnosis</div>
           </div>

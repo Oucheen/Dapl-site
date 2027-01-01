@@ -1,5 +1,6 @@
 "use client";
 
+import { useHomeArea } from "./home-area";
 import { HomeMap, type HomeArea } from "./home-map";
 import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 import Link from "next/link";
@@ -20,6 +21,7 @@ const filters = [
 ];
 
 export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
+  const { choose } = useHomeArea();
   const [region, setRegion] = useState("all");
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
@@ -89,6 +91,12 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
     setPaused(true);
     setRegion(group);
     setQuery(text);
+    if (!nearby) {
+      const term = text.trim().toLowerCase();
+      const exact = areas.filter(a => a.city.toLowerCase() === term ||
+        a.label.toLowerCase() === term || a.zips.includes(term));
+      choose(exact.length === 1 ? exact[0].slug : "");
+    }
   }
 
   return (
@@ -165,7 +173,8 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
                         event: "schedule_click",
                         location: "homepage_coverage",
                       }}
-                      onClick={() =>
+                      onClick={() => {
+                        choose(active.slug);
                         window.dispatchEvent(
                           new CustomEvent("dapl:home-area", {
                             detail: {
@@ -178,8 +187,8 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
                                   : "",
                             },
                           }),
-                        )
-                      }
+                        );
+                      }}
                     >
                       Request service
                     </TrackedAnchor>
@@ -207,6 +216,7 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
                 onSelect={(area) => {
                   filter("all", "");
 
+                  choose(area.slug);
                   setIndex(areas.indexOf(area));
                   setPaused(true);
                 }}

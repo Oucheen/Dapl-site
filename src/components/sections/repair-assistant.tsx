@@ -13,7 +13,9 @@ import { formatPhone, issues } from "./repair-request";
 import { sendRepairRequest } from "./send-repair-request";
 import styles from "./repair-assistant.module.css";
 
-type Area = { label: string; zips: string[] };
+import { useHomeArea } from "./home-area";
+
+type Area = { slug: string; label: string; zips: string[] };
 const icons = [
   Refrigerator, WashingMachine, Wind, Utensils, Heater, Flame,
   Snowflake, IceCreamBowl, Wine, Store, Wrench,
@@ -22,6 +24,7 @@ const appliances = Object.keys(issues);
 const source = "homepage-repair-assistant";
 
 export function RepairAssistant({ areas, children }: { areas: Area[]; children: ReactNode }) {
+  const { choose } = useHomeArea();
   const [step, setStep] = useState(0);
   const [zip, setZip] = useState("");
   const [checked, setChecked] = useState(false);
@@ -49,6 +52,7 @@ export function RepairAssistant({ areas, children }: { areas: Area[]; children: 
   }
 
   function start(label: string) {
+    choose(matches.find(a => a.label === label)?.slug ?? "");
     setCity(label);
     go(1);
   }
@@ -56,6 +60,7 @@ export function RepairAssistant({ areas, children }: { areas: Area[]; children: 
   function reset() {
     setZip("");
     setChecked(false);
+    choose("");
     setCity("");
     setAppliance("");
     setIssue("");
@@ -157,6 +162,7 @@ export function RepairAssistant({ areas, children }: { areas: Area[]; children: 
                   <input aria-label="Service ZIP code" inputMode="numeric" autoComplete="postal-code"
                     placeholder="Enter ZIP code" value={zip} maxLength={5}
                     onChange={e => {
+                      choose("");
                       setZip(e.target.value.replace(/\D/g, "").slice(0, 5));
                       setError("");
                       setChecked(false);
