@@ -247,7 +247,7 @@ export async function POST(request: Request) {
   const name = typeof data.name === "string" ? data.name.trim() : "";
   const phone = typeof data.phone === "string" ? data.phone.trim() : "";
   const email = typeof data.email === "string" ? data.email.trim() : "";
-  const address = typeof data.address === "string" ? data.address.trim() : "";
+  const suppliedAddress = typeof data.address === "string" ? data.address.trim() : "";
   const appliance = typeof data.appliance === "string" ? data.appliance.trim() : "";
   const zipCode = typeof data.zipCode === "string" ? data.zipCode.trim() : "";
   const model = typeof data.model === "string" ? data.model.trim() : "";
@@ -260,6 +260,15 @@ export async function POST(request: Request) {
     typeof data.preferredWindow === "string" ? data.preferredWindow.trim() : "";
   const message = typeof data.message === "string" ? data.message.trim() : "";
   const smsConsent = data.smsConsent === true;
+
+  const assistant = leadSource === "homepage-repair-assistant";
+  if (assistant && (!name || !/^[0-9]{10}$/.test(phone.replace(/\D/g, "")) ||
+      (zipCode && !/^[0-9]{5}$/.test(zipCode)) || contactMethod !== "Call me" || smsConsent)) {
+    return NextResponse.json({ error: "Check your callback details." }, { status: 400 });
+  }
+  const address = assistant
+    ? [suppliedAddress, zipCode, "Address pending — call to confirm"].filter(Boolean).join(" · ")
+    : suppliedAddress;
 
   const leadName = name || "Website lead";
 
@@ -284,7 +293,7 @@ export async function POST(request: Request) {
   if (!appliance) {
     return NextResponse.json({ error: "Please choose the appliance type." }, { status: 400 });
   }
-  if (!zipCode || zipCode.length > MAX.zipCode) {
+  if ((!assistant && !zipCode) || zipCode.length > MAX.zipCode) {
     return NextResponse.json({ error: "Please enter a valid ZIP code." }, { status: 400 });
   }
   if (model.length > MAX.model) {
@@ -411,13 +420,13 @@ export async function POST(request: Request) {
   const adminLeadsFallbackUrl = getAdminLeadsSearchUrl(request, phone);
   const exportId = leadStorageResult.saved && leadSource !== "chat-widget" ? leadStorageResult.id : undefined;
   const callback = exportId && websiteCallback(exportId);
-  const jobCallback = exportId && websiteCallback(exportId, true);
+  const jobCallback = !assistant && exportId && websiteCallback(exportId, true);
   const repeated = new Set([
     `ZIP code: ${zipCode}`, `Preferred contact: ${contactMethod}`, `Model / serial: ${model}`,
   ]);
   const telegramText = buildUnifiedTelegramLeadMessage({
     source: "Website",
-    type: "Form inquiry",
+    type: assistant ? "Callback requested" : "Form inquiry",
     name: leadName,
     phone,
     email,

@@ -1,0 +1,114 @@
+.intro { display:grid; grid-template-rows:1fr; }
+.intro > div { overflow:hidden; }
+.intro > div > p:first-child { margin-top: 12px; }
+.intro[aria-hidden=true] { grid-template-rows:0fr; opacity:0; }
+.box {
+  width:min(100%,505px);
+  padding:18px 22px 12px;
+  margin-top:20px;
+  border:1px solid #d6e4f1;
+  border-radius:23px;
+  color:#102954;
+  background:linear-gradient(130deg,#fff,#f7fbfff7);
+  box-shadow:0 12px 34px #143e6b12;
+  font-size:14px;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.progress { display:flex; gap:5px; margin-bottom:13px; }
+.progress span { flex:1; height:4px; border-radius:8px; background:#e0e9f4; }
+.progress span[data-active=true] { background:#167ac9; }
+.panel { min-width:0; }
+.panel h3 {
+  font-size:23px;
+  font-weight:750;
+  letter-spacing:-.04em;
+  line-height:1.2;
+  color:#0c244c;
+  margin:5px 0 13px;
+  outline:none;
+}
+.panel p { margin-block:7px; }
+.box button { cursor:pointer; }
+.box button:disabled { opacity:.7; cursor:wait; }
+.box svg { flex:none; }
+.nav,.links,.links > *,.nav button,.entry,.fields,.good,.pending,.summary p {
+  display:flex; align-items:center; gap:6px;
+}
+.links,.link,.nav button { font-weight:650; color:#185b99; }
+.nav { justify-content:space-between; font-size:13px; }
+.nav button,.link { min-height:34px; }
+.links { margin-top:8px; justify-content:center; gap:18px; font-size:13px; }
+.links > * { min-height:36px; }
+.links > :last-child { border-left:1px solid #d2dfed; padding-left:18px; }
+.links > *:hover,.nav button:hover,.link:hover { text-decoration:underline; }
+.entry,.fields { gap:10px; }
+.entry label,.fields label { flex:1; min-width:0; font-size:13px; font-weight:650; position:relative; }
+.entry label svg { position:absolute; top:50%; transform:translateY(-50%); left:12px; color:#2465a0; }
+.box input:not([name=company]),.box textarea {
+  width:100%;
+  font-weight:450;
+  font-size:16px;
+  background:white;
+  border:1px solid #bccfe4;
+  padding:11px;
+  border-radius:12px;
+  color:#102954;
+}
+.box .entry input:not([name=company]) { padding-left:37px; height:48px; }
+.entry button { min-height:48px; }
+.good,.summary svg { color:#147255; font-weight:650; }
+.pending { color:#8d430c; }
+.grid,.options { display:grid; gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.grid button:not([hidden]),.options button {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  text-align:left;
+  gap:6px;
+  background:white;
+  border:1px solid #d2dfed;
+  border-radius:13px;
+  padding:11px;
+  font-size:13px;
+  font-weight:650;
+  min-height:46px;
+  box-shadow:0 3px 8px #0b376007;
+}
+.grid button:not([hidden]) { flex-direction:column; justify-content:center; text-align:center; padding-inline:3px; }
+.grid svg,.options svg { color:#176dc1; }
+@media(hover:hover) {
+  .box :is(.grid,.options) button:hover { border-color:#6daaf1; background:#eaf5ff; transform:translateY(-2px); }
+}
+.summary { background:#edf5fe; border-radius:12px; margin:12px 0; padding:4px 14px; }
+.fields input { display:block; margin-top:5px; }
+.fields,.box textarea { margin-bottom:12px; }
+.box textarea { margin-top:12px; }
+.box small { display:block; margin-top:10px; color:#49617a; }
+.box small a { text-decoration:underline; }
+@media(max-width:767px) {
+  .box { padding:14px 14px 9px; border-radius:19px; margin-top:12px; }
+  .panel h3 { font-size:20px; }
+  .progress { margin-bottom:9px; }
+  .links { gap:10px; font-size:12px; }
+  .links > :last-child { padding-left:10px; }
+  .entry,.fields,.grid,.options { gap:6px; }
+  .entry button { padding-inline:12px; font-size:13px; }
+  .entry label svg { left:8px; }
+  .box .entry input:not([name=company]) { padding-left:30px; padding-right:3px; }
+  .entry input::placeholder { font-size:13px; }
+  .grid button:not([hidden]),.options button { font-size:12px; }
+  .fields input:not([name=company]) { padding-inline:6px; }
+}
+@media(max-width:355px) {
+  .entry,.fields { flex-direction:column; align-items:stretch; }
+  .links { flex-wrap:wrap; gap:4px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .intro { transition:grid-template-rows .34s ease,opacity .24s; }
+  .panel { animation:appear .32s ease-out both; }
+  .progress span { transition:background .32s; }
+  .options button,.grid button { transition:.18s; }
+  @keyframes appear { from { opacity:0; transform:translateY(6px); } }
+}

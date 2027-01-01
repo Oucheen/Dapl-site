@@ -1,35 +1,6 @@
 "use client";
-import { MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { TrackedAnchor } from "@/components/ui/tracked-anchor";
-
-export function ZipSearch() {
-  return (
-    <form
-      className="home-search"
-      action="#service-areas"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const zip = String(new FormData(e.currentTarget).get("postal"));
-        window.dispatchEvent(new CustomEvent("dapl:coverage", { detail: zip }));
-        document.getElementById("service-areas")?.scrollIntoView();
-      }}
-    >
-      <MapPin size={18} aria-hidden />
-      <input
-        name="postal"
-        aria-label="Service ZIP code"
-        inputMode="numeric"
-        autoComplete="postal-code"
-        required
-        pattern="[0-9]{5}"
-        maxLength={5}
-        placeholder="Enter your ZIP code"
-      />
-      <button>Check coverage →</button>
-    </form>
-  );
-}
 
 export function OfferControls() {
   const [message, setMessage] = useState("Copy code");

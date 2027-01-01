@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 
-export function MobileStickyActions() {
+export function MobileStickyActions({ home = false }: { home?: boolean } = {}) {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -38,13 +38,15 @@ export function MobileStickyActions() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  if (home && !showBackToTop) return null;
+
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-50 border-t border-border/80 bg-white/95 px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-14px_34px_rgba(15,42,86,0.14)] backdrop-blur sm:hidden"
     >
       <div
         className={`grid gap-2 transition-[grid-template-columns] duration-200 ${
-          showBackToTop ? "grid-cols-[1fr_1fr_1fr_3rem]" : "grid-cols-3"
+          home ? "grid-cols-2" : showBackToTop ? "grid-cols-[1fr_1fr_1fr_3rem]" : "grid-cols-3"
         }`}
       >
         <TrackedAnchor
@@ -66,17 +68,19 @@ export function MobileStickyActions() {
           <Clock3 className="h-4 w-4" aria-hidden="true" />
           Book Online
         </BookOnlineButton>
-        <TrackedAnchor
-          href="#contact"
-          gtmEvent={{
-            event: "schedule_click",
-            location: "mobile_sticky_bar",
-          }}
-          className="depth-btn depth-schedule depth-sticky"
-        >
-          <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-          Schedule
-        </TrackedAnchor>
+        {!home && (
+          <TrackedAnchor
+            href="#contact"
+            gtmEvent={{
+              event: "schedule_click",
+              location: "mobile_sticky_bar",
+            }}
+            className="depth-btn depth-schedule depth-sticky"
+          >
+            <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+            Schedule
+          </TrackedAnchor>
+        )}
         {showBackToTop ? (
           <button
             type="button"

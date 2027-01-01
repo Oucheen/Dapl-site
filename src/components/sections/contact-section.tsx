@@ -5,8 +5,7 @@ import { useLocalArea } from "./local-navigation";
 import { FadeUp } from "@/components/ui/fade-up";
 import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { measureOpenAICustomerAction } from "@/lib/openai-pixel";
-import { sendGTMEvent } from "@next/third-parties/google";
+import { sendRepairRequest } from "./send-repair-request";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Refrigerator,
@@ -375,18 +374,8 @@ export function ContactSection({
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await response.json();
-      if (!response.ok || !data.ok) {
-        setError(
-          data.error || "Could not send your request. Please try again.",
-        );
-        return;
-      }
+      const failure = await sendRepairRequest(payload);
+      if (failure) return setError(failure);
       setSuccess(true);
       setOffer("");
       try {
@@ -397,16 +386,6 @@ export function ContactSection({
       setSms(false);
       setMore(false);
       go(1);
-      try {
-        sendGTMEvent({
-          event: "generate_lead",
-          form_name: source,
-          appliance,
-          promo_code: promoCode,
-          lead_source: source,
-        });
-        measureOpenAICustomerAction("lead_created");
-      } catch {}
     } catch {
       setError("Connection problem. Please try again or call us.");
     } finally {

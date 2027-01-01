@@ -1,10 +1,9 @@
-import { ZipSearch } from "./home-controls";
+import { RepairAssistant } from "./repair-assistant";
+import { localAreas } from "@/content/local-directory";
 import { FadeUp } from "@/components/ui/fade-up";
-import { BookOnlineButton } from "@/components/ui/book-online-button";
 import { GoogleReviewsBadge } from "@/components/ui/google-reviews-badge";
 import { MobileStickyActions } from "@/components/ui/mobile-sticky-actions";
-import { TrackedAnchor } from "@/components/ui/tracked-anchor";
-import { CalendarCheck, CheckCircle2, Phone } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import Image from "next/image";
 
 const highlights = ["Same-day options", "Clear pricing", "Local team"];
@@ -44,56 +43,27 @@ export function Hero({
             We Fix It Right. <br />
             <span className="text-accent">The First Time.</span>
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-            Appliance repair in Charlotte, Greensboro, Winston‑Salem and nearby
-            communities in North and South Carolina.
-          </p>
-          <ul className="home-proof">
-            {highlights.map((item) => (
-              <li
-                key={item}
-                className="flex items-center gap-2 text-sm font-semibold text-foreground"
-              >
-                <CheckCircle2 size={15} className="text-blue-700" aria-hidden />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div className="home-actions">
-            <TrackedAnchor
-              href="#contact"
-              gtmEvent={{
-                event: "schedule_click",
-                location: "homepage_hero",
-              }}
-              className="depth-btn depth-schedule"
-            >
-              <CalendarCheck size={18} aria-hidden="true" />
-              Request a Call
-            </TrackedAnchor>
-            <BookOnlineButton
-              location="homepage_hero"
-              className="depth-btn depth-book"
-            />
-            <TrackedAnchor
-              href="tel:+19803936588"
-              gtmEvent={{
-                event: "phone_click",
-                location: "homepage_hero",
-                link_type: "primary_cta",
-              }}
-              className="depth-btn depth-call"
-            >
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              Call +1 (980) 393-6588
-            </TrackedAnchor>
-          </div>
-
-          <ZipSearch />
+          <RepairAssistant areas={localAreas.map(({ label, zips }) => ({ label, zips }))}>
+            <p className="repair-description mt-5 max-w-2xl text-lg leading-8 text-muted">
+              Appliance repair in Charlotte, Greensboro, Winston‑Salem and nearby
+              communities in North and South Carolina.
+            </p>
+            <ul className="home-proof">
+              {highlights.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-2 text-sm font-semibold text-foreground"
+                >
+                  <CheckCircle2 size={15} className="text-blue-700" aria-hidden />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </RepairAssistant>
         </FadeUp>
       </div>
 
-      <MobileStickyActions />
+      <MobileStickyActions home />
     </section>
   );
 }

@@ -46,20 +46,7 @@ export function ServiceAreaCarousel({ areas, nearby }: CarouselProps) {
   const active = nearby
     ? undefined
     : areas.find((a) => a.slug === matches[index]?.slug);
-  useEffect(() => {
-    if (nearby) return;
-    function lookup(e: Event) {
-      const zip = (e as CustomEvent<string>).detail;
 
-      setPaused(true);
-      setQuery(zip);
-      setIndex(0);
-      setRegion("all");
-      setDirection(0);
-    }
-    window.addEventListener("dapl:coverage", lookup);
-    return () => window.removeEventListener("dapl:coverage", lookup);
-  }, [nearby]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
