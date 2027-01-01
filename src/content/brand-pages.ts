@@ -51,15 +51,8 @@ export const brandPages = profiles.map(
           answer: `We take repair requests for ${name} ${services}. Share the model and installation type so we can confirm service for your unit.`,
         },
         {
-          question: `Where can I request ${name} service?`,
-          answer:
-            "We serve the Charlotte area, including nearby South Carolina communities, and the Piedmont Triad around Greensboro and Winston-Salem. Use the city list to find local ZIP coverage. We confirm the route by street address.",
-        },
-
-        {
-          question: `Can I request same-day ${name} repair?`,
-          answer:
-            "Call with your ZIP, appliance type and symptoms to check the route. A preferred time in the form is a request. We will confirm availability before the visit.",
+          question: `How soon can I get ${name} service?`,
+          answer: "For a same-day request, call with your ZIP and model. We check the equipment and route before confirming a time. Online time preferences are requests until confirmed.",
         },
       ],
     };

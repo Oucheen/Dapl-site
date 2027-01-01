@@ -1,12 +1,11 @@
 import { localBrands, localAreas } from "@/content/local-directory";
-import { LocalCarousel, LocalNavigation } from "@/components/sections/local-navigation";
+import { LocalCarousel, LocalNavigation, LocalServiceLink } from "@/components/sections/local-navigation";
 import { socialMetadata, createCitySchema } from "@/lib/public-seo";
 import { CalendarCheck, MapPin, Phone, Clock3 } from "lucide-react";
 import { CoverageHero, CoverageList } from "./coverage-hero";
 import { isTriadCity, triadZips } from "@/content/triad";
 import type { Metadata } from "next";
 import { ServiceAreaCarousel } from "@/components/sections/service-area-carousel";
-import Link from "next/link";
 import { ContactSection } from "@/components/sections/contact-section";
 import { Footer } from "@/components/sections/footer";
 import { Header } from "@/components/sections/header";
@@ -193,7 +192,7 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
               <SectionHeading
                 eyebrow={`${page.city} Appliance Repair`}
                 title="Common appliance problems we help with"
-                description={`These are the kinds of appliance issues homeowners in ${cityLabel} often need help sorting out before the problem gets worse.`}
+                description={`Booking a visit in ${cityLabel}? These examples show which details to include in your repair request.`}
               />
             </FadeUp>
 
@@ -223,8 +222,7 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {servicePagesDirectory.map((service, index) => (
                 <FadeUp key={service.slug} delay={index * 0.03}>
-                  <Link
-                    href={`/${service.slug}`}
+                  <LocalServiceLink slug={service.slug}
                     className="flex h-full min-h-[150px] flex-col rounded-2xl border border-border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md"
                   >
                     <span className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
@@ -236,7 +234,7 @@ export function ServiceAreaPageTemplate({ page }: ServiceAreaPageTemplateProps) 
                     <span className="mt-3 text-sm leading-6 text-muted">
                       {getServiceCategoryCardDescription(service.applianceName)}
                     </span>
-                  </Link>
+                  </LocalServiceLink>
                 </FadeUp>
               ))}
             </div>

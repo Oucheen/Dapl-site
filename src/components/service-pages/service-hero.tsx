@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { SectionHeading } from "../ui/section-heading";
 import { Breadcrumbs } from "../ui/breadcrumbs";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -18,6 +19,8 @@ import { TrackedAnchor } from "../ui/tracked-anchor";
 import styles from "./service-hero.module.css";
 
 type Props = {
+  rating: string;
+  reviewCount: string;
   appliance: string;
   slug: string;
   image: string;
@@ -42,6 +45,18 @@ function symptomIcon(text: string) {
 const positions = [45, 85, 69, 13, 39];
 const other = "Other issue";
 
+export function ServiceHeading({ eyebrow, title, description }: {
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
+  const { area } = useLocalArea();
+  const localize = (text: string) => text
+    .replaceAll("{city}", area?.city ?? "Charlotte")
+    .replaceAll("{location}", area?.label ?? "Charlotte, NC");
+  return <SectionHeading eyebrow={eyebrow} title={localize(title)} description={localize(description)} />;
+}
+
 export function ServiceBreadcrumbs({ label }: { label: string }) {
   const { area } = useLocalArea();
   return <Breadcrumbs items={[
@@ -51,7 +66,7 @@ export function ServiceBreadcrumbs({ label }: { label: string }) {
   ]} />;
 }
 
-export function ServiceHero({ appliance, slug, image, symptoms, brands }: Props) {
+export function ServiceHero({ appliance, slug, image, symptoms, brands, rating, reviewCount }: Props) {
   const { area, areas, select } = useLocalArea();
   const [step, setStep] = useState(0);
   const [issue, setIssue] = useState("");
@@ -190,7 +205,7 @@ export function ServiceHero({ appliance, slug, image, symptoms, brands }: Props)
         <div className={styles.layout}>
           <div className={styles.copy}>
             <div className={styles.row}>
-              <GoogleReviewsBadge location={slug} className={styles.rating} />
+              <GoogleReviewsBadge rating={rating} reviewCount={reviewCount} location={slug} className={styles.rating} />
               {busy ? <span>{location}</span> : (
                 <Directory mode="change" className={styles.city} onSelect={() => {
                   if (step === 5) return reset();

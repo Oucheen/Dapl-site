@@ -1,7 +1,7 @@
 import { localBrands, localAreas } from "@/content/local-directory";
 import {
   LocalCarousel,
-  LocalNavigation,
+  LocalNavigation, LocalServiceLink,
   RelatedBrandLink,
 } from "@/components/sections/local-navigation";
 import { socialMetadata, createCitySchema } from "@/lib/public-seo";
@@ -200,8 +200,7 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
               <div className="mt-10 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]">
                 {services.map((service, index) => (
                   <FadeUp key={service.slug} delay={index * 0.03}>
-                    <Link
-                      href={`/${service.slug}`}
+                    <LocalServiceLink slug={service.slug}
                       className="flex h-full min-h-[150px] flex-col rounded-2xl border border-border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md"
                     >
                       <span className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
@@ -215,7 +214,7 @@ export function BrandPageTemplate({ page }: BrandPageTemplateProps) {
                           service.applianceName,
                         )}
                       </span>
-                    </Link>
+                    </LocalServiceLink>
                   </FadeUp>
                 ))}
               </div>

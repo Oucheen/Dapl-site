@@ -35,59 +35,6 @@ const sharedHighlights = [
   "Service for many major residential appliance brands",
 ];
 
-function buildLocalCommonNeeds(city: string) {
-  return [
-    {
-      title: "Refrigerators not cooling or leaking",
-      text: `For ${city} service calls, we ask when the cooling problem started, whether the freezer is affected, and if there is frost, water, or unusual noise.`,
-    },
-    {
-      title: "Washers that will not drain, spin, or finish cycles",
-      text:
-        "Drain, spin, and cycle problems can come from several areas, so details about error codes, water left in the tub, and timing help us prepare.",
-    },
-    {
-      title: "Dryers taking too long or not heating",
-      text:
-        "Long dry times often point to heat, airflow, venting, or sensor issues. We ask what the dryer is doing before recommending the next step.",
-    },
-    {
-      title: "Dishwashers leaking, noisy, or not cleaning",
-      text:
-        "Leaks, standing water, poor cleaning, and unusual sounds can come from different parts of the system, so we narrow the symptoms before the visit.",
-    },
-    {
-      title: "Ovens and cooktops with heating trouble",
-      text:
-        "Heating problems can show up as weak heat, uneven cooking, ignition failure, or one burner not working. Those details help guide the inspection.",
-    },
-    {
-      title: "Freezers, ice machines, and wine coolers with temperature issues",
-      text:
-        "For cooling equipment, we look at temperature swings, frost, noise, leaks, and control behavior before suggesting a practical repair path.",
-    },
-  ];
-}
-
-function buildLocalFaqs(city: string, state: "NC" | "SC", nearbyArea: string) {
-  return [
-    {
-      question: `Do you offer appliance repair in ${city}, ${state}?`,
-      answer: `Yes. We serve ${city}, ${state} and nearby ${nearbyArea} addresses when scheduling and route availability allow.`,
-    },
-    {
-      question: `Can I book same-day appliance repair in ${city}?`,
-      answer:
-        "Same-day appointments may be available when the route allows. Calling or sending the service address is the fastest way to confirm timing.",
-    },
-    {
-      question: `What appliances do you repair in ${city}?`,
-      answer:
-        "We help with many common refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration issues.",
-    },
-  ];
-}
-
 const profiles = { ...triadProfiles, ...charlotteProfiles };
 const regionalZips = { ...triadZips, ...charlotteZips };
 
@@ -96,9 +43,7 @@ function regionalPage(city: keyof typeof profiles): ServiceAreaPageContent {
   const zips = regionalZips[city].filter(zip => !poBoxZips.includes(zip)).join(", ");
   const region = Object.hasOwn(triadProfiles, city) ? "Triad" : "Greater Charlotte";
   const heroTitle = `Appliance Repair in ${city}, NC`;
-  const commonNeeds = buildLocalCommonNeeds(city);
-  commonNeeds.splice(notes.index, 1);
-  commonNeeds.unshift({ title: problem, text: detail });
+  const commonNeeds = [{ title: problem, text: detail }, ...profiles[city].relatedNeeds];
   return {
     city, state: "NC", countyOrArea: area, heroTitle,
     slug: "appliance-repair-" + city.toLowerCase().replaceAll(" ", "-") + "-nc",
@@ -128,7 +73,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Charlotte neighborhoods and nearby suburbs",
     heroTitle: "Appliance Repair in Charlotte, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Charlotte homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration problems.",
+      "For appliance repair in Charlotte, start with the ZIP where the appliance is installed. We also take requests for Mint Hill and Steele Creek. Tell us if you need more than one unit checked at the same address.",
     metaTitle: "Appliance Repair in Charlotte, NC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Charlotte, NC? DAPL Appliance Repair serves Charlotte homes and nearby areas with responsive scheduling and practical repair guidance.",
@@ -182,11 +127,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Mint Hill", "Matthews", "Steele Creek", "Concord"],
     faqs: [
-      {
-        question: "Do you offer appliance repair throughout Charlotte?",
-        answer:
-          "We serve Charlotte, NC and nearby communities. Availability depends on the exact address and the schedule for the day, so the best next step is to call or send a request with your service address.",
-      },
+      { question: "Can my Charlotte ZIP show a smaller community?", answer: "Yes. Our coverage list also includes Mint Hill for 28227 and Steele Creek for 28273 and 28278. Choose the location of the appliance. You can still enter Charlotte as the mailing city on the service address." },
       {
         question: "Can I book service for more than one appliance in Charlotte?",
         answer:
@@ -207,7 +148,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Greensboro, High Point, and nearby Triad communities",
     heroTitle: "Appliance Repair in Greensboro, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Greensboro homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration problems.",
+      "Book a Greensboro visit for a refrigerator losing its chill, a washer stuck on rinse or another appliance problem. We check your street address against our Piedmont Triad route before confirming a time.",
     metaTitle: "Appliance Repair in Greensboro, NC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Greensboro, NC? Book an in-home visit for refrigerator, washer or dryer trouble. DAPL can also check ovens and dishwashers.",
@@ -262,11 +203,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Winston-Salem", "Charlotte", "Mint Hill"],
     faqs: [
-      {
-        question: "Do you offer appliance repair in Greensboro, NC?",
-        answer:
-          "Yes. We serve Greensboro and nearby Guilford County addresses when scheduling and Triad route availability allow.",
-      },
+      { question: "Which Greensboro ZIP codes can I check online?", answer: "Use 27401, 27403, 27405, 27406, 27407, 27408, 27409 or 27410. If the property is in nearby Jamestown, look up 27282 instead. We confirm the actual stop before setting a time." },
       {
         question: "Can I book same-day appliance repair in Greensboro?",
         answer:
@@ -287,7 +224,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Winston-Salem, Clemmons, and nearby Triad communities",
     heroTitle: "Appliance Repair in Winston-Salem, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Winston-Salem homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration problems.",
+      "Tell us what stopped working at your Winston-Salem home. For a washer that won’t drain or a dryer that leaves towels damp, include the cycle name and your Forsyth County service address.",
     metaTitle: "Appliance Repair in Winston-Salem, NC | DAPL",
     metaDescription:
       "Schedule appliance repair in Winston-Salem, NC. DAPL checks kitchen and laundry appliances at home and explains your options before starting repairs.",
@@ -342,11 +279,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Greensboro", "Charlotte", "Huntersville"],
     faqs: [
-      {
-        question: "Do you serve Winston-Salem, NC?",
-        answer:
-          "Yes. We serve Winston-Salem and nearby Forsyth County addresses when scheduling and Triad route availability allow.",
-      },
+      { question: "Can I request repair for a Winston-Salem property from another city?", answer: "Use the ZIP at the property. Our Winston-Salem list covers 27101, 27103, 27104, 27105, 27106, 27107 and 27127. Tell us who can let the technician in and who will approve the estimate." },
       {
         question: "Is same-day appliance repair available in Winston-Salem?",
         answer:
@@ -367,7 +300,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Matthews, Stallings, and southeast Charlotte",
     heroTitle: "Appliance Repair in Matthews, NC",
     heroDescription:
-      "Need appliance repair in Matthews? DAPL Appliance Repair helps with common refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance problems near the southeast Charlotte area.",
+      "We take appliance repair requests in Matthews for 28104 and 28105. If your dishwasher leaves water in the tub, let us know whether it was there when the cycle ended or appeared later.",
     metaTitle: "Appliance Repair in Matthews, NC | DAPL Appliance Repair",
     metaDescription:
       "DAPL Appliance Repair serves Matthews, NC with appliance repair for refrigerators, washers, dryers, dishwashers, ovens, cooktops, and more.",
@@ -421,11 +354,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Stallings", "Mint Hill", "Indian Trail", "Charlotte"],
     faqs: [
-      {
-        question: "Do you service appliance repair calls in Matthews, NC?",
-        answer:
-          "Yes. We serve Matthews and nearby southeast Charlotte-area communities, with appointment availability based on schedule and address.",
-      },
+      { question: "Which Matthews ZIP should I enter?", answer: "Both 28104 and 28105 are listed for Matthews. Several communities share 28104. Pick the one where the appliance is located and include the complete street address." },
       {
         question: "What appliances do you repair in Matthews?",
         answer:
@@ -446,7 +375,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Huntersville, Lake Norman, and north Charlotte",
     heroTitle: "Appliance Repair in Huntersville, NC",
     heroDescription:
-      "DAPL Appliance Repair serves Huntersville-area homes with practical appliance repair help for kitchen, laundry, cooling, and select commercial refrigeration issues.",
+      "Need a technician in Huntersville? Send the 28078 installation address and the appliance model. For a second refrigerator near Lake Norman, specify which unit is losing temperature.",
     metaTitle: "Appliance Repair in Huntersville, NC | DAPL Appliance Repair",
     metaDescription:
       "Washer stuck mid-cycle or fridge running warm? Book appliance repair in Huntersville, NC with DAPL and share the symptoms before your visit.",
@@ -500,11 +429,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Cornelius", "Davidson", "Charlotte", "Concord"],
     faqs: [
-      {
-        question: "Do you repair appliances in Huntersville?",
-        answer:
-          "Yes. We serve Huntersville and nearby north Charlotte-area communities when the schedule and route allow.",
-      },
+      { question: "Which ZIP do I use for a Lake Norman property?", answer: "For a Huntersville installation, check 28078. A nearby property in Cornelius uses 28031 in our directory. If you manage both, identify each address separately so the visits can be planned correctly." },
       {
         question: "Do you help with Lake Norman-area appliance issues?",
         answer:
@@ -525,7 +450,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Fort Mill, Tega Cay, and south Charlotte",
     heroTitle: "Appliance Repair in Fort Mill, SC",
     heroDescription:
-      "DAPL Appliance Repair helps Fort Mill homeowners with common appliance problems, including refrigerators, washers, dryers, dishwashers, ovens, cooktops, freezers, and cooling equipment.",
+      "Request kitchen or laundry service in Fort Mill, SC. If a washer and dryer both need attention, list them together so we can check the time needed at your address.",
     metaTitle: "Appliance Repair in Fort Mill, SC | DAPL Appliance Repair",
     metaDescription:
       "Request appliance repair in Fort Mill, SC for a leaking dishwasher, noisy fridge or dryer that runs cold. Send your address to confirm availability.",
@@ -579,11 +504,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Tega Cay", "Indian Land", "Rock Hill", "Steele Creek"],
     faqs: [
-      {
-        question: "Do you service Fort Mill, SC?",
-        answer:
-          "Yes. We serve Fort Mill and nearby areas when route availability allows. Send your address so we can confirm coverage and timing.",
-      },
+      { question: "Which Fort Mill ZIP codes overlap with neighboring towns?", answer: "Fort Mill is listed for 29707, 29708 and 29715. The first two also cover Indian Land and Tega Cay respectively. Select the location of the repair and include your South Carolina street address." },
       {
         question: "Can you handle both kitchen and laundry appliance repairs in Fort Mill?",
         answer:
@@ -604,7 +525,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Waxhaw, Marvin, and south Charlotte suburbs",
     heroTitle: "Appliance Repair in Waxhaw, NC",
     heroDescription:
-      "DAPL Appliance Repair supports Waxhaw-area homeowners with practical help for kitchen, laundry, cooling, and select light commercial appliance repair needs.",
+      "For a built-in oven or refrigerator in Waxhaw, include the manufacturer and a note about the cabinet opening. We check 28173 addresses in Waxhaw and Marvin before scheduling.",
     metaTitle: "Appliance Repair in Waxhaw, NC | DAPL Appliance Repair",
     metaDescription:
       "Book in-home appliance repair in Waxhaw, NC. Tell DAPL about your oven, refrigerator or washer problem and ask about the next available appointment.",
@@ -658,11 +579,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Weddington", "Indian Land", "Stallings", "Matthews"],
     faqs: [
-      {
-        question: "Do you serve Waxhaw, NC?",
-        answer:
-          "Yes. We serve Waxhaw and nearby Union County communities when scheduling and route availability allow.",
-      },
+      { question: "Will a Marvin property come up under Waxhaw?", answer: "Waxhaw and Marvin both appear for 28173. For a built-in appliance, include the installation address and whether there is a cabinet panel on the front. That helps us check both the route and the unit." },
       {
         question: "Do you work on built-in kitchen appliances in Waxhaw homes?",
         answer:
@@ -683,7 +600,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Concord, Harrisburg, and northeast Charlotte",
     heroTitle: "Appliance Repair in Concord, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Concord-area homes with common appliance problems, from refrigerators and laundry equipment to dishwashers, ovens, cooktops, and cooling units.",
+      "A washer that stops before spinning and one that finishes with wet clothes need different checks. Describe the last cycle and enter the Concord street ZIP, 28025 or 28027, to request service.",
     metaTitle: "Appliance Repair in Concord, NC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Concord, NC? DAPL Appliance Repair helps with refrigerator, washer, dryer, dishwasher, oven, cooktop, and cooling appliance issues.",
@@ -737,11 +654,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Harrisburg", "Charlotte", "Huntersville", "Mint Hill"],
     faqs: [
-      {
-        question: "Do you repair appliances in Concord, NC?",
-        answer:
-          "Yes. We serve Concord and nearby Cabarrus County / northeast Charlotte-area communities when scheduling allows.",
-      },
+      { question: "Can I book a visit using a Concord mailing box?", answer: "We need the street address of the appliance. For Concord the online service check accepts 28025 and 28027. If you receive mail at 28026, use the ZIP of the physical property instead." },
       {
         question: "Can you repair laundry appliances in Concord?",
         answer:
@@ -762,7 +675,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Cornelius, Lake Norman, and Huntersville",
     heroTitle: "Appliance Repair in Cornelius, NC",
     heroDescription:
-      "DAPL Appliance Repair serves Cornelius-area homes with repair help for refrigerators, washers, dryers, dishwashers, ovens, cooktops, freezers, wine coolers, and related appliances.",
+      "Request repair for a wine cooler, freezer or household appliance in Cornelius. For a second home or rental in 28031, tell us who can meet the technician and authorize the work.",
     metaTitle: "Appliance Repair in Cornelius, NC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Cornelius, NC? DAPL Appliance Repair helps with kitchen, laundry, cooling, freezer, and wine cooler issues near Lake Norman.",
@@ -816,11 +729,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Huntersville", "Davidson", "Charlotte", "Concord"],
     faqs: [
-      {
-        question: "Do you service Cornelius, NC?",
-        answer:
-          "Yes. We serve Cornelius and nearby Lake Norman-area communities when route availability allows.",
-      },
+      { question: "How do I identify a particular unit at a Cornelius property?", answer: "For 28031, include the building and unit along with the street address. If there are two wine coolers, tell us which room has the affected one and give its model separately." },
       {
         question: "Do you repair wine coolers and freezers in Cornelius?",
         answer:
@@ -841,7 +750,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Davidson, Cornelius, and north Charlotte",
     heroTitle: "Appliance Repair in Davidson, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Davidson-area homeowners with common kitchen, laundry, freezer, wine cooler, and cooling appliance repair needs.",
+      "If you’re weighing repair against replacement in Davidson, include the appliance age and any earlier repairs. For a built-in cooler, the fit of a replacement can matter as much as the price of the part.",
     metaTitle: "Appliance Repair in Davidson, NC | DAPL Appliance Repair",
     metaDescription:
       "Looking for appliance repair in Davidson, NC? Get help with a freezer that builds up frost or a washer that will not drain. Schedule a visit online.",
@@ -895,11 +804,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Cornelius", "Huntersville", "Concord", "Charlotte"],
     faqs: [
-      {
-        question: "Do you offer appliance repair in Davidson, NC?",
-        answer:
-          "Yes. We serve Davidson and nearby Lake Norman-area communities when scheduling and route availability allow.",
-      },
+      { question: "Should I use Davidson or Mooresville for the service address?", answer: "Check 28036 for Davidson or 28115 for Mooresville. If your billing address and the property differ, the technician needs the address where the appliance is installed." },
       {
         question: "Can you help decide whether to repair or replace an appliance?",
         answer:
@@ -920,7 +825,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Weddington, Waxhaw, and southeast Charlotte suburbs",
     heroTitle: "Appliance Repair in Weddington, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Weddington-area homeowners with common appliance repair needs for kitchens, laundry rooms, refrigerators, freezers, wine coolers, and more.",
+      "We review built-in and freestanding appliance repairs in Weddington. For a double oven, tell us which cavity is affected and whether both sections share a control panel.",
     metaTitle: "Appliance Repair in Weddington, NC | DAPL Appliance Repair",
     metaDescription:
       "For appliance repair in Weddington, NC, request an in-home diagnosis from DAPL. Get help with uneven oven heat, dryer issues or poor cooling.",
@@ -974,11 +879,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Waxhaw", "Stallings", "Indian Trail", "Indian Land"],
     faqs: [
-      {
-        question: "Do you service Weddington, NC?",
-        answer:
-          "Yes. We serve Weddington and nearby Union County communities when appointment availability and routing allow.",
-      },
+      { question: "My mailing label says Matthews. Can I still select Weddington?", answer: "Yes. Select Weddington under 28104 if that is where the appliance is installed. Include the street address as it appears on your mail and any separate entrance instructions." },
       {
         question: "Can you repair built-in kitchen appliances in Weddington homes?",
         answer:
@@ -999,7 +900,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Mint Hill, Matthews, and east Charlotte",
     heroTitle: "Appliance Repair in Mint Hill, NC",
     heroDescription:
-      "DAPL Appliance Repair is based in Mint Hill and helps nearby homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, ice machine, wine cooler, and select commercial refrigeration problems.",
+      "DAPL is based in Mint Hill. If you found water between the refrigerator and dishwasher, describe when it appeared. We can review both units on your 28227 service request.",
     metaTitle: "Appliance Repair in Mint Hill, NC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Mint Hill, NC? DAPL Appliance Repair serves Mint Hill and nearby east Charlotte-area homes with practical appliance repair help.",
@@ -1018,10 +919,18 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "Convenient for nearby Matthews, east Charlotte, and Union County routes",
       "Good fit for same-day requests when the schedule allows",
     ],
-    commonNeeds: buildLocalCommonNeeds("Mint Hill"),
+    commonNeeds: [
+      { title: "Ice drops but water does not dispense", text: "If the refrigerator still makes ice, describe what happens at the water paddle and whether delivery changed after a filter replacement." },
+      { title: "Dishwasher stops after filling", text: "A full tub and a closed detergent cup are useful clues. Was there any washing sound between the fill and the pause?" },
+      { title: "Dryer runs past the displayed finish time", text: "Mention the cycle name and whether the display adds minutes or the drum keeps tumbling after the end signal." },
+    ],
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Charlotte", "Matthews", "Indian Trail", "Harrisburg"],
-    faqs: buildLocalFaqs("Mint Hill", "NC", "east Charlotte"),
+    faqs: [
+      { question: "Which city do I choose for 28227?", answer: "Our coverage list includes both Mint Hill and Charlotte for 28227. Choose the city where the appliance is installed and include the street number so we can check the route from our Mint Hill base." },
+      { question: "Can I book a refrigerator and dishwasher together?", answer: "List both in the full request form. If the appliances are next to each other and you found water between them, describe the first wet spot even if you cannot tell which unit leaked." },
+      { question: "Does being near the Mint Hill base guarantee a visit today?", answer: "No. Call with your street address and the appliance type. We’ll check the remaining appointments before you plan around a visit." },
+    ],
   },
   {
     slug: "appliance-repair-indian-trail-nc",
@@ -1031,7 +940,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Indian Trail, Lake Park, Stallings, and Monroe",
     heroTitle: "Appliance Repair in Indian Trail, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Indian Trail-area homeowners with common kitchen, laundry, refrigerator, freezer, wine cooler, and appliance repair needs.",
+      "For appliance service in Indian Trail or Lake Park, provide the street address in 28079. A brief description of the last spin, bake or cooling cycle helps us prepare for your visit.",
     metaTitle: "Appliance Repair in Indian Trail, NC | DAPL Appliance Repair",
     metaDescription:
       "Dishwasher leaving water behind? DAPL offers appliance repair in Indian Trail, NC for kitchen and laundry problems. Book a service visit online.",
@@ -1050,10 +959,18 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "Helpful for Lake Park, Stallings, and nearby Union County communities",
       "Route timing depends on schedule, distance, and service address",
     ],
-    commonNeeds: buildLocalCommonNeeds("Indian Trail"),
+    commonNeeds: [
+      { title: "Washer stops with a single heavy item", text: "Compare the last interrupted spin with an ordinary mixed load. Did the tub refill or keep trying to redistribute the load?" },
+      { title: "Freezer drawer catches before it closes", text: "Tell us whether the gap is at one corner or across the entire front and where the first patch of frost appeared." },
+      { title: "Range display works but bake never starts", text: "Include the selected mode and the last message displayed. Mention if the surface burners still worked at the time." },
+    ],
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Matthews", "Stallings", "Monroe", "Weddington"],
-    faqs: buildLocalFaqs("Indian Trail", "NC", "Union County"),
+    faqs: [
+      { question: "My address says Lake Park. Should I select Indian Trail?", answer: "Both appear under 28079. Select Lake Park for a unit there, even if the mailing address says Indian Trail. Include the address where the technician will meet you." },
+      { question: "What should I include for a range with a working display?", answer: "Tell us whether Bake, Broil or both failed and whether the surface still worked. A picture of the model label, if already available, helps identify the configuration." },
+      { question: "Can I request a specific time in Indian Trail?", answer: "Include the hours when someone can meet us at the property. We check the southeast route before confirming a window." },
+    ],
   },
   {
     slug: "appliance-repair-harrisburg-nc",
@@ -1063,7 +980,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Harrisburg, Concord, and northeast Charlotte",
     heroTitle: "Appliance Repair in Harrisburg, NC",
     heroDescription:
-      "DAPL Appliance Repair serves Harrisburg-area homes with practical appliance repair help for kitchen, laundry, cooling, and select commercial refrigeration issues.",
+      "We check Harrisburg appointments along the northeast Charlotte and Concord routes. Include your 28075 address, the appliance type and what changed, even if the unit still runs.",
     metaTitle: "Appliance Repair in Harrisburg, NC | DAPL Appliance Repair",
     metaDescription:
       "Schedule appliance repair in Harrisburg, NC for a noisy washer, slow dryer or refrigerator leak. Share your model number to help DAPL prepare.",
@@ -1082,10 +999,18 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "Convenient for Concord, northeast Charlotte, and nearby Cabarrus County routes",
       "Same-day timing depends on the technician route",
     ],
-    commonNeeds: buildLocalCommonNeeds("Harrisburg"),
+    commonNeeds: [
+      { title: "Refrigerator makes a tapping sound", text: "A short burst during ice production and a steady tap that follows cooling cycles are different clues. Tell us which one you noticed." },
+      { title: "Top rack comes out gritty", text: "Describe the residue and how dishes in the lower rack turned out. Mention whether detergent remained in its cup." },
+      { title: "Dryer leaves marks on fabric", text: "Describe the marks, their color and whether they appear along seams. Mention any scraping sound that began at the same time." },
+    ],
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Concord", "Charlotte", "Mint Hill", "Huntersville"],
-    faqs: buildLocalFaqs("Harrisburg", "NC", "Cabarrus County"),
+    faqs: [
+      { question: "Do I use the Concord listing for a Harrisburg address?", answer: "Use Harrisburg for 28075. If the appliance is at a separate Concord property, give us that property’s ZIP instead so we can check the right stop." },
+      { question: "Can I request help for a refrigerator that still cools?", answer: "Yes. Describe the new sound, the compartment it comes from and whether the ice maker was active. Mention any change in food temperature as a separate symptom." },
+      { question: "Will an opening in Concord apply to Harrisburg?", answer: "The two stops may fit the same route, but appointment times depend on the exact address. Call with 28075 and your street to check availability." },
+    ],
   },
   {
     slug: "appliance-repair-monroe-nc",
@@ -1095,7 +1020,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Monroe, Indian Trail, Unionville, and Wingate",
     heroTitle: "Appliance Repair in Monroe, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Monroe-area homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance repair needs.",
+      "Request a repair in Monroe using the ZIP of the property, 28110 or 28112. For a rental, tell us when the tenant can provide access and who should receive the estimate.",
     metaTitle: "Appliance Repair in Monroe, NC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Monroe, NC? DAPL Appliance Repair serves Monroe and nearby Union County areas with practical appliance repair guidance.",
@@ -1114,10 +1039,18 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "Good fit for kitchen, laundry, freezer, and cooling appliance problems",
       "Appointment availability depends on route timing and service address",
     ],
-    commonNeeds: buildLocalCommonNeeds("Monroe"),
+    commonNeeds: [
+      { title: "Washer fills slowly on one setting", text: "Tell us which temperature selection was in use and whether the slowdown occurred on the first fill or during rinsing." },
+      { title: "Oven loses heat after preheating", text: "Mention how far into baking the problem appeared and whether the clock or cooking mode reset." },
+      { title: "Cooler display goes dark intermittently", text: "Include any alarm text you remember and whether the interior light, display and cooling stopped together." },
+    ],
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Indian Trail", "Matthews", "Waxhaw", "Weddington"],
-    faqs: buildLocalFaqs("Monroe", "NC", "Union County"),
+    faqs: [
+      { question: "Does my Monroe ZIP also cover Unionville?", answer: "Our list includes 28110 and 28112 for Monroe. We also cover Unionville under 28110. Select the installation location, especially when booking for a rental." },
+      { question: "Do I need to know which washer part failed?", answer: "No. Tell us whether the washer stopped during filling, washing, rinsing or spinning. Include the last message on the panel if you have it." },
+      { question: "Can I book for a tenant in Monroe?", answer: "Give us the installation address and an on-site contact. Let us know who can approve work and when the tenant can provide access so we can confirm a time." },
+    ],
   },
   {
     slug: "appliance-repair-indian-land-sc",
@@ -1127,7 +1060,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Indian Land, Fort Mill, Ballantyne, and south Charlotte",
     heroTitle: "Appliance Repair in Indian Land, SC",
     heroDescription:
-      "DAPL Appliance Repair helps Indian Land-area homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance repair needs.",
+      "For an Indian Land repair, include the South Carolina address even if your mail says Fort Mill. We check 29707 requests for kitchen, laundry and cooling equipment before confirming the visit.",
     metaTitle: "Appliance Repair in Indian Land, SC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Indian Land, SC? Send DAPL your address and appliance details to check scheduling for kitchen or laundry service.",
@@ -1146,10 +1079,18 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "Convenient for Fort Mill, Ballantyne, and south Charlotte-area routes",
       "Route availability can vary by day and address",
     ],
-    commonNeeds: buildLocalCommonNeeds("Indian Land"),
+    commonNeeds: [
+      { title: "Two refrigerator drawers run at different temperatures", text: "Identify the drawer with the problem and whether it has its own temperature setting. Include the model if the drawers are a separate appliance." },
+      { title: "Wall oven accepts some commands only", text: "Which keys still respond? Tell us if the timer works but the oven ignores Start, or if the entire panel is unresponsive." },
+      { title: "Water remains below the dishwasher rack", text: "Describe how high the water sits and whether it appeared immediately after the cycle or later that evening." },
+    ],
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Fort Mill", "Tega Cay", "Waxhaw", "Steele Creek"],
-    faqs: buildLocalFaqs("Indian Land", "SC", "Lancaster County"),
+    faqs: [
+      { question: "Can I book if my 29707 address says Fort Mill?", answer: "Yes. Indian Land and Fort Mill share 29707 in our directory. Pick Indian Land for a visit here and include SC and the full street address." },
+      { question: "Do you need both model numbers for a pair of cooling drawers?", answer: "If the drawers are separate units, please include both numbers and identify which one is affected. If they share a single cabinet and label, send that number." },
+      { question: "Can you confirm a 29707 appointment by ZIP alone?", answer: "The ZIP identifies the general route. We need the street and any gate instructions to check travel time before confirming a visit." },
+    ],
   },
   {
     slug: "appliance-repair-tega-cay-sc",
@@ -1159,7 +1100,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Tega Cay, Fort Mill, and Rock Hill",
     heroTitle: "Appliance Repair in Tega Cay, SC",
     heroDescription:
-      "DAPL Appliance Repair serves Tega Cay-area homes with appliance repair help for refrigerators, laundry appliances, dishwashers, ovens, cooktops, freezers, wine coolers, and more.",
+      "Book a Tega Cay visit for a household appliance, wine cooler or ice machine. If two units share a cabinet opening, identify the one that needs work and include its own model number.",
     metaTitle: "Appliance Repair in Tega Cay, SC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Tega Cay, SC? DAPL Appliance Repair helps with refrigerator, washer, dryer, dishwasher, oven, cooktop, and cooling appliance problems.",
@@ -1178,10 +1119,18 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "Helpful for Fort Mill, Lake Wylie-area, and York County routes",
       "Same-day availability depends on routing and appointment load",
     ],
-    commonNeeds: buildLocalCommonNeeds("Tega Cay"),
+    commonNeeds: [
+      { title: "Ice machine produces thin sheets", text: "If the bin has ice, describe its shape and whether it releases in one piece. Identify a standalone machine separately from a refrigerator ice maker." },
+      { title: "Wine cooler alarm returns overnight", text: "Include which zone showed the alarm and any displayed temperatures you recorded before it cleared." },
+      { title: "Washer door stays locked after the end signal", text: "Mention whether the drum stopped, the display read End and any water was still visible through the door." },
+    ],
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Fort Mill", "Rock Hill", "Indian Land", "Steele Creek"],
-    faqs: buildLocalFaqs("Tega Cay", "SC", "York County"),
+    faqs: [
+      { question: "Does 29708 cover both Tega Cay and Fort Mill?", answer: "The ZIP is shared by Tega Cay and Fort Mill. Choose Tega Cay for a visit here. If a gate has a different entrance address, note it separately from the service address." },
+      { question: "Can you review a separate ice machine and a wine cooler?", answer: "List the two units separately, even when they share a cabinet opening. Include the ice shape or batch issue for one and the affected temperature zone for the other." },
+      { question: "Which address should I give if the entrance is on a different street?", answer: "Use the appliance location as the service address. Put the visitor entrance in the notes so the technician can plan access when the visit is confirmed." },
+    ],
   },
   {
     slug: "appliance-repair-stallings-nc",
@@ -1191,7 +1140,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Stallings, Matthews, Indian Trail, and Wesley Chapel",
     heroTitle: "Appliance Repair in Stallings, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Stallings-area homeowners with common refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance issues.",
+      "Tell us which appliance needs service in Stallings and when someone can meet us. We check the exact 28104 address as part of our route through the Matthews and Indian Trail area.",
     metaTitle: "Appliance Repair in Stallings, NC | DAPL Appliance Repair",
     metaDescription:
       "Need appliance repair in Stallings, NC? DAPL Appliance Repair serves Stallings, Matthews, Indian Trail, and nearby Union County areas.",
@@ -1210,10 +1159,18 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "Good fit for homes near Indian Trail, Wesley Chapel, and southeast Charlotte",
       "Scheduling depends on route availability and the service address",
     ],
-    commonNeeds: buildLocalCommonNeeds("Stallings"),
+    commonNeeds: [
+      { title: "Dryer counts down without turning", text: "Tell us if the timer advanced, whether the drum ever moved and what happened just before the cycle stopped." },
+      { title: "Refrigerator drips after dispensing", text: "Describe whether the drip ends after a few seconds or collects in the tray between uses. Note any change in water flow." },
+      { title: "One cooktop zone ignores adjustments", text: "Identify the zone by position and describe the last displayed setting. Mention if a paired or bridge mode was active." },
+    ],
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Matthews", "Indian Trail", "Weddington", "Waxhaw"],
-    faqs: buildLocalFaqs("Stallings", "NC", "Union County"),
+    faqs: [
+      { question: "Which location should I choose for a 28104 service call?", answer: "Our coverage list includes Stallings, Matthews, Weddington and Wesley Chapel for 28104. Choose the community where the unit sits and give us the street address to confirm the stop." },
+      { question: "How do I describe an intermittent dryer issue?", answer: "Include the program that was running and whether the timer, heat or tumbling stopped first. An approximate point in the cycle is enough." },
+      { question: "Can I request an afternoon visit in Stallings?", answer: "Yes. Include your earliest access time and a callback number. We’ll check the route through the Matthews and Indian Trail area before confirming." },
+    ],
   },
   {
     slug: "appliance-repair-steele-creek-charlotte-nc",
@@ -1223,7 +1180,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Steele Creek, southwest Charlotte, Pineville, and Lake Wylie",
     heroTitle: "Appliance Repair in Steele Creek, Charlotte, NC",
     heroDescription:
-      "DAPL Appliance Repair helps Steele Creek and southwest Charlotte homeowners with refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance repair needs.",
+      "We review 28273 and 28278 addresses in southwest Charlotte. For an apartment laundry repair, tell us whether your washer and dryer are stacked and include the building and unit number.",
     metaTitle: "Appliance Repair in Steele Creek, Charlotte | DAPL",
     metaDescription:
       "Need appliance repair in Steele Creek or southwest Charlotte? DAPL Appliance Repair helps with kitchen, laundry, and cooling appliance issues near ZIP 28278.",
@@ -1242,10 +1199,18 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
       "Helpful for homes near Pineville, Lake Wylie, and the south Charlotte corridor",
       "Appointment availability depends on route timing and service address",
     ],
-    commonNeeds: buildLocalCommonNeeds("Steele Creek"),
+    commonNeeds: [
+      { title: "Stacked laundry unit stops mid-cycle", text: "Specify the upper or lower machine and whether the pair shares a single control panel. A model for each separate appliance helps us plan access." },
+      { title: "Freezer hums and the temperature rises", text: "Tell us if it is a separate freezer or part of a refrigerator. Include any temperature history already shown on the display." },
+      { title: "Dishwasher door drops when opened", text: "Describe whether the door started falling suddenly or became heavier gradually. Mention a custom front panel or recent cabinetry work." },
+    ],
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Charlotte", "Fort Mill", "Tega Cay", "Indian Land"],
-    faqs: buildLocalFaqs("Steele Creek", "NC", "southwest Charlotte"),
+    faqs: [
+      { question: "Should I enter Charlotte or Steele Creek for a southwest Charlotte visit?", answer: "Both 28273 and 28278 appear under Steele Creek and Charlotte. Use Steele Creek for a property here and include the building and unit number for apartment access." },
+      { question: "Do you need to know if my washer and dryer are stacked?", answer: "Yes. Mention if the units share controls or have separate model labels and how much access there is inside the laundry closet." },
+      { question: "Can I schedule service in an apartment building?", answer: "Include the property name, building, apartment and any visitor parking rules. If management controls access, tell us when someone can meet the technician." },
+    ],
   },
   {
     slug: "appliance-repair-rock-hill-sc",
@@ -1255,7 +1220,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     nearbyLabel: "Rock Hill, Fort Mill, and York County",
     heroTitle: "Appliance Repair in Rock Hill, SC",
     heroDescription:
-      "DAPL Appliance Repair helps Rock Hill-area homeowners with common refrigerator, washer, dryer, dishwasher, oven, cooktop, freezer, and cooling appliance repair needs.",
+      "For Rock Hill appliance service, check 29730 or 29732. We also review select commercial refrigeration requests by model, equipment type and business access hours.",
     metaTitle: "Appliance Repair in Rock Hill, SC | DAPL Appliance Repair",
     metaDescription:
       "Book appliance repair in Rock Hill, SC for cooling, heating or drainage problems. Call DAPL with your address to check the next available route.",
@@ -1309,11 +1274,7 @@ export const serviceAreaPages: ServiceAreaPageContent[] = [
     serviceHighlights: sharedHighlights,
     nearbyCities: ["Fort Mill", "Tega Cay", "Indian Land", "Steele Creek"],
     faqs: [
-      {
-        question: "Do you serve Rock Hill, SC?",
-        answer:
-          "We serve Rock Hill when route availability allows. Send your service address so we can confirm coverage and the best available appointment time.",
-      },
+      { question: "How do I check a Rock Hill address for a business?", answer: "Our Rock Hill list includes 29730 and 29732. Include the business name, suite, access hours and equipment model so we can confirm the address and whether the unit is eligible." },
       {
         question: "Is same-day appliance repair available in Rock Hill?",
         answer:

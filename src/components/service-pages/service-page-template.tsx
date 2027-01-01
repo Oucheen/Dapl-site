@@ -1,8 +1,9 @@
 import { socialMetadata, createCitySchema } from "@/lib/public-seo";
+import { getReviewSummary } from "@/lib/review-summary";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ServiceHero, ServiceBreadcrumbs } from "./service-hero";
+import { ServiceHero, ServiceBreadcrumbs, ServiceHeading } from "./service-hero";
 import { serviceModel } from "./service-model";
 import { localAreas, localBrands } from "@/content/local-directory";
 import { LocalNavigation, RelatedBrandLink } from "../sections/local-navigation";
@@ -105,7 +106,7 @@ export function buildServicePageMetadata(page: ServicePageContent): Metadata {
   };
 }
 
-export function ServicePageTemplate({
+export async function ServicePageTemplate({
   page,
   bookingEyebrow,
   bookingTitle,
@@ -113,14 +114,22 @@ export function ServicePageTemplate({
   bookingSource,
   bookingSuccessMessage,
 }: ServicePageTemplateProps) {
+  const { rating, reviewCount } = await getReviewSummary();
   const serviceLabel = `${page.applianceName} Repair`;
   const applianceLower = page.applianceName.toLowerCase();
   const brandSectionDescription =
     page.applianceName === "Commercial Refrigerator"
-      ? "We work on many common commercial refrigeration and cooling brands found across Charlotte businesses."
-      : `We work on many common household ${applianceLower} brands found across Charlotte homes.`;
+      ? "For commercial service in {city}, share the manufacturer, model number and temperature issue. We’ll confirm whether we can service your unit before booking."
+      : `We work on many common household ${applianceLower} brands found across {city} homes.`;
   const model = serviceModel(page.applianceName, page.image);
-  const brands = page.brands;
+  const brands = model.brands;
+  const faqs = page.faqs.map(item => ({
+    ...item,
+    question: item.question.replace(" in Charlotte?", " in my area?"),
+  }));
+  const coverageCopy = "We cover Greater Charlotte and the Piedmont Triad. Availability depends on the service address and route.";
+  const description = page.heroDescription.split(" DAPL Appliance Repair serves")[0];
+  const coverage = localAreas.map(({ city, state }) => createCitySchema(city, state));
   const featuredBrands = brands.slice(0, 12);
   const additionalBrandCount = Math.max(brands.length - featuredBrands.length, 0);
   const preferredRelatedSlugs = relatedServicePriorityMap[page.slug] ?? [];
@@ -155,10 +164,10 @@ export function ServicePageTemplate({
       name: "DAPL Appliance Repair",
       telephone: "+1-980-393-6588",
       url: "https://www.daplappliance.com",
-      areaServed: "Charlotte, NC and surrounding areas",
+      areaServed: ["Greater Charlotte", "Piedmont Triad"],
     },
-    areaServed: createCitySchema("Charlotte", "NC"),
-    description: page.metaDescription,
+    areaServed: coverage,
+    description: description + " " + coverageCopy,
     url: `https://www.daplappliance.com/${page.slug}`,
   };
 
@@ -190,7 +199,7 @@ export function ServicePageTemplate({
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: page.faqs.map((item) => ({
+    mainEntity: faqs.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {
@@ -207,16 +216,16 @@ export function ServicePageTemplate({
       <main>
         <ServiceBreadcrumbs label={serviceLabel} />
 
-        <ServiceHero appliance={page.applianceName} slug={page.slug} {...model} />
+        <ServiceHero rating={rating} reviewCount={reviewCount} appliance={page.applianceName} slug={page.slug} {...model} />
         <MobileStickyActions afterHero />
 
         <section id="details" className="bg-background py-16 sm:py-20">
           <div className="container-shell">
             <FadeUp>
-              <SectionHeading
+              <ServiceHeading
                 eyebrow={`Common ${page.applianceName} Problems`}
                 title="What we help fix"
-                description={page.heroDescription}
+                description={description + " Enter your ZIP to check service in {location}. " + coverageCopy}
               />
             </FadeUp>
             <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -237,50 +246,67 @@ export function ServicePageTemplate({
         <section className="bg-[#f2f5f9] py-16 sm:py-20">
           <div className="container-shell">
             <FadeUp>
-              <SectionHeading
+              <ServiceHeading
                 eyebrow="Brands We Service"
-                title="Major brands we work on"
+                title={brands.length ? "Major brands we work on" : "Check your commercial refrigerator model"}
                 description={brandSectionDescription}
               />
             </FadeUp>
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
-              {featuredBrands.map((brand, index) => {
-                const brandPage = getBrandPageByName(brand);
-                if (!brandPage) return null;
+            {brands.length ? (
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
+                {featuredBrands.map((brand, index) => {
+                  const brandPage = getBrandPageByName(brand);
+                  if (!brandPage) return null;
 
-                return (
-                  <FadeUp key={brand} delay={index * 0.05}>
-                    <RelatedBrandLink
-                      slug={brandPage.slug}
-                      className="flex h-full min-h-[88px] items-center justify-center rounded-xl border border-border bg-white px-4 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md sm:min-h-[128px] sm:rounded-2xl sm:px-5 sm:py-5"
-                    >
-                      {brandLogoMap[brand] ? (
-                        <Image
-                          src={brandLogoMap[brand]}
-                          alt={`${brand} logo`}
-                          width={180}
-                          height={64}
-                          className="max-h-18 w-full object-contain sm:max-h-14"
-                          unoptimized
-                        />
-                      ) : (
-                        <span className="text-center text-sm font-semibold text-foreground">
-                          {brand}
-                        </span>
-                      )}
-                    </RelatedBrandLink>
-                  </FadeUp>
-                );
-              })}
-            </div>
+                  return (
+                    <FadeUp key={brand} delay={index * 0.05}>
+                      <RelatedBrandLink
+                        slug={brandPage.slug}
+                        className="flex h-full min-h-[88px] items-center justify-center rounded-xl border border-border bg-white px-4 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md sm:min-h-[128px] sm:rounded-2xl sm:px-5 sm:py-5"
+                      >
+                        {brandLogoMap[brand] ? (
+                          <Image
+                            src={brandLogoMap[brand]}
+                            alt={`${brand} logo`}
+                            width={180}
+                            height={64}
+                            className="max-h-18 w-full object-contain sm:max-h-14"
+                            unoptimized
+                          />
+                        ) : (
+                          <span className="text-center text-sm font-semibold text-foreground">
+                            {brand}
+                          </span>
+                        )}
+                      </RelatedBrandLink>
+                    </FadeUp>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mt-6 text-center">
+                <a href="#contact" className="font-bold text-primary underline underline-offset-4">
+                  Request a model check
+                </a>
+              </div>
+            )}
             {additionalBrandCount > 0 ? (
               <FadeUp delay={0.2} className="mt-8 text-center">
-                <Link
-                  href="/#brands"
-                  className="inline-flex items-center justify-center rounded-full border border-primary/15 bg-white px-5 py-3 text-sm font-black text-primary shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/5 hover:shadow-md"
-                >
-                  See {additionalBrandCount}+ more brands we service
-                </Link>
+                <details>
+                  <summary className="cursor-pointer font-semibold text-primary">
+                    See {additionalBrandCount} more {applianceLower} brands
+                  </summary>
+                  <div className="mt-4 flex flex-wrap justify-center gap-4">
+                    {brands.slice(12).map(name => {
+                      const brand = getBrandPageByName(name);
+                      return brand && (
+                        <RelatedBrandLink key={brand.slug} slug={brand.slug} className="text-primary underline">
+                          {name}
+                        </RelatedBrandLink>
+                      );
+                    })}
+                  </div>
+                </details>
               </FadeUp>
             ) : null}
           </div>
@@ -314,14 +340,14 @@ export function ServicePageTemplate({
         <section id="faq" className="bg-[#f2f5f9] py-16 sm:py-20">
           <div className="container-shell">
             <FadeUp>
-              <SectionHeading
+              <ServiceHeading
                 eyebrow={`${page.applianceName} Repair FAQ`}
-                title="Questions Charlotte customers often ask"
+                title="Questions {city} customers often ask"
                 description="A few quick answers before you book your service call."
               />
             </FadeUp>
             <div className="mx-auto mt-10 max-w-4xl space-y-4">
-              {page.faqs.map((item, index) => (
+              {faqs.map((item, index) => (
                 <FadeUp key={item.question} delay={index * 0.05}>
                   <details className="group rounded-2xl border border-border bg-white p-5 shadow-sm">
                     <summary className="cursor-pointer list-none text-left text-base font-semibold text-foreground marker:hidden">

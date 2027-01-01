@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useServiceHref, useLocalArea } from "../sections/local-navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { ServicePageDirectoryItem } from "@/content/service-pages";
@@ -10,6 +11,8 @@ type RelatedServicesCarouselProps = {
 };
 
 export function RelatedServicesCarousel({ items }: RelatedServicesCarouselProps) {
+  const href = useServiceHref();
+  const { area } = useLocalArea();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -151,7 +154,7 @@ export function RelatedServicesCarousel({ items }: RelatedServicesCarouselProps)
             className="w-[220px] shrink-0 snap-center min-[390px]:w-[236px] md:min-w-[340px] xl:min-w-[360px]"
           >
             <Link
-              href={`/${item.slug}`}
+              href={href("/" + item.slug)}
               data-related-card
               className="flex h-full min-h-[208px] flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md md:min-h-[240px] md:p-6"
             >
@@ -159,7 +162,7 @@ export function RelatedServicesCarousel({ items }: RelatedServicesCarouselProps)
                 Service Page
               </p>
               <h3 className="mt-3 text-xl font-bold text-primary">{item.applianceName} Repair</h3>
-              <p className="mt-3 flex-1 text-sm leading-7 text-muted">{item.summary}</p>
+              <p className="mt-3 flex-1 text-sm leading-7 text-muted">{area ? item.summary.replace("Charlotte, NC", area.label) : item.summary}</p>
               <span className="mt-5 text-sm font-semibold text-primary">Read service page</span>
             </Link>
           </motion.div>

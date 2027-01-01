@@ -31,17 +31,16 @@ export function FAQSection() {
                     onClick={() => setOpenIndex(isOpen ? null : index)}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
                     aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${index}`}
                   >
                     <span className="text-base font-semibold text-foreground">{item.question}</span>
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-white text-lg font-medium text-primary">
                       {isOpen ? "−" : "+"}
                     </span>
                   </button>
-                  {isOpen ? (
-                    <div className="border-t border-border px-5 pb-5 pt-4 sm:px-6">
-                      <p className="text-sm leading-7 text-muted">{item.answer}</p>
-                    </div>
-                  ) : null}
+                  <div id={`faq-answer-${index}`} hidden={!isOpen} className="border-t border-border px-5 pb-5 pt-4 sm:px-6">
+                    <p className="text-sm leading-7 text-muted">{item.answer}</p>
+                  </div>
                 </article>
               </FadeUp>
             );

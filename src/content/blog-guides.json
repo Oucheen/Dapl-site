@@ -1,0 +1,434 @@
+{
+  "refrigerator-buzzing-clicking-noise": {
+    "sections": [
+      {
+        "heading": "What was happening when it clicked?",
+        "paragraphs": [
+          "A single click as cooling starts tells a different story from a series of clicks every few minutes while the cabinet gets warmer. If you already heard the pattern, note how long the quiet intervals lasted. There is no reason to wait for another round before reporting a cooling problem."
+        ]
+      },
+      {
+        "heading": "Follow the timing of the water system",
+        "paragraphs": [
+          "A brief buzz after a batch of cubes drops gives the technician a reason to ask about water flow. A noise that lasts through most of a cooling cycle points the conversation elsewhere. Mention whether your model has an ice maker and whether it is in use."
+        ]
+      },
+      {
+        "heading": "Describe the sound from where you heard it",
+        "paragraphs": [
+          "“A rattle at the top whenever the kitchen gets quiet” is more useful than guessing which motor failed. If bottles on top were touching or a shelf was vibrating, include that detail. Leave the cabinet in place and use a recording only if you already have one."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "The refrigerator clicks repeatedly and fails to hold temperature.",
+      "A scraping sound from inside accompanies a change in airflow or cooling."
+    ],
+    "faqs": [
+      {
+        "question": "Is a single click a repair issue?",
+        "answer": "An isolated click with steady cooling can accompany normal operation. A new repeating pattern, especially with warmer food compartments, deserves attention."
+      },
+      {
+        "question": "Do I need to locate the compressor?",
+        "answer": "No. Describe the sound from the front of the appliance and say whether it seemed to come from inside, above or behind the cabinet."
+      }
+    ]
+  },
+  "dishwasher-white-residue-on-dishes": {
+    "sections": [
+      {
+        "heading": "One cloudy glass or an entire load?",
+        "paragraphs": [
+          "Look at a clear tumbler, a dark plate and the inside of the door from the same load. A chalky film across all three points toward something they share, such as the wash water or detergent. A haze confined to older glasses may reflect changes to the glass surface."
+        ]
+      },
+      {
+        "heading": "Separate loose powder from permanent haze",
+        "paragraphs": [
+          "Loose grains near the detergent cup are a different clue from a smooth cloudy patch. On a cool, removed dish, note what comes away with an ordinary hand wash. A persistent mark does not by itself prove that the dishwasher needs a new pump."
+        ]
+      },
+      {
+        "heading": "Check what changed in the kitchen",
+        "paragraphs": [
+          "A switch from powder to tablets, a different wash program or changes to a water softener can coincide with the first affected load. Compare the product directions with the dishwasher manual before adjusting the amount. Note whether tall items stood in front of the dispenser."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "Detergent remains in the cup after repeated completed washes.",
+      "New residue appears alongside standing water or a cycle that ends early."
+    ],
+    "faqs": [
+      {
+        "question": "Will more detergent clear the film?",
+        "answer": "Extra detergent can leave more residue. Follow the directions for the product, machine and local water conditions."
+      },
+      {
+        "question": "What if only the top rack is affected?",
+        "answer": "Describe which items stayed cloudy and whether they also had food particles inside. The technician can focus on how water reached that rack."
+      }
+    ]
+  },
+  "dryer-smells-like-burning": {
+    "sections": [
+      {
+        "heading": "When to leave the laundry area",
+        "paragraphs": [
+          "Stop using the dryer. If there is smoke, fire or a suspected gas leak, leave the building and call 911 from outside. If you suspect gas, avoid electrical switches and phones inside. A repair appointment can wait until the emergency has been addressed."
+        ]
+      },
+      {
+        "heading": "Why the smell alone cannot identify a part",
+        "paragraphs": [
+          "A hot fabric smell and an electrical odor are subjective descriptions. Neither identifies the source reliably. A professional may need to evaluate the drum drive, heat controls and exhaust path. Leave the dryer off even if the smell fades as it cools."
+        ]
+      },
+      {
+        "heading": "Describe the last load without restarting",
+        "paragraphs": [
+          "Think back to the last cycle. Did a squeal begin before the odor? Were towels taking two cycles recently? Did the machine stop by itself? Include whether the unit is gas or electric and if it sits above a washer. Do not run another load to collect details."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "Arrange an inspection before reuse after an unexplained burning odor.",
+      "Mention recent changes to the exhaust route, a stacked installation or an earlier overheating warning."
+    ],
+    "faqs": [
+      {
+        "question": "Can I try an air-only cycle?",
+        "answer": "No. Leave the machine off until the source of the odor has been evaluated."
+      },
+      {
+        "question": "Does a clean lint screen rule out a dryer problem?",
+        "answer": "No. The screen is only one part of the exhaust path and tells you little about the motor, wiring or temperature controls."
+      }
+    ]
+  },
+  "ice-maker-not-making-ice": {
+    "sections": [
+      {
+        "heading": "Start with the contents of the bin",
+        "paragraphs": [
+          "An empty bin, a frozen block and a bin full of loose cubes are three different service requests. If cubes are already present but nothing comes through the door, mention the dispenser. If you see only small or hollow cubes, describe the change in shape before production stopped."
+        ]
+      },
+      {
+        "heading": "Compare water and cooling symptoms",
+        "paragraphs": [
+          "If the refrigerator has a water dispenser, recall whether its flow slowed around the same time. Include any recent filter change or interruption to the water supply. A working dispenser does not establish that water reaches the ice mold."
+        ]
+      },
+      {
+        "heading": "Identify the correct machine",
+        "paragraphs": [
+          "Some kitchens have both a refrigerator ice maker and a separate machine under the counter. For the latter, send the model from the ice unit itself. Mention whether it produces cubes, nuggets or sheets and whether the bin is empty or collecting meltwater."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "The ice maker has stopped producing and the freezer temperature is changing.",
+      "Water appears around the unit or the same warning returns after normal operation."
+    ],
+    "faqs": [
+      {
+        "question": "How long should I wait after installation?",
+        "answer": "Use the startup guidance for your model. Initial cooling and the first batches take time, and production rates vary by design."
+      },
+      {
+        "question": "What if I can hear ice dropping?",
+        "answer": "If fresh cubes reach the bin, describe what happens at the dispenser. A full bin changes which components need attention."
+      }
+    ]
+  },
+  "washer-leaking-from-bottom": {
+    "sections": [
+      {
+        "heading": "A puddle can travel",
+        "paragraphs": [
+          "Water can run along a cabinet edge or a sloped floor before collecting under the washer. Keep clear of standing water near electrical equipment. Once the area is safe, describe the first wet spot you noticed, even if the largest puddle ended up somewhere else."
+        ]
+      },
+      {
+        "heading": "Place the leak on the cycle timeline",
+        "paragraphs": [
+          "Water at the start of the wash gives a technician a reason to ask about filling and detergent. A sudden puddle as the tub empties calls attention to draining. If the machine was idle when water appeared, say how long it had been since the last load."
+        ]
+      },
+      {
+        "heading": "What to tell the person scheduling the visit",
+        "paragraphs": [
+          "A useful message might read “Front loader, water at the left front corner during the first drain, no visible suds, stacked dryer above.” Add any work recently done around the washer or drain. Leave the machine in place and avoid another test load."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "Water continues to collect while the appliance is idle.",
+      "A leak appeared during filling or draining, or water reached an adjacent cabinet."
+    ],
+    "faqs": [
+      {
+        "question": "Does a bottom leak always mean the tub is damaged?",
+        "answer": "No. The place where water reaches the floor may be some distance from its source. The timing and path help narrow the inspection."
+      },
+      {
+        "question": "Should I pull the washer out for a better view?",
+        "answer": "Leave it where it is. Mention a closet, raised platform or stacked dryer when you request service."
+      }
+    ]
+  },
+  "garbage-disposal-humming-not-grinding": {
+    "sections": [
+      {
+        "heading": "Switch it off and leave it off",
+        "paragraphs": [
+          "If you can safely use the normal wall switch from a dry location, turn the disposal off. Keep hands and tools out of the opening. Do not cycle the switch or repeatedly press a reset button to see if the motor catches."
+        ]
+      },
+      {
+        "heading": "What the hum tells you",
+        "paragraphs": [
+          "A hum with no grinding means the unit is not operating as expected. The sound alone cannot distinguish an obstruction from a motor problem. A unit that goes silent after humming still needs evaluation before reuse."
+        ]
+      },
+      {
+        "heading": "When the sink is involved too",
+        "paragraphs": [
+          "Tell the professional whether water stood in one basin, backed up into both or leaked below the sink. Mention recent dishwasher or drain work. Ask whether the provider handles disposal service or whether a plumber should evaluate a shared drain problem."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "The unit hums without grinding or falls silent after a hum.",
+      "There is water under the sink or more than one fixture is backing up."
+    ],
+    "faqs": [
+      {
+        "question": "Should I add drain cleaner?",
+        "answer": "No. Leave the unit off and disclose any cleaner already used before someone works on the sink."
+      },
+      {
+        "question": "Does DAPL list disposal repair as a standard category?",
+        "answer": "Disposals are not listed in our online appliance picker. Call to confirm availability before requesting a visit for this issue."
+      }
+    ]
+  },
+  "oven-taking-too-long-to-preheat": {
+    "sections": [
+      {
+        "heading": "Compare like with like",
+        "paragraphs": [
+          "A cold oven set to a high roasting temperature has a different starting point from a second batch of cookies. Compare the same cavity, target temperature and mode with a previous bake. Use the start time and ready signal you already observed."
+        ]
+      },
+      {
+        "heading": "What changed inside the oven?",
+        "paragraphs": [
+          "Extra racks, a baking stone or a large pan absorb heat as the oven warms. A switch from a rapid preheat setting to a conventional mode can change the wait too. Check which arrangement your manual recommends for that program."
+        ]
+      },
+      {
+        "heading": "Distinguish late preheat from uneven cooking",
+        "paragraphs": [
+          "An oven that reaches the ready signal late but bakes evenly presents a different problem from one that signals on time yet leaves the middle raw. For double ovens, identify which cavity was in use. Include any error shown and whether the clock reset."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "The display stalls well below the target or cancels the mode.",
+      "Preheat has become noticeably longer under comparable conditions and baking performance has changed."
+    ],
+    "faqs": [
+      {
+        "question": "Is there one correct preheat time?",
+        "answer": "No. The target temperature, oven size, selected mode and accessories affect it. The useful comparison is the same setup on your own oven."
+      },
+      {
+        "question": "Does a slow oven automatically need a new heating element?",
+        "answer": "No. The model, fuel type and way the oven reports temperature all affect the diagnosis. Avoid ordering parts based on elapsed time alone."
+      }
+    ]
+  },
+  "freezer-frost-buildup-causes": {
+    "sections": [
+      {
+        "heading": "Read the frost pattern",
+        "paragraphs": [
+          "A narrow ridge along one corner of the door is worth distinguishing from a thick layer across the rear wall. A dusting on newly loaded packages is different again. Note the first place frost appeared and whether it returns in that same spot."
+        ]
+      },
+      {
+        "heading": "Look at how the freezer closes",
+        "paragraphs": [
+          "A bag sticking over a basket edge or a drawer sitting unevenly can keep a seal from meeting the cabinet. If you noticed resistance, report it rather than forcing the drawer. A chest lid, upright door and pullout drawer each close differently."
+        ]
+      },
+      {
+        "heading": "Find out which defrost system you own",
+        "paragraphs": [
+          "Check the model manual for manual or automatic defrost. The expected maintenance differs. Avoid scraping the liner or using a heater. If cooling has changed as well, include the temperature display and any alarms in the request."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "Ice prevents a drawer or lid from closing normally.",
+      "A broad patch of frost returns and the freezer struggles to maintain temperature."
+    ],
+    "faqs": [
+      {
+        "question": "Is ice on the floor the same as frost on packages?",
+        "answer": "A solid sheet beneath a drawer suggests water collected and froze there. Tell the technician where the sheet begins and whether water has also appeared outside."
+      },
+      {
+        "question": "Can the refrigerator section be affected too?",
+        "answer": "On some designs the two sections share airflow. Report warmer shelves or freezing produce along with the freezer symptoms."
+      }
+    ]
+  },
+  "prepare-appliances-before-charlotte-summer-vacation": {
+    "sections": [
+      {
+        "heading": "Several days before leaving Charlotte",
+        "paragraphs": [
+          "Give yourself time to address an existing problem. Look back at recent loads and meals. Did the dishwasher leave water, the dryer take longer or the refrigerator show an alarm? Arrange help before departure if an appliance is already unreliable."
+        ]
+      },
+      {
+        "heading": "Plan for appliances that will stay on",
+        "paragraphs": [
+          "Check the refrigerator manual before selecting vacation mode. On some units the setting changes how individual compartments operate. Consider what will remain inside. For an ice maker, follow the model instructions for extended absences rather than guessing which connection to close."
+        ]
+      },
+      {
+        "heading": "Finish the last loads while you are home",
+        "paragraphs": [
+          "Allow time to empty the washer and dishwasher and put away dry laundry. Leave a contact number and the location of any separate garage freezer with the person checking the property. Explain who can approve work if a problem is discovered."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "A washer or dishwasher has left water on the floor before departure.",
+      "A refrigerator or freezer alarm has returned or an appliance needs attention while you are away."
+    ],
+    "faqs": [
+      {
+        "question": "Should I change refrigerator settings for a short trip?",
+        "answer": "Check the model instructions and what you plan to store. An unfamiliar setting introduced on departure day leaves little opportunity to notice a problem."
+      },
+      {
+        "question": "Can someone meet a technician for me?",
+        "answer": "Provide the property address, the name of the person granting access and the best number for repair approval. Confirm arrangements with the office before leaving."
+      }
+    ]
+  },
+  "wine-cooler-not-cooling": {
+    "sections": [
+      {
+        "heading": "Read each zone separately",
+        "paragraphs": [
+          "Write down the target and the number currently displayed for each section. Some panels show the target briefly before returning to a measured value. Check the manual to identify which number you see. Record the time of any alarm."
+        ]
+      },
+      {
+        "heading": "What changed around the cabinet?",
+        "paragraphs": [
+          "A cooler moved from open space into cabinetry may have different ventilation needs. Look up the model’s installation drawing and note where the grille faces. Mention a new toe kick, nearby heat source or recently changed door panel."
+        ]
+      },
+      {
+        "heading": "Tell a short temperature story",
+        "paragraphs": [
+          "“Upper zone rises in the afternoon, lower zone stays steady, alarm clears overnight” gives a technician more to work with than “not cold.” Include recent loading of room-temperature bottles and whether the door now feels harder to close. Leave a built-in unit in place."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "One zone keeps warming while the other holds its setting.",
+      "Both displays look normal but cooling has changed or the same alarm keeps returning."
+    ],
+    "faqs": [
+      {
+        "question": "Does the displayed number represent bottle temperature?",
+        "answer": "It may be a setpoint or a sensor reading from inside the cabinet. Neither is a direct reading of the liquid in every bottle."
+      },
+      {
+        "question": "Can I use a freestanding cooler under a counter?",
+        "answer": "Check the manufacturer’s installation requirements for your model. A cabinet opening that fits the exterior dimensions may still leave too little room for ventilation."
+      }
+    ]
+  },
+  "refrigerator-efficiency-hot-charlotte-weather": {
+    "sections": [
+      {
+        "heading": "Separate a busy afternoon from a persistent change",
+        "paragraphs": [
+          "On a hot Charlotte weekend, a grocery delivery and frequent door openings may happen together. Note whether the refrigerator returns to its usual behavior overnight. If an alarm appears or cooling is slipping, address that problem promptly."
+        ]
+      },
+      {
+        "heading": "Make cold air easier to circulate",
+        "paragraphs": [
+          "Keep packages clear of interior air outlets and leave space for drawers to shut. Group items used together so you can find them quickly. Check whether a tall bottle or a shelf liner is interfering with the door."
+        ]
+      },
+      {
+        "heading": "Look beyond the thermostat",
+        "paragraphs": [
+          "A garage refrigerator and a kitchen refrigerator may face very different room temperatures. Check the operating range in the manual for each model. Keep exterior ventilation openings unobstructed and follow only the maintenance instructions intended for the owner."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "The refrigerator runs longer and the fresh food section gets warmer.",
+      "A door no longer sits flush or frost builds up repeatedly near the seal."
+    ],
+    "faqs": [
+      {
+        "question": "Should I turn the setting colder every summer?",
+        "answer": "Start with the manufacturer’s recommended settings. If a familiar setting no longer holds temperature, document the change instead of repeatedly adjusting the control."
+      },
+      {
+        "question": "Can two refrigerators in the same home behave differently?",
+        "answer": "Yes. Their designs, surroundings, door use and loading may differ. Identify the affected cabinet and its room when asking for help."
+      }
+    ]
+  },
+  "appliance-noises-never-ignore": {
+    "sections": [
+      {
+        "heading": "Sounds that call for immediate action",
+        "paragraphs": [
+          "Stop using an appliance if a new noise comes with a burning smell, sparks or leaking water. Keep away from wet electrical equipment. If you suspect a gas leak or fire, leave the building and call 911 from outside. Avoid switches inside if gas is suspected."
+        ]
+      },
+      {
+        "heading": "A bang during spin and a scrape with each turn",
+        "paragraphs": [
+          "A washer that bangs as the spin speed rises gives different clues from a dryer that scrapes once per drum revolution. Recall the kind of load, whether the appliance moved and whether the sound continued as it slowed. Do not recreate a violent movement for a recording."
+        ]
+      },
+      {
+        "heading": "Clicks, buzzes and changes in cooling",
+        "paragraphs": [
+          "A brief click from a refrigerator with steady cooling may be routine. Repeated starts accompanied by a rising temperature deserve attention. For an ice maker, distinguish the sound of a batch falling from a persistent buzz while the bin stays empty."
+        ]
+      }
+    ],
+    "professionalHelp": [
+      "A new grinding sound follows every turn of a drum or spray arm.",
+      "Repeated clicking accompanies loss of cooling, or a washer moves during spin."
+    ],
+    "faqs": [
+      {
+        "question": "Do I need a recording to request service?",
+        "answer": "No. Describe the rhythm, which stage was running and what changed afterward. Share a recording only if you already have one."
+      },
+      {
+        "question": "Should I choose the washer or dryer if I cannot tell which made the sound?",
+        "answer": "For a stacked pair, list the machine that was running and note if both were active. Include the shared model or both labels if you have them."
+      }
+    ]
+  }
+}

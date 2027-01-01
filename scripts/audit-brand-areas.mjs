@@ -33,6 +33,29 @@ const cities = all.filter((p) => p.startsWith("/appliance-repair-")),
   brands = all.filter((p) => p.startsWith("/brands/"));
 assert.equal(cities.length, 51);
 assert.equal(brands.length, 42);
+const services = all.filter(p => /^\/[a-z-]+-repair-charlotte-nc$/.test(p) && !cities.includes(p));
+assert.equal(services.length, 10);
+const home = parser.parse(await read("/"));
+const reviews = doc => doc.querySelector('main a[aria-label$="Google reviews"]')?.getAttribute("aria-label");
+assert.ok(reviews(home));
+const faq = home.querySelectorAll('script[type="application/ld+json"]').map(n => JSON.parse(n.rawText))
+  .find(s => s["@type"] === "FAQPage");
+for (const q of faq.mainEntity) {
+  assert.ok(home.querySelector("#faq").text.includes(q.acceptedAnswer.text), q.name);
+}
+for (const path of services) {
+  const doc = parser.parse(await read(path));
+  assert.equal(reviews(doc), reviews(home), path);
+  const schema = doc.querySelectorAll('script[type="application/ld+json"]').map(n => JSON.parse(n.rawText))
+    .find(s => s["@type"] === "Service");
+  assert.equal(schema.areaServed.length, cities.length, path);
+  const type = schema.serviceType.replace(/ Repair$/, "");
+  const expected = profiles.filter(b => catalog[b.name].products.some(p => p.type === type))
+    .map(b => "/brands/" + b.slug).sort();
+  const links = doc.querySelectorAll('main a[href^="/brands/"]').map(a => a.getAttribute("href")).sort();
+  assert.deepEqual(links, expected, path);
+}
+const cityIssues = new Set(), cityAnswers = new Set();
 const titles = new Set(),
   descs = new Set(),
   heads = new Set(),
@@ -64,6 +87,12 @@ for (const path of [...cities, ...brands]) {
       assert(v && !set.has(v), v);
       set.add(v);
     }
+    if (!isBrand) {
+      const targets = new Set(many("main a[href]").map(a => a.getAttribute("href")));
+      for (const service of services) {
+        assert.ok(targets.has(service + "#area=" + path.slice(1)), service);
+      }
+    }
     const links = many(isBrand ? "#local-cities a" : "#local-brands a").map(
       (a) => a.getAttribute("href"),
     );
@@ -82,11 +111,26 @@ for (const path of [...cities, ...brands]) {
       faq = ld.find((x) => x["@type"] === "FAQPage");
     assert.equal(svc.url, domain + path);
     assert(ld.some((x) => x["@type"] === "BreadcrumbList"));
+    if (!isBrand) {
+      const city = find("h1").text.split("in ").pop().split(",")[0].trim();
+      const signature = parts => parts.join(" ").replaceAll(city, "{city}").replace(/\s+/g, " ").toLowerCase();
+      const cards = many("main article").slice(0, 6).map(a => a.text);
+      assert(cards.length >= 3, "Missing local repair examples");
+      assert(faq.mainEntity.length >= 3, "Missing local FAQ");
+      for (const item of faq.mainEntity) {
+        assert(find("main").text.includes(item.acceptedAnswer.text), item.name);
+      }
+      for (const [set, parts] of [[cityIssues, cards], [cityAnswers, faq.mainEntity.map(q => q.acceptedAnswer.text)]]) {
+        const key = signature(parts);
+        assert(!set.has(key), "Repeated city content block");
+        set.add(key);
+      }
+    }
     if (isBrand) {
       assert.equal(svc.areaServed.length, 51);
       const profile = profiles.find((p) => path.endsWith("/" + p.slug));
       const guide = guides[profile.name];
-      assert.equal(faq.mainEntity.length, 4 + guide.faq.length);
+      assert.equal(faq.mainEntity.length, 3 + guide.faq.length);
       assert.equal(
         new Set(faq.mainEntity.map((q) => q.name)).size,
         faq.mainEntity.length,
@@ -111,6 +155,9 @@ for (const path of [...cities, ...brands]) {
   }
 }
 console.log({
+  cityIssues: cityIssues.size,
+  cityAnswers: cityAnswers.size,
+  services: services.length,
   cities: cities.length,
   brands: brands.length,
   titles: titles.size,

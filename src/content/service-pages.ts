@@ -188,12 +188,12 @@ export const refrigeratorServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day refrigerator repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "Call with your ZIP and tell us whether the freezer is holding temperature. If both compartments are warming, say so at the start of the call. We’ll check today’s route.",
     },
     {
       question: "Should I repair or replace my refrigerator?",
       answer:
-        "That depends on the age of the unit, the repair needed, and the overall condition of the appliance. We focus on practical recommendations so you can make an informed decision.",
+        "Compare the estimate with the cost of a replacement that actually fits the opening. Include door clearance, water connections and matching cabinet panels. Ask which part failed and whether the cabinet and seals are still in good condition.",
     },
   ],
 };
@@ -284,12 +284,12 @@ export const washerServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day washer repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "For a possible visit today, tell us if the washer still holds water or has laundry locked inside. Include any access limits for a stacked pair so we can check the time needed.",
     },
     {
       question: "Is it worth repairing an older washer?",
       answer:
-        "That depends on the age of the unit, the condition of the machine, and the repair needed. We focus on practical guidance so you can make a smart repair-versus-replace decision.",
+        "A single drain or latch problem is a different decision from recurring leaks and a noisy drum. Ask for an estimate that separates parts and labor, then include delivery and any stacking hardware in the replacement cost.",
     },
   ],
 };
@@ -380,12 +380,12 @@ export const dryerServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day dryer repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "Call with the dryer model, fuel type and ZIP. Mention whether the machine is stacked or in a closet. We’ll check today’s openings for that installation.",
     },
     {
       question: "Is it worth repairing an older dryer?",
       answer:
-        "That depends on the age of the appliance, the condition of the unit, and the repair needed. We focus on practical recommendations so you can make an informed repair-versus-replace decision.",
+        "Ask whether the diagnosis points to the appliance or the exhaust path. A new dryer will still use the existing vent. Compare the repair quote with a compatible replacement and installation costs.",
     },
   ],
 };
@@ -478,12 +478,12 @@ export const dishwasherServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day dishwasher repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "Tell us whether the unit has standing water, an active leak or a cleaning problem. Include your address and a callback number so we can check for a visit today.",
     },
     {
       question: "Is it worth repairing an older dishwasher?",
       answer:
-        "That depends on the age of the appliance, the overall condition of the unit, and the repair needed. We focus on practical recommendations so you can make a smart repair-versus-replace decision.",
+        "Consider the condition of the tub, racks and door as well as the quoted repair. For a panel-ready unit, check whether a replacement will accept the existing cabinet front and fit beneath the counter.",
     },
   ],
 };
@@ -576,12 +576,12 @@ export const ovenServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day oven repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "Same-day openings vary. Let us know whether it is a range or wall oven and which cavity is affected. A model number helps us plan for a built-in installation.",
     },
     {
       question: "Is it worth repairing an older oven?",
       answer:
-        "That depends on the age of the appliance, the overall condition of the unit, and the repair needed. We focus on practical recommendations so you can make a smart repair-versus-replace decision.",
+        "For a wall oven, compare the estimate with a replacement that fits the existing cutout. Check whether trim, cabinetry or installation would add to the price, especially for a double oven.",
     },
   ],
 };
@@ -672,12 +672,12 @@ export const cooktopServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day cooktop repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "Call early with your ZIP and say whether the cooking surface is gas, radiant or induction. We’ll check the route and confirm whether the model is one we can service today.",
     },
     {
       question: "Is it worth repairing an older cooktop?",
       answer:
-        "That depends on the age of the appliance, the overall condition of the unit, and the repair needed. We focus on practical recommendations so you can make a smart repair-versus-replace decision.",
+        "A single faulty control and damage to the entire cooking surface have different costs. Ask about parts availability and compare the quote with a replacement that matches the countertop opening.",
     },
   ],
 };
@@ -770,12 +770,12 @@ export const freezerServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day freezer repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "Call to check today’s route and tell us whether the freezer is a chest, upright or built-in unit. Include the current alarm message and whether the temperature is still rising.",
     },
     {
       question: "Is it worth repairing an older freezer?",
       answer:
-        "That depends on the age of the appliance, the overall condition of the unit, and the repair needed. We focus on practical recommendations so you can make a smart repair-versus-replace decision.",
+        "Ask whether the lid or door still seals evenly and whether the cabinet is in sound condition. If the same cooling problem has returned after prior work, include that history when comparing options.",
     },
   ],
 };
@@ -868,12 +868,12 @@ export const iceMachineServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day ice machine repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "Give us the make and model of the ice-making unit and your ZIP. Tell us whether production has stopped entirely or output has dropped. We’ll check equipment eligibility and today’s schedule.",
     },
     {
       question: "Is it worth repairing an older ice machine?",
       answer:
-        "That depends on the age of the appliance, the overall condition of the unit, and the repair needed. We focus on practical recommendations so you can make a smart repair-versus-replace decision.",
+        "Compare the cost of restoring normal production with replacing the ice-making unit. If you have a separate bin, check whether it can stay in place and what changes to the drain or water supply a replacement would require.",
     },
   ],
 };
@@ -966,12 +966,12 @@ export const wineCoolerServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day wine cooler repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "We can check for an opening today once we know the service address, whether the cooler is built in and whether one or both zones are warming.",
     },
     {
       question: "Is it worth repairing an older wine cooler?",
       answer:
-        "That depends on the age of the appliance, the overall condition of the unit, and the repair needed. We focus on practical recommendations so you can make a smart repair-versus-replace decision.",
+        "For a dual-zone cooler, ask which section needs work and whether parts are available. When pricing a replacement, check the vent location, door swing, cabinet depth and usable bottle capacity.",
     },
   ],
 };
@@ -1065,12 +1065,12 @@ export const commercialRefrigeratorServicePage: ServicePageContent = {
     {
       question: "Do you offer same-day commercial refrigerator repair in Charlotte?",
       answer:
-        "Same-day availability depends on the schedule, but we do offer same-day and priority appointments whenever possible.",
+        "Call with the business address, equipment model, current temperature and access hours. We’ll confirm whether we handle the equipment and whether a technician can visit today.",
     },
     {
       question: "Is it worth repairing an older commercial refrigerator?",
       answer:
-        "That depends on the age of the equipment, the overall condition of the unit, and the repair needed. We focus on practical recommendations so you can make a smart repair-versus-replace decision.",
+        "Compare the repair quote and expected downtime with replacement lead time, delivery access and installation. Include prior service records so the technician can identify a recurring fault rather than treating every visit as a separate problem.",
     },
   ],
 };

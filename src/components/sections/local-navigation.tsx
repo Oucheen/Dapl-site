@@ -339,3 +339,17 @@ export function RelatedBrandLink({
     </Link>
   );
 }
+
+export function useServiceHref() {
+  const { area } = useLocalArea();
+  return (url: string) => area ? url + "#area=" + area.slug : url;
+}
+
+export function LocalServiceLink({ slug, children, className }: {
+  slug: string;
+  children: ReactNode;
+  className: string;
+}) {
+  const href = useServiceHref();
+  return <Link href={href("/" + slug)} className={className} prefetch={false}>{children}</Link>;
+}

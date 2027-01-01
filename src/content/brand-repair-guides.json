@@ -13,6 +13,10 @@
       {
         "question": "Can I book just the ice dispenser on a Samsung French door unit?",
         "answer": "Yes. Specify whether the bucket contains loose cubes, a solid block or no ice. That separates delivery issues from ice production."
+      },
+      {
+        "question": "Which part of my Samsung refrigerator should I list if ice delivery stopped?",
+        "answer": "If loose ice is sitting in the bin, select Refrigerator and describe the dispenser response. If the bin stays empty, mention the last time it filled and whether water still dispenses."
       }
     ]
   },
@@ -30,6 +34,10 @@
       {
         "question": "Should I mention a Flow Sense warning if my LG dryer still heats?",
         "answer": "Yes. Include the indicator and average drying time. Heating and moving moist air out of the drum are separate parts of drying."
+      },
+      {
+        "question": "My LG laundry units share a control panel. Which appliance do I select?",
+        "answer": "Choose the section that stopped working. Mention the shared controls and whether the other section still responds. Include the full model designation rather than just “LG tower.”"
       }
     ]
   },
@@ -46,6 +54,10 @@
       {
         "question": "Why are my Bosch dishwasher glasses dirty only on top?",
         "answer": "Water may not be reaching the rack evenly. Mention any recent rack height change and whether detergent remains in the cup."
+      },
+      {
+        "question": "My Bosch dishwasher projects a light onto the floor. Is that useful to report?",
+        "answer": "Yes. Tell us when the light changed or disappeared relative to the wash and whether the dishes were rinsed. Include any message inside the door as a separate detail."
       }
     ]
   },
@@ -65,6 +77,10 @@
       {
         "question": "Do you need the Whirlpool ice machine model or the refrigerator model?",
         "answer": "For a built-in ice maker inside a refrigerator, use the refrigerator model. A freestanding or undercounter ice machine has its own identification label."
+      },
+      {
+        "question": "Should I select Dryer if my Whirlpool loads come out damp?",
+        "answer": "If the clothes felt unusually heavy before drying, mention the washer’s final spin too. If they felt normal going in, describe the dryer program and whether it finished early."
       }
     ]
   },
@@ -89,6 +105,10 @@
       {
         "question": "Can I request service just for the GE double oven's lower section?",
         "answer": "Yes. Send the model for the complete assembly and specify which oven still heats and which display responds."
+      },
+      {
+        "question": "What should I include for a GE oven with two cavities?",
+        "answer": "Identify the upper or lower oven, the cooking mode and whether both clocks or controls respond. Tell us if the problem started during preheat or after the oven reached its setting."
       }
     ]
   },
@@ -110,6 +130,10 @@
       {
         "question": "Does it matter if my KitchenAid ice machine makes a slab but no cubes?",
         "answer": "Yes. Making ice and dividing it into cubes are different steps. Mention whether the slab stays in place or falls into the bin intact."
+      },
+      {
+        "question": "Can I book a KitchenAid dishwasher that finishes but leaves grit?",
+        "answer": "Yes. Mention which rack is affected, whether the detergent cup emptied and if the grit appears inside glasses or on flat plates. These details help narrow the inspection."
       }
     ]
   },
@@ -132,6 +156,10 @@
       {
         "question": "What if my Frigidaire range heats only the inner ring?",
         "answer": "List the affected element and whether the outer ring indicator turns on. A photo of the control markings helps identify the element configuration."
+      },
+      {
+        "question": "How do I identify my Frigidaire freezer configuration?",
+        "answer": "Specify a chest unit, an upright cabinet or the freezer compartment of a refrigerator. Include the location of any frost and the wording of the alarm so we can review the correct equipment."
       }
     ]
   },
@@ -154,6 +182,10 @@
       {
         "question": "Can I book a Maytag top loader that never gets past Sensing?",
         "answer": "Yes. Include how long it waits, whether water enters and whether the lid locks. These details identify the last completed step."
+      },
+      {
+        "question": "What if my Maytag washer keeps adding time to a load?",
+        "answer": "Include the load type and the last stage shown before the time increased. Mention whether it refilled, stopped with water or finished with wet laundry."
       }
     ]
   },
@@ -176,6 +208,10 @@
       {
         "question": "Which number identifies my Kenmore appliance?",
         "answer": "Copy the full model from the appliance label, including digits before any period. A series name on the front can cover several designs."
+      },
+      {
+        "question": "Is a Kenmore series name enough for a service request?",
+        "answer": "You can start with a series name. If you have the label, include the entire model number, especially the digits before the dot. Keep the serial number separate."
       }
     ]
   },
@@ -197,6 +233,10 @@
       {
         "question": "Why does the Amana dryer timer move while the drum stays still?",
         "answer": "The timer can advance without confirming drum movement. Tell us if you heard a motor, a short hum or silence when the cycle started."
+      },
+      {
+        "question": "Can I request service when my Amana dryer timer moves but the drum does not?",
+        "answer": "Yes. Tell us whether it ever began turning and whether the timer moved on a timed program or an automatic one. Include the fuel type if known."
       }
     ]
   },
@@ -219,6 +259,10 @@
       {
         "question": "What if my Electrolux dryer leaves wet spots only on refresh?",
         "answer": "Identify the steam option and where the wet patch appears. An isolated wet spot on refresh needs different checks from an entire damp load."
+      },
+      {
+        "question": "How do I describe an Electrolux washer that pauses with the door locked?",
+        "answer": "Note whether there is water behind the glass and whether the delay happened before rinsing or after the final spin. Include the exact display message."
       }
     ]
   },
@@ -241,6 +285,10 @@
       {
         "question": "Can I report a Haier compact fridge installed under a desk?",
         "answer": "Yes. Mention the space around it and whether the small freezer section still gets cold. A photo of the installation can help."
+      },
+      {
+        "question": "Which option should I choose for a Haier combination laundry machine?",
+        "answer": "If washing completed and drying failed, choose Dryer and specify that both functions share one drum. For a wash or drain interruption choose Washer and include the combination model."
       }
     ]
   },
@@ -262,6 +310,10 @@
       {
         "question": "Do you need the fuel type for a Hotpoint oven appointment?",
         "answer": "Yes. Include gas or electric and whether the surface burners still work. The heating systems and parts vary by configuration."
+      },
+      {
+        "question": "Should I book Cooktop or Oven for a Hotpoint range?",
+        "answer": "Choose the section that failed and say it is a single range. If both the oven and burners stopped together, include that detail under the same model number."
       }
     ]
   },
@@ -282,6 +334,10 @@
       {
         "question": "Which connection should I describe for a Magic Chef countertop dishwasher?",
         "answer": "Tell us whether it hooks to a faucet or fixed plumbing and whether the leak starts during fill or when water returns to the sink."
+      },
+      {
+        "question": "Does the location of a compact Magic Chef refrigerator matter?",
+        "answer": "Yes. Say whether it stands in the open or sits inside a cabinet and describe the space around the vents. Include the model so we can check the installation requirements."
       }
     ]
   },
@@ -302,6 +358,10 @@
       {
         "question": "Is a photo useful for a Crosley freezer with recurring frost?",
         "answer": "A wide photo showing where frost begins helps us distinguish a lid-edge pattern from buildup across the interior wall."
+      },
+      {
+        "question": "How can I describe frost in a Crosley freezer?",
+        "answer": "Distinguish a patch along the lid or door from an even coating across packages. Tell us the cabinet style and whether the temperature changed before the frost appeared."
       }
     ]
   },
@@ -320,6 +380,10 @@
       {
         "question": "Do pauses during a Roper wash cycle mean it stopped?",
         "answer": "Short pauses can occur as the washer changes stages. Record which indicator stays on if the machine never moves on to rinse or spin."
+      },
+      {
+        "question": "What information helps with a Roper dryer that stops midway?",
+        "answer": "Include the dial position when it stopped and whether the drum and heat stopped together. If the control has separate timed and automatic settings, name the one in use."
       }
     ]
   },
@@ -338,6 +402,10 @@
       {
         "question": "What details help with an Admiral dryer that thumps?",
         "answer": "Tell us if the sound repeats with each drum turn or fades as the dryer warms. A short recording from outside the unit is useful."
+      },
+      {
+        "question": "My Admiral washer fills and then goes quiet. What matters?",
+        "answer": "Report the selected cycle, whether the wash action ever started and whether the water remained when the machine stopped. The position of the dial can help on models without a display."
       }
     ]
   },
@@ -356,6 +424,10 @@
       {
         "question": "How can I describe an Estate refrigerator without a temperature display?",
         "answer": "Include the dial position and any independent thermometer reading you already have. Describe which shelves warm up first."
+      },
+      {
+        "question": "Can I describe an Estate refrigerator issue without a digital reading?",
+        "answer": "Yes. Tell us which compartment changed first, where food started freezing or warming and whether the interior light still came on. Include the dial position if you remember it."
       }
     ]
   },
@@ -379,6 +451,10 @@
       {
         "question": "Where do I find the right Fisher & Paykel product details for a stacked pair?",
         "answer": "Use the label on the affected machine. The washer and dryer have separate model information even when installed together."
+      },
+      {
+        "question": "Do I need two bookings for a double DishDrawer?",
+        "answer": "Start with one request for the appliance. Specify top, bottom or both drawers and describe any differences in draining or control response. We’ll confirm the scope with you."
       }
     ]
   },
@@ -400,6 +476,10 @@
       {
         "question": "What if my Cafe refrigerator dispenses cold water but one special feature fails?",
         "answer": "Name the feature and describe what the dispenser screen shows. Include the full refrigerator model because dispenser options vary."
+      },
+      {
+        "question": "Which details matter for a Café range with a separate baking drawer?",
+        "answer": "Identify the main oven or drawer and tell us which mode you selected. If the controls also show a message in an app, include the exact text seen on the range itself."
       }
     ]
   },
@@ -422,6 +502,10 @@
       {
         "question": "Should I remove the cabinet panel before a Monogram visit?",
         "answer": "Leave the panel in place. A photo showing the door gaps and the adjacent cabinets helps us plan access to the built-in unit."
+      },
+      {
+        "question": "How should I list side-by-side Monogram refrigerator and freezer columns?",
+        "answer": "If each column has its own model label, identify them separately. Say which side is affected and whether they share a cabinet surround or decorative panels."
       }
     ]
   },
@@ -443,6 +527,10 @@
       {
         "question": "Can you check the fan on a JennAir downdraft cooktop?",
         "answer": "Include the cooktop model and whether the fan is silent or running with weak airflow. Mention if it is a separate ventilation unit so we can confirm scope."
+      },
+      {
+        "question": "Can I request help for one zone on a JennAir cooktop?",
+        "answer": "Give the zone position and whether your unit uses gas, radiant heat or induction. If there is a built-in downdraft, distinguish a ventilation problem from a heating problem."
       }
     ]
   },
@@ -464,6 +552,10 @@
       {
         "question": "Is intermittent heat always a fault on a Thermador ExtraLow burner?",
         "answer": "ExtraLow can cycle the flame to maintain a low setting. Tell us if the issue also affects regular heat settings or a different burner."
+      },
+      {
+        "question": "What should I report about a Thermador oven with several cooking modes?",
+        "answer": "Name the mode that was active and describe what the display did after selection. For a combination installation, include which cavity was affected and its own model if available."
       }
     ]
   },
@@ -485,6 +577,10 @@
       {
         "question": "How should I describe a Viking range with a working oven and a cold griddle?",
         "answer": "Identify the griddle as the affected surface and include the range width and model. This helps distinguish an integrated griddle from a removable plate."
+      },
+      {
+        "question": "My Viking range has multiple cooking surfaces. Which one should I list?",
+        "answer": "Identify the affected burner, griddle or oven and its position. Include whether the other sections were operating normally and whether the appliance is one range or separate units."
       }
     ]
   },
@@ -504,6 +600,10 @@
       {
         "question": "What if my Sub-Zero drawers are warm but the tall refrigerator is fine?",
         "answer": "Tell us whether the drawers have their own model label and controls. Separate undercounter units may need their own service entry."
+      },
+      {
+        "question": "Can I request help for just one Sub-Zero drawer?",
+        "answer": "Yes. Tell us whether the drawer belongs to a full-height refrigerator or a separate undercounter unit. Include the displayed temperature for that drawer if it has its own control."
       }
     ]
   },
@@ -521,6 +621,10 @@
       {
         "question": "Which Wolf model should I send if my cooktop sits above a wall oven?",
         "answer": "Send the label for the affected appliance. A separate cooktop and wall oven can have different model numbers even when they share a cabinet."
+      },
+      {
+        "question": "How do I describe uneven results from a Wolf double oven?",
+        "answer": "Include the cavity, rack position and mode used for the last bake. Tell us whether one side of the tray browned faster or the entire batch took longer than expected."
       }
     ]
   },
@@ -544,6 +648,10 @@
       {
         "question": "Can I request service for one Miele TwinDos compartment?",
         "answer": "Yes. Note the compartment number and whether the alert concerns cartridge recognition or detergent delivery. Include any exact display wording."
+      },
+      {
+        "question": "What should I report if my Miele dishwasher finishes but dishes stay wet?",
+        "answer": "Distinguish droplets on plastics from moisture across glass and ceramic dishes. Include the program name and whether the door behaved differently at the end."
       }
     ]
   },
@@ -564,6 +672,10 @@
       {
         "question": "Does a Dacor double oven need two requests if both clocks reset?",
         "answer": "Describe both displays in one request for a single double oven. Note whether they reset together or only when one cavity heats."
+      },
+      {
+        "question": "Which model number should I send for a Dacor wall oven installed below another appliance?",
+        "answer": "Use the label for the cavity that failed. If both sections share a control panel and you only have one number, include it and identify the upper or lower section."
       }
     ]
   },
@@ -582,6 +694,10 @@
       {
         "question": "What should I include for an ASKO dryer installed inside a closet?",
         "answer": "List the model and whether it vents outside, collects water in a tank or connects to a drain. Mention any recent change to the enclosure."
+      },
+      {
+        "question": "What if my ASKO dishwasher is hidden behind a cabinet front?",
+        "answer": "Mention the custom panel, whether the door closes flush and if it became heavier to open. Describe the last light or sound before the wash stopped."
       }
     ]
   },
@@ -604,6 +720,10 @@
       {
         "question": "What if the Beko fridge display looks normal but the food compartment is warm?",
         "answer": "Include the setting and a separate temperature reading if available. Note whether the freezer remains cold and which shelf feels warmest."
+      },
+      {
+        "question": "How do I report a Beko refrigerator that freezes fresh vegetables?",
+        "answer": "Name the drawer or shelf where items froze and whether food in the door felt warm at the same time. Include any separate compartment settings visible on the panel."
       }
     ]
   },
@@ -626,6 +746,10 @@
       {
         "question": "Can I request service for a stacked Blomberg compact washer?",
         "answer": "Yes. Mention that the dryer is stacked and describe the available access on each side. Leave the pair in place for the visit."
+      },
+      {
+        "question": "Which details help with a Blomberg laundry pair in a narrow closet?",
+        "answer": "Identify the unit by its position in the stack and include the model of the affected machine. Mention adjacent cabinetry and whether the closet door limits access."
       }
     ]
   },
@@ -643,6 +767,10 @@
       {
         "question": "What information helps with a Speed Queen washer that stops mid-load?",
         "answer": "Tell us if it uses a mechanical dial or digital controls. A photo of the dial position or status lights identifies the stage more precisely than elapsed time alone."
+      },
+      {
+        "question": "My Speed Queen washer has a mechanical timer. What replaces an error code?",
+        "answer": "Describe where the pointer stopped, whether you heard water draining and how wet the load was. Include the cycle selection and whether the lid unlocked."
       }
     ]
   },
@@ -663,6 +791,10 @@
       {
         "question": "Should I mention that my Insignia freezer is in a garage?",
         "answer": "Yes. Include the approximate room temperature when the problem appears and any recent weather change so we can check the model's operating range."
+      },
+      {
+        "question": "How should I describe a convertible Insignia freezer problem?",
+        "answer": "Tell us whether you use the cabinet as a refrigerator or freezer. If the display changed after a power interruption, include the current mode and the last setting you remember."
       }
     ]
   },
@@ -682,6 +814,10 @@
       {
         "question": "What should I send if my Hisense wine cooler display changes by itself?",
         "answer": "Note whether the digits show a new setting briefly or stay changed. Include the selected temperature unit and any flashing icons."
+      },
+      {
+        "question": "What if only one compartment of my Hisense refrigerator is warm?",
+        "answer": "Identify the compartment by position, especially if it can switch modes. Include the setting for that section and whether the rest of the cabinet is still cooling."
       }
     ]
   },
@@ -702,6 +838,10 @@
       {
         "question": "Does the hookup matter for an Avanti portable washer leak?",
         "answer": "Yes. A leak at the faucet adapter during fill and water escaping at the drain during spin involve different connections."
+      },
+      {
+        "question": "Can I book an Avanti wine cooler with a working display but warm bottles?",
+        "answer": "Yes. Include the target and displayed temperatures, the affected shelf or zone and whether the unit sits under a counter or stands on its own."
       }
     ]
   },
@@ -722,6 +862,10 @@
       {
         "question": "Can I request service for a Danby dishwasher in a small apartment?",
         "answer": "Yes. Specify whether it is countertop, portable or built in. Mention any faucet adapter so the technician can plan for the connection."
+      },
+      {
+        "question": "Which Danby appliance should I select for a small beverage cabinet?",
+        "answer": "Describe the model and whether the unit stores wine, other drinks or food. If you are unsure which category fits, include the cabinet style in your request so we can confirm it."
       }
     ]
   },
@@ -742,6 +886,10 @@
       {
         "question": "What dimensions help with a Summit undercounter refrigerator request?",
         "answer": "Send the model first, then the approximate opening width and any trim that blocks access. Leave the appliance installed."
+      },
+      {
+        "question": "Does it matter if my Summit unit is built into a counter?",
+        "answer": "Yes. Tell us where the ventilation grille is and whether the unit has drawers or a hinged door. Mention if the issue began after cabinetry or flooring changed."
       }
     ]
   },
@@ -761,6 +909,10 @@
       {
         "question": "Why is my U-Line ice bin wet even though ice keeps forming?",
         "answer": "Some ice melts during storage. If water pools, tell us whether the machine uses a drain pump or gravity drain and when the pooling began."
+      },
+      {
+        "question": "What details distinguish a U-Line ice machine from a refrigerator with an ice maker?",
+        "answer": "Tell us whether the unit is dedicated to ice or also stores drinks or food. Include the model and whether the bin is empty, wet or holding misshapen ice."
       }
     ]
   },
@@ -780,6 +932,10 @@
       {
         "question": "What if only one zone on my True wine cabinet triggers an alarm?",
         "answer": "Copy the full zone name from the alert. Include the settings for both zones so the technician can compare their behavior."
+      },
+      {
+        "question": "How should I describe an issue with a True Residential beverage drawer?",
+        "answer": "Specify which drawer is affected, whether it closes flush and what its temperature display shows. Include the residential model so we can distinguish it from commercial equipment."
       }
     ]
   },
@@ -796,6 +952,10 @@
       {
         "question": "How do I tell you which Scotsman ice machine I have?",
         "answer": "Include the model prefix and whether it normally makes cubes, nuggets or flakes. Also mention if ice is stored in a separate bin."
+      },
+      {
+        "question": "Should I describe the last batch if my Scotsman still makes some ice?",
+        "answer": "Yes. Tell us the usual ice shape and what changed in size, texture or quantity. Include the model of the ice-making head if the storage bin has its own label."
       }
     ]
   },
@@ -812,6 +972,10 @@
       {
         "question": "What if my Hoshizaki makes ice but the bin never fills?",
         "answer": "Mention the usual batch size, the time between drops and whether ice melts quickly in storage. Include separate head and bin model numbers if available."
+      },
+      {
+        "question": "Which Hoshizaki model do you need when the bin and ice maker have different labels?",
+        "answer": "Start with the ice-making unit. Include the storage bin model separately if ice is melting or water collects below it. Note when the last complete batch dropped."
       }
     ]
   },
@@ -831,6 +995,10 @@
       {
         "question": "What if my Perlick drawer closes but condensation keeps returning?",
         "answer": "Note which edge gets wet and whether the other drawer stays dry. A front photo can show uneven alignment or interference from a custom handle."
+      },
+      {
+        "question": "How do I book one Perlick unit in a row of undercounter appliances?",
+        "answer": "Identify the cabinet by position and model. Tell us whether it stores wine, chills beverages or makes ice and whether any adjoining unit is showing the same symptom."
       }
     ]
   }

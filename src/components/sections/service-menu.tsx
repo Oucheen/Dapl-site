@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import { ArrowRight, MapPin, Search, X } from "lucide-react";
 import { appliances } from "@/content/appliance-directory";
 import { brandPagesDirectory } from "@/content/brand-directory";
-import { useBrandHref, useLocalArea } from "./local-navigation";
+import { useBrandHref, useLocalArea, useServiceHref } from "./local-navigation";
 import styles from "./service-menu.module.css";
 
 export type MenuType = "appliances" | "brands";
@@ -24,6 +24,7 @@ export function ServiceMenu({ kind, close, mobile = false }: {
 }) {
   const results = useRef<HTMLDivElement>(null);
   const path = usePathname();
+  const serviceHref = useServiceHref();
   const brandHref = useBrandHref();
   const { area } = useLocalArea();
   const [query, setQuery] = useState("");
@@ -63,7 +64,7 @@ export function ServiceMenu({ kind, close, mobile = false }: {
         {kind === "appliances" ? (
           <div className={styles.appliances}>
             {appliances.map(a => (
-              <Link key={a.slug} href={a.href} prefetch={false} onClick={close}
+              <Link key={a.slug} href={serviceHref(a.href)} prefetch={false} onClick={close}
                 aria-current={path === a.href ? "page" : undefined} aria-label={a.name + " Repair"}>
                 <Image src={a.image} alt="" width={48} height={48} />
                 {a.name}

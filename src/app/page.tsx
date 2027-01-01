@@ -20,6 +20,10 @@ import { getReviewSummary, type ReviewSummary } from "@/lib/review-summary";
 
 const REVIEWS_SECTION_ENABLED = true;
 
+export const metadata = {
+  title: "DAPL Appliance Repair | Charlotte, Greensboro, Winston-Salem",
+};
+
 export const revalidate = 3600;
 
 function getLocalBusinessSchema(reviewSummary: ReviewSummary) {
