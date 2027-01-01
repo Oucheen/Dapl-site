@@ -1,16 +1,17 @@
 "use client";
 
-import { useBrandHref } from "./local-navigation";
+import { ServiceMenu, type MenuType } from "./service-menu";
+import styles from "./service-menu.module.css";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BookOnlineButton } from "@/components/ui/book-online-button";
-import { brandPagesDirectory } from "@/content/brand-directory";
 
-const navItems = [
+
+const navItems: { href: string; label: string; dropdown?: MenuType }[] = [
   { href: "/#offer", label: "Offer" },
   { href: "/#appliances", label: "Appliances", dropdown: "appliances" },
   { href: "/#brands", label: "Brands", dropdown: "brands" },
@@ -20,24 +21,6 @@ const navItems = [
   { href: "/booking", label: "Booking" },
 ];
 
-const applianceLinks = [
-  { href: "/refrigerator-repair-charlotte-nc", label: "Refrigerator Repair" },
-  { href: "/washer-repair-charlotte-nc", label: "Washer Repair" },
-  { href: "/dryer-repair-charlotte-nc", label: "Dryer Repair" },
-  { href: "/dishwasher-repair-charlotte-nc", label: "Dishwasher Repair" },
-  { href: "/oven-repair-charlotte-nc", label: "Oven Repair" },
-  { href: "/cooktop-repair-charlotte-nc", label: "Cooktop Repair" },
-  { href: "/freezer-repair-charlotte-nc", label: "Freezer Repair" },
-  { href: "/ice-machine-repair-charlotte-nc", label: "Ice Machine Repair" },
-  { href: "/wine-cooler-repair-charlotte-nc", label: "Wine Cooler Repair" },
-  { href: "/commercial-refrigerator-repair-charlotte-nc", label: "Commercial Refrigerator Repair" },
-];
-
-const brandLinks = brandPagesDirectory.map((brand) => ({
-  href: `/brands/${brand.slug}`,
-  label: `${brand.name} Appliance Repair`,
-}));
-
 type HeaderProps = {
   home?: boolean;
   logoHref?: string;
@@ -45,18 +28,27 @@ type HeaderProps = {
 
 export function Header({ home, logoHref }: HeaderProps = {}) {
   const items = home ? navItems.map(item=>item.label==="Booking"?{...item,href:"/#service-areas",label:"Service Areas"}:item) : navItems;
-  const brandHref = useBrandHref();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isAppliancesOpen, setIsAppliancesOpen] = useState(false);
-  const [isBrandsOpen, setIsBrandsOpen] = useState(false);
+  const [menu, setMenu] = useState<MenuType>();
+  const reduced = useReducedMotion();
+  const drawer = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const pinned = useRef(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
 
   const closeMenu = () => {
     setIsMenuOpen(false);
-    setIsAppliancesOpen(false);
-    setIsBrandsOpen(false);
+    setMenu(undefined);
+    pinned.current = false;
   };
+
+  useEffect(() => {
+    if (!isMenuOpen || !drawer.current) return;
+    drawer.current.scrollTop = 0;
+    drawer.current.querySelector<HTMLButtonElement>('button[aria-pressed="true"], button')?.focus({ preventScroll: true });
+  }, [menu, isMenuOpen]);
 
   const scrollToTop = () => {
     closeMenu();
@@ -80,9 +72,17 @@ export function Header({ home, logoHref }: HeaderProps = {}) {
       }
     };
 
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !headerRef.current?.contains(event.target as Node)) closeMenu();
+    };
+    document.addEventListener("keydown", onEscape);
+    const breakpoint = window.matchMedia("(min-width: 80rem)");
+    breakpoint.addEventListener("change", closeMenu);
     document.addEventListener("pointerdown", handlePointerDown);
 
     return () => {
+      document.removeEventListener("keydown", onEscape);
+      breakpoint.removeEventListener("change", closeMenu);
       document.removeEventListener("pointerdown", handlePointerDown);
     };
   }, []);
@@ -103,12 +103,19 @@ export function Header({ home, logoHref }: HeaderProps = {}) {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-[70] border-b transition-all duration-300 ${
+      onKeyDown={event => {
+        if (event.key !== "Escape" || (!isMenuOpen && !menu)) return;
+        const trigger = isMenuOpen ? toggle.current : headerRef.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]');
+        closeMenu();
+        trigger?.focus();
+      }}
+      className={`sticky top-0 ${isMenuOpen ? "z-[1440]" : "z-[70]"} border-b transition-colors duration-300 ${
         isScrolled
           ? "border-border/90 bg-surface/95 shadow-sm backdrop-blur"
           : "border-transparent bg-surface/85"
       }`}
     >
+      {menu && !isMenuOpen && <div aria-hidden className={styles.shade} onClick={closeMenu} />}
       <div className="container-shell max-w-[1440px]">
         <div className="flex h-20 items-center justify-between gap-6">
           {logoHref ? (
@@ -157,32 +164,31 @@ export function Header({ home, logoHref }: HeaderProps = {}) {
           <nav className="hidden items-center gap-4 xl:flex 2xl:gap-6">
             {items.map((item) =>
               item.dropdown ? (
-                <div key={item.href} className="group relative">
-                  <a
-                    href={item.href}
-                    className="inline-flex items-center gap-1.5 py-7 text-sm font-medium text-foreground/90 transition hover:text-primary"
-                  >
-                    {item.label}
-                    <svg className="h-4 w-4 transition group-hover:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                      <path d="m5.5 7.5 4.5 4.5 4.5-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </a>
-                  <div
-                    className={`invisible absolute top-full max-h-[min(70vh,640px)] translate-y-2 overflow-y-auto rounded-2xl border border-border bg-white p-3 opacity-0 shadow-xl shadow-primary/10 transition duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 ${
-                      item.dropdown === "brands" ? "left-1/2 w-[760px] -translate-x-1/2" : "left-0 w-[520px]"
-                    }`}
-                  >
-                    <div className={`grid gap-1 ${item.dropdown === "brands" ? "grid-cols-3" : "grid-cols-2"}`}>
-                      {(item.dropdown === "appliances" ? applianceLinks : brandLinks).map((link) => (
-                        <Link
-                          key={link.href}
-                          href={brandHref(link.href)}
-                          className="rounded-xl px-4 py-3 text-sm font-semibold text-foreground/85 transition hover:bg-primary/5 hover:text-primary"
-                        >
-                          {link.label}
-                        </Link>
-                      ))}
-                    </div>
+                <div key={item.href} className={styles.dropdown}
+                  onPointerEnter={e => {
+                    if (e.pointerType === "mouse" && menu !== item.dropdown) {
+                      pinned.current = false;
+                      setMenu(item.dropdown);
+                    }
+                  }}
+                  onPointerLeave={e => {
+                    if (e.pointerType === "mouse" && !pinned.current && !e.currentTarget.contains(document.activeElement)) closeMenu();
+                  }}
+                  onBlur={e => {
+                    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && menu === item.dropdown) closeMenu();
+                  }}>
+                  <button type="button" className={styles.trigger}
+                    aria-controls={item.dropdown + "-dropdown"} aria-expanded={menu === item.dropdown}
+                    onClick={() => {
+                      if (menu === item.dropdown && pinned.current) return closeMenu();
+                      pinned.current = true;
+                      setMenu(item.dropdown);
+                    }}>
+                    {item.label} <ChevronDown size={15} aria-hidden />
+                  </button>
+                  <div className={styles.panel} hidden={menu !== item.dropdown}
+                    id={item.dropdown + "-dropdown"} data-kind={item.dropdown}>
+                    <ServiceMenu key={String(menu === item.dropdown)} kind={item.dropdown} close={closeMenu} />
                   </div>
                 </div>
               ) : (
@@ -209,12 +215,12 @@ export function Header({ home, logoHref }: HeaderProps = {}) {
 
           <button
             type="button"
+            ref={toggle}
             aria-label="Toggle menu"
             aria-expanded={isMenuOpen}
             onClick={() => {
               setIsMenuOpen((open) => !open);
-              setIsAppliancesOpen(false);
-              setIsBrandsOpen(false);
+              setMenu(undefined);
             }}
             className="grid h-10 w-10 place-items-center rounded-lg border border-border text-foreground xl:hidden"
           >
@@ -234,94 +240,53 @@ export function Header({ home, logoHref }: HeaderProps = {}) {
       <AnimatePresence>
         {isMenuOpen ? (
           <motion.div
+            ref={drawer}
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="absolute left-0 right-0 top-full z-[60] h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-border bg-surface shadow-[0_24px_60px_rgba(15,42,86,0.12)] xl:hidden"
+            transition={{ duration: reduced ? 0 : 0.2 }}
+            className="absolute left-0 right-0 top-full z-[60] h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-t border-border bg-surface shadow-[0_24px_60px_rgba(15,42,86,0.12)] xl:hidden"
           >
-            <nav className="container-shell flex min-h-full flex-col gap-1 py-5">
-              {items.map((item) =>
-                item.dropdown ? (
-                  <div key={item.href}>
-                    <button
-                      type="button"
-                      aria-expanded={item.dropdown === "appliances" ? isAppliancesOpen : isBrandsOpen}
-                      onClick={() => {
-                        if (item.dropdown === "appliances") {
-                          setIsAppliancesOpen((open) => !open);
-                          setIsBrandsOpen(false);
-                          return;
-                        }
-
-                        setIsBrandsOpen((open) => !open);
-                        setIsAppliancesOpen(false);
-                      }}
-                      className="flex w-full items-center justify-between rounded-2xl px-1 py-3 text-left text-lg font-bold text-foreground transition hover:text-primary"
-                    >
-                      {item.label}
-                      <span className="relative h-5 w-5 text-primary" aria-hidden="true">
-                        <span className="absolute left-1/2 top-1/2 h-0.5 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" />
-                        <span
-                          className={`absolute left-1/2 top-1/2 h-4 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current transition ${
-                            (item.dropdown === "appliances" ? isAppliancesOpen : isBrandsOpen)
-                              ? "rotate-90 opacity-0"
-                              : "rotate-0 opacity-100"
-                          }`}
-                        />
-                      </span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {(item.dropdown === "appliances" ? isAppliancesOpen : isBrandsOpen) ? (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.18 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="mb-2 mt-1 grid gap-1 border-l border-border pl-4">
-                            {(item.dropdown === "appliances" ? applianceLinks : brandLinks).map((link) => (
-                              <Link
-                                key={link.href}
-                                href={brandHref(link.href)}
-                                onClick={closeMenu}
-                                className="py-2 text-sm font-semibold text-foreground/75 transition hover:text-primary"
-                              >
-                                {link.label}
-                              </Link>
-                            ))}
-                          </div>
-                        </motion.div>
-                      ) : null}
-                    </AnimatePresence>
-                  </div>
+            {menu ? (
+              <nav key={menu} className={styles.drawer} aria-label="Service menu">
+                <div className={styles.switcher}>
+                  <button type="button" aria-label="Back to menu" onClick={() => setMenu(undefined)}>
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button type="button" aria-pressed={menu === "appliances"} onClick={() => setMenu("appliances")}>Appliances</button>
+                  <button type="button" aria-pressed={menu === "brands"} onClick={() => setMenu("brands")}>Brands</button>
+                </div>
+                <ServiceMenu kind={menu} mobile close={closeMenu} />
+              </nav>
+            ) : (
+              <nav className="container-shell flex min-h-full flex-col gap-1 py-5">
+                {items.map(item => item.dropdown ? (
+                  <button key={item.href} type="button" onClick={() => setMenu(item.dropdown)}
+                    className="flex w-full items-center justify-between px-1 py-3 text-lg font-bold text-foreground">
+                    {item.label}<ChevronRight size={18} />
+                  </button>
                 ) : (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={closeMenu}
-                    className="rounded-2xl px-1 py-3 text-lg font-bold text-foreground transition hover:text-primary"
-                  >
+                  <a key={item.href} href={item.href} onClick={closeMenu}
+                    className="rounded-2xl px-1 py-3 text-lg font-bold text-foreground transition hover:text-primary">
                     {item.label}
                   </a>
-                ),
-              )}
-              <div className="mt-auto grid gap-2 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
-                <a
-                  href={home ? "#contact" : "tel:+19803936588"}
-                  onClick={closeMenu}
-                  className="depth-btn depth-schedule"
-                >
-                  {home ? "Request a Call" : "Schedule Your Repair"}
-                </a>
-                <BookOnlineButton
-                  location="mobile_header"
-                  onClick={closeMenu}
-                  className="depth-btn depth-book"
-                />
-              </div>
-            </nav>
+                ))}
+                <div className="mt-auto grid gap-2 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
+                  <a
+                    href={home ? "#contact" : "tel:+19803936588"}
+                    onClick={closeMenu}
+                    className="depth-btn depth-schedule"
+                  >
+                    {home ? "Request a Call" : "Schedule Your Repair"}
+                  </a>
+                  <BookOnlineButton
+                    location="mobile_header"
+                    onClick={closeMenu}
+                    className="depth-btn depth-book"
+                  />
+                </div>
+              </nav>
+            )}
           </motion.div>
         ) : null}
       </AnimatePresence>
